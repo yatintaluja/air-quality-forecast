@@ -1,0 +1,26 @@
+city,role,model,upwind_inputs,season_MAE,persistence_MAE,beats_persistence,notes
+Panipat,receptor,v4: 0.8k+0.2ue+0.2mom,"ludhiana,amritsar,jalandhar,patiala",25.4,26.5,YES,shipped 2026-11-29
+Delhi,receptor,"v4: pooled NCR ridge 31.17+0.721k+0.203ue+0.006mom","punjab4+karnal",37.1,38.4,YES,shipped 2026-11-29
+Gurgaon,receptor,v4: 0.9k+0.1ue,"punjab4+karnal",27.6,28.4,YES,shipped 2026-11-29
+Noida,receptor,"v4: pooled NCR ridge 31.17+0.721k+0.203ue+0.006mom","punjab4+karnal",34.6,36.5,YES,shipped 2026-11-29
+Greater Noida,receptor,"v4: pooled NCR ridge 31.17+0.721k+0.203ue+0.006mom","punjab4+karnal",35.2,37.0,YES,shipped 2026-11-29
+Ghaziabad,receptor,"v4: pooled NCR ridge 31.17+0.721k+0.203ue+0.006mom","punjab4+karnal",35.3,37.5,YES,shipped 2026-11-29
+Faridabad,receptor,v4: 0.9k+0.1ue,"punjab4+karnal",28.4,29.4,YES,shipped 2026-11-29
+Karnal,receptor,v3.1 (0.7k+0.3u capped+0.2mom),"ludhiana,amritsar,jalandhar,patiala",25.5,28.3,YES,live model since 2026-11-10
+Chandigarh,local-dominant,persistence,punjab4 unused,13.8,13.8,tie,upwind term hurt (-27%); local sources
+Panchkula,local-dominant,persistence,punjab4 unused,12.9,12.9,tie,upwind term hurt (-35%)
+Ambala,local-dominant,persistence,punjab4 unused,15.8,15.8,tie,upwind term hurt (-17%)
+Ludhiana,source,persistence,other punjab cities,20.7,20.7,tie,IS the source
+Amritsar,source,persistence,other punjab cities,24.3,24.3,tie,IS the source
+Jalandhar,source,persistence,other punjab cities,23.9,23.9,tie,IS the source
+Patiala,source,persistence,other punjab cities,20.8,20.8,tie,IS the source
+Shimla,hills,persistence,punjab4 unused,13.0,13.0,tie,terrain breaks transport logic (-66%)
+Dehradun,hills,persistence,punjab4 unused,14.5,14.5,tie,terrain breaks transport logic (-37%)
+Mumbai,coastal metro,persistence,pune+ahmedabad,12.3,12.3,tie,sea-breeze/local drivers; no stubble
+Chennai,metro,persistence,bangalore+hyderabad,17.9,17.9,tie,mild climate; traffic/dust
+Kolkata,metro,persistence+self-momentum,none,16.8,16.8,tie,no tracked neighbor city
+Bangalore,metro,w_u=0.1 regional,chennai+hyderabad,13.3,14.0,marginal,mild climate
+Hyderabad,metro,persistence,chennai+bangalore,11.3,11.3,tie,
+Pune,metro,w_u=0.1 regional,mumbai,12.7,12.9,marginal,
+Ahmedabad,metro,persistence,mumbai+pune,13.3,13.3,tie,dust/local
+Mohali,-,INSUFFICIENT DATA,-,-,-,-,only ~310 days of history; fails 3-year rule

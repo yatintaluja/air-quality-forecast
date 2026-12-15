@@ -1,0 +1,15 @@
+{
+  "region": "North India (Indo-Gangetic plain, autumn/winter)",
+  "note": "Worked example. Sites are anonymised: IDs only, no place names. Coordinates are required for the global CAMS lookup, so a site is identifiable by location even though it is not named.",
+  "sites": [
+    {"id": "S01", "lat": 29.69,  "lon": 76.99},
+    {"id": "S02", "lat": 30.90,  "lon": 75.85},
+    {"id": "S03", "lat": 31.63,  "lon": 74.87},
+    {"id": "S04", "lat": 31.33,  "lon": 75.58},
+    {"id": "S05", "lat": 30.34,  "lon": 76.38},
+    {"id": "S06", "lat": 29.39,  "lon": 76.96},
+    {"id": "S07", "lat": 30.69,  "lon": 76.86},
+    {"id": "S08", "lat": 30.38,  "lon": 76.78}
+  ],
+  "series_source": "any daily PM2.5 series per site (station feed, regulatory archive, or user upload); one value per day in ug/m3"
+}

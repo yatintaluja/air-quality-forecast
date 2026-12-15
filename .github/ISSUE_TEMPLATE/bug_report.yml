@@ -1,0 +1,46 @@
+name: Bug report
+description: Something is wrong in the map, the site or the pipeline
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please do not paste API tokens or personal logs.
+        For a security problem, use the Security tab instead of an issue.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where is the problem?
+      options:
+        - The map (web/index.html)
+        - The how-it-works page
+        - The daily forecast scripts
+        - The dataset builders or evaluate.py
+        - The CI workflows or docs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open https://aqi.yatintaluja.com
+        2. Search for ...
+        3. See ...
+  - type: input
+    id: environment
+    attributes:
+      label: Browser or environment
+      placeholder: "iPhone 13, Safari 18 / macOS, Chrome 131 / Python 3.12 on Ubuntu 24.04"
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or screenshot
+      description: Command output, the browser console error, or a screenshot.

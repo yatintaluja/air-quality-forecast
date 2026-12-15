@@ -1,0 +1,92 @@
+# Changelog
+
+Every change that matters to someone reading or running this project, newest first. Dates are the day
+the work landed, in IST. Versions follow [Semantic Versioning](https://semver.org/): the published
+accuracy numbers are part of the interface, so a change that moves them is at least a minor version.
+
+Entries before 1.0.0 are written from the project record, not from tags: the repository was first
+pushed on 2026-11-29, so the work before that arrives in its initial import. From 1.0.0 on, each
+release is tagged and this file is written as the work lands.
+
+## 1.0.0 - 2026-12-15
+
+The first release written for someone who is not the author: one model for any city, the data it can
+and cannot ship stated plainly, and the site and its tests in the repository.
+
+### Added
+
+- `VERSION`, this changelog, `docs/DECISIONS.md` (why each engineering choice was made) and
+  `docs/ARCHIVE.md` (the archive policy and its log).
+- `tests/` regression tests, and `uitest/` Playwright suite: behaviour, accessibility, keyboard order,
+  contrast, tap targets, and fixtures for every external service so a run needs no network.
+- `.github/workflows/ci.yml`, `.github/workflows/codeql.yml`, dependabot, a pull-request template and
+  issue templates.
+- `scripts/check_links.py`: every relative link in the docs and every local file reference in `web/`
+  has to resolve.
+- `docs/PUBLISHING.md`: the audit and the exact steps for publishing a fresh-history public copy, with
+  this repository kept private as the archive of record.
+- `docs/DATA.md` (source, licence and attribution for every input), `docs/RESULTS.md` (the validation
+  tables), `docs/CASE_STUDY_transport.md` (the neighbour term that was tested and not shipped),
+  `docs/RUNNING_LOCALLY.md` (full local walkthrough), `MODEL_CARD.md`, `CITATION.cff`, `SECURITY.md`,
+  `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`.
+- `data/sample/dataset_sample.csv`: 24 synthetic rows in the legacy dataset schema, so the legacy
+  tests run without any real readings.
+- `data/cities_global.csv`: the world city list the map ranks, from GeoNames (CC BY 4.0).
+- `forecast.py`, `validate.py`, `dataload.py`, `case_study_transport.py`, `configs/north-india.json`:
+  the region-blind model, its scoring, its dataset loader and the transport case study.
+
+### Changed
+
+- README rewritten around one model for any city: the formula, the accuracy table against
+  persistence, and what the model is not.
+- The map pages refreshed from the deployed build, carrying that build's accessibility fixes.
+- The site's own city is described the way every other city is: an ordinary row in `data/cities.csv`,
+  a model file under its own name in `data/models/`, a dashboard slug in the same map as the other
+  four cities, and a row in the world city list like its neighbours.
+
+### Fixed
+
+- Dark-mode contrast on the stale-source marker: `--bad` on the dark card measured 2.06:1, under the
+  4.5:1 AA floor. It now uses the dark-mode text token `--b-bad-t` (light mode is unchanged, because
+  that token is the same colour there), and a test pins the ratio at 4.5 or better.
+- The UI suite's mocked clock was pinned to 18:00 while the page calls a reading stale after two
+  hours, so the dark-mode accessibility test failed for most of the day. The mock clock is now current,
+  and a separate test pins a six-hour-old reading to cover the stale wording.
+- The suite's static server maps the repository's `data/` to the site root, which is where the pages
+  fetch from; before that, the pages 404'd their own data files under test.
+- `dataload.py` says what to do when the dataset is absent instead of raising a traceback.
+
+### Not published
+
+- `data/dataset.csv` and the five parts it shipped as, and `data/dataset_v3.csv`: per-station daily
+  readings. The licence position for CPCB data reached through OpenAQ is unresolved, so the readings
+  are kept in the project and out of the repository. `docs/DATA.md` says what that costs a reader and
+  how to rebuild a dataset of your own; `docs/ARCHIVE.md` records where the files are.
+
+## 0.3.0 - 2026-11-29
+
+- v4 of the region-specific model shipped for seven downwind cities, with walk-forward-validated fixed
+  blends and gains of 1-6% over the previous blend. The tracked city stays on v3.1, unchanged.
+- The study behind it: ten walk-forward candidates (weather terms, ERA5 inversion, ensembles, nonlinear
+  blends, more stations, more cities), none beat v3.1 beyond noise. Recorded in `MODEL_CARD.md` as
+  rejected rather than quietly dropped.
+- The repository was first pushed, as an import of the project's files.
+
+## 0.2.0 - 2026-11-27
+
+- v3.1 adopted: the city's last 24 hours at 0.7, four upwind Punjab cities at 0.3, plus upwind
+  momentum, with the upwind term capped at 100 AQI.
+- Satellite and camera pages for the tracked cities; a daily walk reminder at the cleanest window.
+
+## 0.1.0 - 2026-11-21
+
+- Live air-quality map for any city: search or tap the map for current AQI, PM2.5 and wind, with
+  48-hour and 5-day charts, and world cities drawn as dots. CAMS model data, not stations, so Indian
+  cities read lower than aqi.in does.
+
+## 0.0.1 - 2026-11-10
+
+- First forecast model: the city's last 24 hours blended with four upwind Punjab cities, adjusted by
+  72-hour wind back-trajectories and NASA FIRMS fire detections, backtested on about 17,000 daily
+  readings back to January 2021. Backtest MAE about 25.6, roughly 10% better than persistence on the
+  same days, with a known weakness: it under-calls the first day of a spike.

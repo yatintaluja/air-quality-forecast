@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Air Quality Map</title>
+<meta name="description" content="Live air quality for any place, the worst cities right now, and a same-day forecast for the modelled cities.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Air Quality Map">
+<meta property="og:description" content="Live air quality for any place, the worst cities right now, and a same-day forecast for the modelled cities.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e8761f'/%3E%3C/svg%3E">
+<meta name="theme-color" content="#f1ebdd">
+<script>
+(function(){try{
+  var p=localStorage.getItem('aqi-theme')||'auto';
+  var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var r=document.documentElement;
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
+  r.style.colorScheme=dark?'dark':'light';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f1ebdd');
+}catch(e){}})();
+</script>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+  :root{
+    --paper:#f1ebdd; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
+    --forest:#193b2e; --cream:#fff9e9; --rust:#853b24; --line:#cfc5ad; --ochre:#eec27e;
+    --good:#2f6b46; --moderate:#8a6b1f; --usg:#a8562a; --bad:#8f3220; --verybad:#5f2a45; --haz:#3a1f24;
+    --b-good-t:#2f6b46; --b-moderate-t:#8a6b1f; --b-usg-t:#a8562a; --b-bad-t:#8f3220; --b-verybad-t:#5f2a45; --b-haz-t:#3a1f24;
+    --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow:3px 4px 0 #b29a6f28;
+    --wrap:72rem;
+    --panel:#193b2e; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
+    --accent:#193b2e; --accent-strong:#193b2e; --accent-ink:#fff9e9;
+    --tint:#f6f0df; --rules:#8b795c12; --mapbg:#e7e3d6; --chip-edge:#0000002e;
+  }
+  [data-theme="dark"]{
+    --paper:#12160f; --card:#1b2119; --ink:#e9e3d3; --muted:#a6b09d; --line:#3a4433;
+    --forest:#1c2b21; --cream:#fff9e9; --rust:#d78f68; --ochre:#eec27e;
+    --panel:#1c2b21; --panel-ink:#eae4d4; --panel-line:#ffffff2b; --panel-shadow:#00000055;
+    --accent:#a9c9a1; --accent-strong:#cfe3c6; --accent-ink:#14200f;
+    --tint:#232b20; --rules:#ffffff09; --mapbg:#1a2018; --chip-edge:#ffffff38;
+    --b-good-t:#8ed3a6; --b-moderate-t:#e2bd68; --b-usg-t:#f2a578; --b-bad-t:#f18f78; --b-verybad-t:#dda6c7; --b-haz-t:#c6a5ac;
+    --shadow:3px 4px 0 #00000059;
+  }
+
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0}
+  body{
+    background:var(--paper) repeating-linear-gradient(0deg,transparent 0 31px,var(--rules) 31px 32px);
+    color:var(--ink);font:1rem/1.65 var(--sans);
+  }
+  a{color:var(--accent);font-weight:600;text-underline-offset:.2em}
+  h1,h2,h3,p{margin:0}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--card);padding:10px 14px;z-index:9999}
+  .skip:focus{left:0}
+  :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+  .ico{width:18px;height:18px;flex:0 0 18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;vertical-align:-3px}
+  .shell{width:min(var(--wrap),calc(100% - 2rem));margin-inline:auto}
+
+  /* header: the profile page's forest panel, carried over */
+  header.hero{position:relative;margin:1.25rem auto 1rem;padding:clamp(1.3rem,4vw,2.4rem);background:var(--panel);color:var(--panel-ink);border:1px solid var(--panel);border-radius:4px;box-shadow:8px 9px 0 var(--panel-shadow)}
+  header.hero::before{content:'';position:absolute;inset:.55rem;border:1px solid var(--panel-line);pointer-events:none}
+  header.hero h1{font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.05;letter-spacing:-.035em;font-weight:750}
+  header.hero .sub{margin-top:.7rem;max-width:58ch;color:var(--panel-ink);opacity:.92;font-size:1rem}
+  .herobar{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;align-items:center;margin-top:1.1rem;font-size:.95rem}
+  .herobar a{display:inline-flex;align-items:center;min-height:44px;background:var(--ochre);color:#292316;text-decoration:none;padding:.45rem 1rem;border-radius:1000px;font-weight:600}
+  .herobar a:hover{background:var(--panel-ink)}
+  .herotop{display:flex;justify-content:flex-end;margin:0 0 .1rem}
+  .themepick{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--panel-line);border-radius:1000px}
+  .themepick button{font:inherit;font-size:.8rem;font-weight:600;min-height:40px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--panel-ink);cursor:pointer}
+  .themepick button:hover{background:#fff9e91f}
+  .themepick button[aria-pressed="true"]{background:var(--panel-ink);color:var(--panel)}
+  .freshness{display:inline-flex;align-items:center;gap:.4rem;color:var(--panel-ink);opacity:.92}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--ochre);display:inline-block}
+
+  /* cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow);padding:1.1rem 1.15rem 1.05rem}
+  .card h2{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap}
+  .card h2 .hint{font-weight:400;font-size:.8rem;color:var(--muted);letter-spacing:0}
+  .card h3{margin:1.1rem 0 .35rem;font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;color:var(--rust);font-weight:700}
+  .muted{color:var(--muted)}
+  .small{font-size:.875rem}
+
+  /* worst strip: rows, no sideways scrolling */
+  .worst{margin:0;padding:1rem 1.1rem 1.1rem;background:var(--card);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}
+  .worsthead{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .9rem;margin-bottom:.8rem}
+  .worsthead h2{font-size:1.05rem;font-weight:700;order:1}
+  .worsthead .spacer{order:2}
+  .worsthead .countrypick{order:3}
+  .worsthead .hint{font-size:.85rem;color:var(--muted);flex:1 1 100%;order:4;min-width:0}
+  select{font:inherit;font-size:1rem;min-height:44px;padding:.4rem .6rem;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink)}
+  .chips{display:grid;gap:.5rem;grid-template-columns:1fr}
+  .chipcard{display:grid;grid-template-columns:1.4rem minmax(0,1fr) auto auto;align-items:baseline;gap:.1rem .6rem;padding:.55rem .7rem;border:1px solid var(--line);border-radius:3px;background:var(--card);text-align:left;font:inherit;color:inherit;cursor:pointer;min-height:44px}
+  .chipcard:hover{border-color:var(--accent)}
+  .chipcard[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 0 var(--accent)}
+  .chipcard .rank{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+  .chipcard .city{font-weight:600;font-size:1rem;overflow-wrap:anywhere}
+  .chipcard .val{font-size:1.15rem;font-weight:750;font-variant-numeric:tabular-nums}
+  .chipcard .band{font-size:.8rem;color:var(--muted);text-align:right;white-space:nowrap}
+
+  /* main layout */
+  main.wrap{display:grid;grid-template-columns:1fr;gap:1rem;padding-bottom:1.6rem}
+  .leftcol{display:flex;flex-direction:column;gap:1rem;min-width:0}
+  .mapcol{min-width:0}
+  .rail{display:flex;flex-direction:column;gap:1rem;min-width:0}
+  .lower{display:grid;grid-template-columns:1fr;gap:1rem;padding-bottom:1.6rem;align-items:start}
+  .layers{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:.6rem}
+  .layerslabel{display:inline-flex;align-items:center;font-size:.8rem;text-transform:uppercase;letter-spacing:.13em;color:var(--rust);font-weight:700;margin-right:.2rem}
+  .layers button{font:inherit;font-size:.95rem;min-height:44px;padding:.45rem .85rem;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink);cursor:pointer}
+  .layers button:hover{border-color:var(--accent)}
+  .layers button[aria-pressed="true"]{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--accent-ink)}
+  .satnote{margin:.6rem 0 0;font-size:.85rem;color:var(--muted)}
+  #map{height:clamp(280px,44vh,420px);border:1px solid var(--line);border-radius:4px;background:var(--mapbg);z-index:1}
+  .mapfallback{padding:1rem;font-size:.9rem;color:var(--muted);border:1px dashed var(--line);border-radius:4px;display:none}
+  .searchbar{position:absolute;top:.6rem;left:.6rem;right:.6rem;z-index:600;display:flex;gap:.5rem;align-items:flex-start;pointer-events:none}
+  .searchwrap{position:relative;flex:1 1 auto;max-width:26rem;pointer-events:auto}
+  #q{width:100%;min-height:44px;padding:.65rem .8rem;border:1px solid var(--line);border-radius:3px;font:inherit;font-size:1rem;background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  #results{position:absolute;left:0;right:0;top:calc(100% + .35rem);margin:0;padding:.25rem;list-style:none;background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow);max-height:46vh;overflow:auto}
+  #results li{padding:.6rem .7rem;border-radius:2px;cursor:pointer;font-size:.95rem;display:flex;justify-content:space-between;gap:.6rem}
+  #results li small{color:var(--muted);font-size:.85rem;text-align:right}
+  #results li[aria-selected="true"],#results li:hover{background:var(--tint)}
+  #geo{pointer-events:auto;width:44px;height:44px;flex:0 0 44px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:3px;cursor:pointer;box-shadow:var(--shadow);display:grid;place-items:center}
+  .legend{display:flex;gap:.35rem 1rem;flex-wrap:wrap;font-size:.85rem;color:var(--muted);margin:.6rem 0 0}
+  .countrypick{display:inline-flex;align-items:center;gap:.45rem;margin-left:auto}
+  .legend span{display:inline-flex;align-items:center;gap:.3rem}
+  .legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+
+  /* map pins: the reading itself, not just a dot */
+  .pin{display:grid;place-items:center;min-width:44px;height:44px;padding:0;border:0;background:transparent;cursor:pointer}
+  .pinbody{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:23px;padding:0 .34rem;border:1.5px solid #fff9e9;border-radius:12px;color:#fff9e9;font:750 12px/1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.02em;box-shadow:0 1px 3px #00000073;white-space:nowrap}
+  .pin:hover,.pin:focus-visible{outline:2px solid var(--ochre);outline-offset:1px}
+  .pin.sel{outline:2px solid var(--ochre);outline-offset:2px}
+
+  /* answers: the question in plain words, the answer, then the evidence */
+  .answers{display:grid;grid-template-columns:1fr;gap:.9rem}
+  .qa{border:1px solid var(--line);border-radius:3px;background:var(--card);padding:.9rem 1rem;box-shadow:var(--shadow)}
+  .qa h3{font-size:1rem;font-weight:650;color:var(--rust);margin:0 0 .35rem;line-height:1.3}
+  .qa .ans{font-size:1.08rem;font-weight:650;line-height:1.35;margin:0 0 .45rem;color:var(--ink)}
+  .qa .ev{font-size:.875rem;color:var(--muted);margin:0}
+  .qa .ev b{color:var(--ink);font-weight:650}
+  @media (min-width:40rem){.answers{grid-template-columns:1fr 1fr}}
+  @media (min-width:64rem){.answers{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+  /* past readings */
+  .hist .years{display:grid;gap:.4rem;margin:.9rem 0 .2rem}
+  .hist .yr{display:grid;grid-template-columns:2.8rem minmax(0,1fr) 3.4rem;align-items:center;gap:.6rem;font-size:.925rem}
+  .hist .yrlabel{font-variant-numeric:tabular-nums;color:var(--muted)}
+  .hist .yr.worst .yrlabel{color:var(--ink);font-weight:750}
+  .hist .yrbar{height:14px;border-radius:2px;background:var(--tint);border:1px solid var(--line);position:relative;overflow:hidden}
+  .hist .yrbar i{position:absolute;left:0;top:0;bottom:0;display:block}
+  .hist .yrval{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .hist .calhead{display:flex;align-items:center;gap:.5rem;margin:1.1rem 0 .6rem;flex-wrap:wrap}
+  .hist .calhead strong{font-size:1rem}
+  .hist .calhead .btn{min-width:40px}
+  .hist .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:24rem}
+  .hist .dow{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:center;padding:.1rem 0}
+  .hist .day{aspect-ratio:1/1;border-radius:2px;display:grid;place-items:center;font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--cream);font-weight:650}
+  .hist .day.none{background:transparent;border:1px dashed var(--line);color:var(--muted);font-weight:400}
+  .hist .day.blank{background:transparent}
+  .hist .callegend{display:flex;gap:.3rem .7rem;flex-wrap:wrap;font-size:.78rem;color:var(--muted);margin:.7rem 0 0}
+  .hist .callegend span{display:inline-flex;align-items:center;gap:.3rem}
+  .hist .callegend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+
+  /* the searched city's number, above the map on phones only */
+  .mobnow{display:none}
+  .mobnow[hidden]{display:none!important}
+  @media (max-width:39.99rem){
+    .mobnow{display:flex;align-items:center;gap:.85rem;margin:0 0 .6rem;padding:.6rem .8rem;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:3px;background:var(--card);box-shadow:var(--shadow)}
+    .mobnow-num{font-size:2.3rem;line-height:1;font-weight:750;letter-spacing:-.03em;font-variant-numeric:tabular-nums;flex:0 0 auto}
+    .mobnow-meta{min-width:0}
+    .mobnow-place{font-weight:650;font-size:1rem;overflow-wrap:anywhere}
+    .mobnow-band{margin-top:.25rem;display:flex;align-items:center;gap:.45rem;flex-wrap:wrap}
+  }
+
+  /* current conditions */
+  .hero2{display:flex;flex-wrap:wrap;align-items:flex-start;gap:.9rem 1.1rem;margin-top:.5rem}
+  .hero2 .num{font-size:clamp(3.2rem,13vw,4.4rem);line-height:.9;font-weight:750;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .hero2 .meta{padding-top:.4rem;min-width:0;flex:1 1 12rem}
+  .bandchip{display:inline-block;padding:.15rem .6rem;border-radius:1000px;font-size:.85rem;font-weight:700;color:var(--cream);box-shadow:inset 0 0 0 1px var(--chip-edge)}
+  .place{font-size:1.15rem;font-weight:650;margin-top:.25rem;overflow-wrap:anywhere}
+  .asof{font-size:.875rem;color:var(--muted);margin-top:.1rem}
+  .meaning{margin-top:.5rem;font-size:.95rem;color:var(--muted)}
+  .delta{font-size:.9rem;margin-top:.5rem;color:var(--muted)}
+  .stationnote{margin:.6rem 0 0;padding:.55rem .7rem;border:1px dashed var(--line);border-radius:3px;background:var(--tint);font-size:.925rem;line-height:1.45}
+  .wx{display:flex;gap:.5rem 1rem;flex-wrap:wrap;font-size:.925rem;margin-top:.6rem}
+  .wx span{display:inline-flex;align-items:center;gap:.3rem;color:var(--muted)}
+  .wx b{color:var(--ink);font-weight:650}
+  .grid2{display:grid;grid-template-columns:1fr;gap:0;margin-top:.4rem}
+  .grid2 div{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem;border-bottom:1px solid var(--line);padding:.45rem 0}
+  .grid2 div:last-child{border-bottom:0}
+  .grid2 span{font-size:.975rem}
+  .grid2 b{font-weight:700;font-size:1.05rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .grid2 .pavg{display:block;font-style:normal;font-weight:500;font-size:.8rem;color:var(--muted);letter-spacing:0;text-transform:none}
+  .best{margin-top:.9rem;padding:.7rem .85rem;border:1px solid var(--line);border-left:3px solid var(--good);border-radius:3px;background:var(--tint);font-size:.95rem}
+  .best.warn{border-left-color:var(--bad)}
+  .chart{width:100%;height:auto;display:block;margin-top:.4rem;overflow:visible}
+  .chart text{font-size:10px;fill:var(--muted)}
+  .days{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:.2rem}
+  .days td{padding:.4rem 0;border-bottom:1px solid var(--line)}
+  .days td:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+  .bar{height:8px;border-radius:99px;min-width:2px}
+
+  /* sources */
+  .src{border-top:1px solid var(--line);padding:.7rem 0 .6rem}
+  .src:first-of-type{border-top:0;padding-top:.2rem}
+  .srcrow{display:flex;align-items:baseline;gap:.6rem}
+  .srcname{font-weight:650;font-size:.975rem}
+  .srcrow .val{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:750;font-size:1.2rem}
+  .srcmeta{font-size:.85rem;color:var(--muted);margin-top:.15rem}
+  .srcmeta.stale{color:var(--b-bad-t)}
+  .src.off .srcname{color:var(--muted);font-weight:500}
+  .srcnote{font-size:.85rem;color:var(--muted);margin:.7rem 0 0}
+  .keyrow{display:flex;gap:.4rem;margin-top:.5rem}
+  .keyrow input{flex:1 1 auto;min-width:0;font:inherit;font-size:.9rem;min-height:40px;padding:.4rem .55rem;border:1px solid var(--line);border-radius:3px;background:var(--card);color:var(--ink)}
+  .btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:3px;min-height:40px;padding:.4rem .8rem;font:inherit;font-size:.9rem;cursor:pointer;white-space:nowrap}
+  .btn:hover{border-color:var(--accent)}
+
+  /* slider + tables */
+  .sliderhead{display:flex;align-items:flex-end;gap:.8rem;margin-top:.4rem}
+  .sliderhead .big{font-size:2.4rem;font-weight:750;line-height:1;font-variant-numeric:tabular-nums}
+  .sliderhead .lab{font-size:.85rem;color:var(--muted)}
+  input[type=range]{width:100%;margin:.9rem 0 .1rem;accent-color:var(--accent);height:44px}
+  .maplibregl-ctrl-group button{width:40px;height:40px}
+  .ticks{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
+  .modeltoday{display:flex;align-items:center;gap:.5rem;margin-top:.8rem;padding:.55rem .7rem;border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:3px;background:var(--tint);font-size:.925rem}
+  .tag{font-size:.75rem;font-weight:700;padding:.1rem .5rem;border-radius:1000px;background:var(--ochre);color:#292316}
+  .kv{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:.4rem}
+  .kv td{padding:.4rem 0;border-bottom:1px solid var(--line)}
+  .kv td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+  .skeleton{height:1em;border-radius:2px;background:var(--line)}
+
+  footer{border-top:1px solid var(--line);margin-top:.5rem;padding:1.1rem 0 2.5rem;color:var(--muted);font-size:.875rem}
+  footer h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;color:var(--rust);margin:0 0 .5rem;font-weight:700}
+  footer ul{margin:0 0 .8rem;padding-left:1.1rem}
+  footer li{margin:0 0 .3rem}
+  footer a{color:var(--muted)}
+
+  @media (max-width:39.99rem){
+    .layerslabel{display:none}
+    .layers{gap:.4rem}
+    .layers button{flex:1 1 0;padding:.4rem .5rem;font-size:.9rem}
+    .hero2{display:block}
+    .hero2 .num{display:inline-block;margin-right:.5rem}
+    .hero2 .meta{padding-top:.35rem}
+  }
+  @media (min-width:40rem){
+    .chips{grid-template-columns:1fr 1fr}
+    .lower{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (min-width:64rem){
+    main.wrap{grid-template-columns:minmax(0,1fr) 25rem;gap:1.15rem;align-items:start}
+    #map{height:clamp(380px,calc(100vh - 26rem),520px)}
+    .chips{grid-template-columns:1fr 1fr}
+    .lower{grid-template-columns:repeat(3,minmax(0,1fr))}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#now">Skip to current conditions</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-temp" viewBox="0 0 24 24"><path d="M12 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0Z"/></symbol>
+  <symbol id="i-humid" viewBox="0 0 24 24"><path d="M12 3s5 5.5 5 9a5 5 0 0 1-10 0c0-3.5 5-9 5-9Z"/></symbol>
+  <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h15a3 3 0 1 1-3 3"/><path d="M3 16h7"/></symbol>
+  <symbol id="i-rain" viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .6-8 5.5 5.5 0 0 1 10.4 1.4A3.5 3.5 0 0 1 17.5 15"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.3 7-11a7 7 0 1 0-14 0c0 4.7 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-lungs" viewBox="0 0 24 24"><path d="M12 4v9"/><path d="M9 9c0 4-1.5 8-4.5 8C2.5 17 3 12 5 9c1-1.5 4-1.5 4 0Z"/><path d="M15 9c0 4 1.5 8 4.5 8 2 0 1.5-5-.5-8-1-1.5-4-1.5-4 0Z"/></symbol>
+</svg>
+
+<header class="hero shell">
+  <div class="herotop"><span class="themepick" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span></div>
+  <h1>Air Quality Map</h1>
+  <p class="sub">Live air quality for any place, the worst cities right now in the country you pick, and a same-day forecast for the modelled cities. Readings are the CAMS model via Open-Meteo; a station reading sits beside it with its own scale and its own time.</p>
+  <div class="herobar">
+    <span class="freshness" id="freshness"><span class="dot" aria-hidden="true"></span><span id="freshness-text">Loading readings</span></span>
+    <a href="how-it-works.html">How the forecast works</a>
+  </div>
+</header>
+
+
+
+<main class="wrap shell">
+  <div class="leftcol">
+  <section class="mapcol" aria-label="Map and search">
+    <div class="layers" id="layers" role="group" aria-label="Map layer">
+      <span class="layerslabel">Satellite layers</span>
+      <button type="button" data-layer="clean" aria-pressed="true">Map</button>
+      <button type="button" data-layer="colour" aria-pressed="false">True colour</button>
+      <button type="button" data-layer="aerosol" aria-pressed="false">Aerosol</button>
+    </div>
+    <div class="mobnow" id="mobnow" hidden aria-live="polite">
+      <div class="mobnow-num" id="mobnow-num">—</div>
+      <div class="mobnow-meta">
+        <div class="mobnow-place" id="mobnow-place"></div>
+        <div class="mobnow-band" id="mobnow-band"></div>
+      </div>
+    </div>
+    <div style="position:relative">
+      <div class="searchbar">
+        <div class="searchwrap">
+          <input id="q" type="search" placeholder="Search any city or place" autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list"
+                 aria-label="Search for a city or place">
+          <ul id="results" role="listbox" aria-label="Search results" hidden></ul>
+        </div>
+        <button id="geo" type="button" title="Use my location" aria-label="Use my location"><svg class="ico" style="width:19px;height:19px"><use href="#i-pin"/></svg></button>
+      </div>
+      <div id="map" role="application" aria-label="Air quality map. Use the search box for a specific place."></div>
+      <div class="legend" id="legend" aria-hidden="true"></div>
+      <p class="satnote" id="satnote" hidden></p>
+    </div>
+    <div class="mapfallback" id="mapfallback">This browser cannot draw the map (WebGL is off). Search above, or pick a city from the strip, and everything else still works.</div>
+  </section>
+<section class="worst" aria-labelledby="worst-title">
+  <div class="worsthead">
+    <h2 id="worst-title">Worst air right now</h2>
+    <span class="hint" id="worst-hint"></span>
+    <span class="spacer"></span>
+    <span class="countrypick"><label class="small muted" for="country">Country</label>
+    <select id="country" aria-label="Choose a country"></select></span>
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Worst air right now, by city" aria-busy="true">
+    <div class="chipcard" aria-hidden="true"><div class="rank">—</div><div class="city skeleton">&nbsp;</div><div class="val skeleton">&nbsp;</div></div>
+  </div>
+</section>
+  </div>
+
+  <aside class="rail">
+    <section class="card" id="now" aria-live="polite" aria-busy="true">
+      <h2>Current conditions <span class="hint">US AQI · 24 h average</span></h2>
+      <div class="hero2">
+        <div class="num muted" id="now-num">—</div>
+        <div class="meta">
+          <div id="now-band" class="small muted">Pick a place to start</div>
+          <div class="place" id="now-place">Search, tap the map, or pick a city above</div>
+          <div class="asof" id="now-asof"></div>
+          <div class="meaning" id="meaning"></div>
+        </div>
+      </div>
+      <div class="delta" id="now-delta"></div>
+      <p class="stationnote" id="stationnote" hidden></p>
+      <div id="now-body"></div>
+    </section>
+
+  </aside>
+</main>
+
+<section class="shell" id="answers-wrap" aria-labelledby="answers-title" style="padding-bottom:1.6rem">
+  <h2 id="answers-title" style="font-size:1.25rem;margin:0 0 .7rem">What people ask <span class="hint" style="font-weight:400;font-size:.85rem;color:var(--muted)">answered for this place, from its own data</span></h2>
+  <div class="answers" id="answers" aria-live="polite"></div>
+  <p class="small muted" style="margin:.8rem 0 0">The advice follows the US EPA's activity guidance for each AQI category and the California Air Resources Board's mask guidance. <a href="https://www.airnow.gov/aqi/aqi-basics/" rel="noopener">EPA AQI basics</a> · <a href="https://ww2.arb.ca.gov/resources/fact-sheets/frequently-asked-questions-about-wildfire-smoke-ash-air-quality" rel="noopener">CARB smoke FAQ</a> · <a href="https://www.who.int/news-room/questions-and-answers/item/who-global-air-quality-guidelines" rel="noopener">WHO guidelines</a></p>
+</section>
+
+<section class="shell" aria-labelledby="hist-title" style="padding-bottom:1.6rem">
+  <div class="card hist" id="history">
+    <h2 id="hist-title">Past readings <span class="hint">year by year, and day by day</span></h2>
+    <p class="ans" id="hist-answer" style="font-size:1.08rem;font-weight:650;margin:.2rem 0 .4rem">Reading the record…</p>
+    <div id="hist-body"></div>
+  </div>
+</section>
+
+<section class="lower shell">
+<section class="card" id="sources">
+  <h2>Sources side by side <span class="hint">how they differ</span></h2>
+  <div id="sources-body" class="small muted">Loading …</div>
+    </section>
+
+<section class="card" id="next24">
+  <h2>Next 24 hours <span class="hint" id="next24-hint"></span></h2>
+  <div id="next24-body" class="small muted">Loading …</div>
+    </section>
+
+<section class="card" id="model">
+  <h2>Model forecast <span class="hint">logged each morning</span></h2>
+  <div id="model-body" class="small muted">Loading model data …</div>
+    </section>
+</section>
+
+
+<footer class="shell">
+  <h3>Sources and licences</h3>
+  <ul>
+    <li>Live air quality and hourly forecast: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo</a> air quality API, serving the CAMS global model. Data CC BY 4.0; the free API is for non-commercial use with attribution.</li>
+    <li>Weather, wind and boundary layer: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> forecast API, ERA5-class models. CC BY 4.0.</li>
+    <li>Place search: Open-Meteo geocoding. Naming a tapped point: <a href="https://www.bigdatacloud.com/" rel="noopener">BigDataCloud</a> reverse geocoding.</li>
+    <li>City list: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> cities15000, CC BY 4.0, plus the project's own tracked-city registry.</li>
+    <li>Map: <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a> (free, no key) with the Positron style, © OpenMapTiles, data © OpenStreetMap contributors (ODbL). MapLibre GL JS, BSD-3.</li>
+    <li>Satellite layers: <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">NASA GIBS</a> (VIIRS NOAA-21 true colour and Deep Blue aerosol depth), served as daily imagery. A snapshot, not a measurement.</li>
+    <li>Station networks, when connected: <a href="https://openaq.org/" rel="noopener">OpenAQ</a>, shown with each station's own licence and owner.</li>
+    <li>The same-day forecast model is built from aqi.in daily station history; see <a href="how-it-works.html">how the forecast works</a> for what that means.</li>
+  </ul>
+  <p>A personal project, not an official monitoring service. Nothing here is a station measurement unless a source says so.</p>
+  <!-- Repository link: hidden until the project is open-sourced. Set the href and remove the hidden attribute. -->
+  <p><a id="repo-link" href="https://github.com/yatintaluja/air-quality-forecast" rel="noopener">Source code on GitHub (MIT)</a></p>
+</footer>
+
+<script src="data/waqi-config.js" onerror="window.__waqiCfgMissing=1"></script>
+<script>
+/* ---------- constants ---------- */
+const BANDS = [
+  { max: 50,       key: 'good',     label: 'Good',                           short: 'Good',             color: '#2f6b46', meaning: 'Satisfactory. Little risk to anyone.' },
+  { max: 100,      key: 'moderate', label: 'Moderate',                       short: 'Moderate',         color: '#8a6b1f', meaning: 'Acceptable, with a small risk for unusually sensitive people.' },
+  { max: 150,      key: 'usg',      label: 'Unhealthy for sensitive groups', short: 'Sensitive groups', color: '#a8562a', meaning: 'Sensitive groups may feel effects. Most people will not.' },
+  { max: 200,      key: 'bad',      label: 'Unhealthy',                      short: 'Unhealthy',        color: '#8f3220', meaning: 'Everyone may begin to feel effects, sensitive groups more seriously.' },
+  { max: 300,      key: 'verybad',  label: 'Very unhealthy',                 short: 'Very unhealthy',   color: '#5f2a45', meaning: 'Health alert. Everyone is at risk.' },
+  { max: Infinity, key: 'haz',      label: 'Hazardous',                      short: 'Hazardous',        color: '#3a1f24', meaning: 'Emergency conditions. Avoid outdoor exertion.' },
+];
+const bandFor = v => BANDS.find(b => v <= b.max) || BANDS[BANDS.length - 1];
+// band colour for text, which has to be lighter than the chip fill in dark mode
+const bandText = v => 'var(--b-' + bandFor(v).key + '-t)';
+const inCat = v => v <= 50 ? 'Good' : v <= 100 ? 'Satisfactory' : v <= 200 ? 'Moderate' : v <= 300 ? 'Poor' : v <= 400 ? 'Very Poor' : 'Severe';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const round = v => (typeof v === 'number' && isFinite(v)) ? Math.round(v) : null;
+const fmtTime = d => d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+
+function parseCsv(text) {
+  const rows = [];
+  for (const line of text.trim().split('\n')) {
+    const out = []; let cell = ''; let q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { q = !q; continue; }
+      if (ch === ',' && !q) { out.push(cell); cell = ''; continue; }
+      cell += ch;
+    }
+    out.push(cell); rows.push(out);
+  }
+  return rows;
+}
+async function loadCsv(name, minCols) {
+  for (const base of ['data/', '../data/', '/data/']) {
+    try {
+      const r = await fetch(base + name, { cache: 'no-cache' });
+      if (!r.ok) continue;
+      const rows = parseCsv(await r.text()).filter(x => x.length >= minCols);
+      if (rows.length > 1) return rows;
+    } catch (e) { }
+  }
+  return null;
+}
+
+let PLACES = [], COUNTRIES = [], PER_CITY = [], VLOG = [];
+let ranked = new Map();
+let current = null;
+let lastName = '', lastAQ = null, lastWX = null, lastAqi = null;
+let markers = [];
+
+/* ---------- colour theme: constants ---------- */
+const THEME_KEY = 'aqi-theme';
+const MAP_STYLES = { light: 'https://tiles.openfreemap.org/styles/positron', dark: 'https://tiles.openfreemap.org/styles/dark' };
+let mapTheme = null;
+function themePref() { try { return localStorage.getItem(THEME_KEY) || 'auto'; } catch (e) { return 'auto'; } }
+function effectiveTheme(p) {
+  p = p || themePref();
+  return p === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : p;
+}
+
+/* ---------- map ---------- */
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let map = null;
+try {
+  map = new maplibregl.Map({
+    container: 'map',
+    style: MAP_STYLES[effectiveTheme()],
+    center: [78.9, 22.5], zoom: 4.1, attributionControl: true,
+  });
+  mapTheme = MAP_STYLES[effectiveTheme()];
+  map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right');
+  map.on('click', e => select({ name: '__reverse__', lat: +e.lngLat.lat.toFixed(3), lon: +e.lngLat.lng.toFixed(3) }));
+  map.on('error', ev => {
+    const msg = (ev && ev.error && ev.error.message) || '';
+    if (/webgl|context/i.test(msg)) { map.remove(); map = null; $('map').style.display = 'none'; $('mapfallback').style.display = 'block'; }
+  });
+} catch (e) {
+  map = null;
+  $('map').style.display = 'none';
+  $('mapfallback').style.display = 'block';
+}
+
+$('legend').innerHTML = BANDS.map(b => `<span><i style="background:${b.color}"></i>${b.short}</span>`).join('');
+
+/* ---------- satellite layers (NASA GIBS, no key, no animation) ---------- */
+const SAT_DAY = new Date().toISOString().slice(0, 10);
+const SAT_LAYERS = {
+  colour: {
+    src: 'sat-colour', layer: 'sat-colour-layer',
+    tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_CorrectedReflectance_TrueColor/default/'
+      + SAT_DAY + '/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpeg',
+    maxzoom: 9, opacity: 0.95, paint: { 'raster-opacity': 0.95, 'raster-saturation': 0.12, 'raster-contrast': 0.08 },
+    note: 'Satellite: VIIRS true colour, NOAA-21, ' + SAT_DAY + ' UTC. One pass a day, so clouds and night hide the ground.'
+  },
+  aerosol: {
+    src: 'sat-aerosol', layer: 'sat-aerosol-layer',
+    tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_AOD_Deep_Blue_Land_Ocean/default/'
+      + SAT_DAY + '/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',
+    maxzoom: 6, opacity: 0.45, darkFactor: 0.7,
+    note: 'Satellite: VIIRS Deep Blue aerosol depth, NOAA-21, ' + SAT_DAY + ' UTC. Lighter is clearer air, deeper red is thicker haze in the whole air column, not at the ground. Grey means no reading there.'
+  }
+};
+let satCurrent = 'clean';
+function satApply(name) {
+  if (!map) return true;
+  try {
+    Object.keys(SAT_LAYERS).forEach(k => {
+      const s = SAT_LAYERS[k];
+      if (k !== name) { if (map.getLayer(s.layer)) map.removeLayer(s.layer); return; }
+      if (!map.getSource(s.src)) {
+        map.addSource(s.src, { type: 'raster', tiles: [s.tiles], tileSize: 256, maxzoom: s.maxzoom, attribution: 'Imagery \u00a9 NASA GIBS' });
+      }
+      if (!map.getLayer(s.layer)) {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const op = +(s.opacity * (dark ? (s.darkFactor || 1) : 1)).toFixed(2);
+        map.addLayer({ id: s.layer, type: 'raster', source: s.src, paint: s.paint || { 'raster-opacity': op } });
+      }
+    });
+    return true;
+  } catch (e) { console.warn('satellite layer failed', e && e.message); return false; }
+}
+function setSatellite(name) {
+  satCurrent = name;
+  document.querySelectorAll('#layers button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === name)));
+  const note = $('satnote');
+  if (note) {
+    if (name === 'clean') { note.hidden = true; note.textContent = ''; }
+    else { note.hidden = false; note.textContent = SAT_LAYERS[name].note; }
+  }
+  if (!map) return;
+  let tries = 0;
+  (function tick() {
+    if (satApply(name)) return;
+    if (tries++ > 40) { if (note) note.textContent = 'The satellite layer could not load here. The map still works.'; return; }
+    setTimeout(tick, 250);
+  })();
+}
+document.querySelectorAll('#layers button').forEach(b => b.addEventListener('click', () => setSatellite(b.dataset.layer)));
+
+/* ---------- colour theme: switching ---------- */
+function syncMapTheme(eff) {
+  if (!map) return;
+  const want = MAP_STYLES[eff];
+  if (mapTheme === want) return;
+  mapTheme = want;
+  try {
+    map.setStyle(want, { diff: false });
+    const reapply = () => { if (map && satCurrent !== 'clean') setSatellite(satCurrent); };
+    map.once('style.load', reapply);
+    setTimeout(reapply, 600);
+    setTimeout(reapply, 2000);
+  } catch (e) { console.warn('map style change failed', e && e.message); }
+}
+function applyTheme() {
+  const p = themePref(), eff = effectiveTheme(p);
+  const r = document.documentElement;
+  r.setAttribute('data-theme', eff);
+  r.setAttribute('data-theme-pref', p);
+  r.style.colorScheme = eff;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', eff === 'dark' ? '#12160f' : '#f1ebdd');
+  document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === p)));
+  syncMapTheme(eff);
+}
+document.querySelectorAll('#theme button').forEach(b => b.addEventListener('click', () => {
+  try { localStorage.setItem(THEME_KEY, b.dataset.theme); } catch (e) { }
+  applyTheme();
+}));
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+if (darkQuery.addEventListener) darkQuery.addEventListener('change', () => { if (themePref() === 'auto') applyTheme(); });
+applyTheme();
+
+const satParam = /sat=(colour|aerosol)/.exec(location.search);
+if (satParam) setTimeout(() => setSatellite(satParam[1]), 1500);
+
+
+function drawMarkers(list) {
+  if (!map) return;
+  markers.forEach(m => m.remove());
+  markers = [];
+  // worst drawn last so it sits on top where pins overlap
+  list.slice().sort((a, b) => a.aqi - b.aqi).forEach(p => {
+    const v = Math.round(p.aqi), b = bandFor(p.aqi);
+    const el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'pin';
+    el.innerHTML = '<span class="pinbody" style="background:' + b.color + '">' + v + '</span>';
+    const label = p.city + ', AQI ' + v + ', ' + b.short;
+    el.addEventListener('click', ev => { ev.stopPropagation(); select({ name: p.city, lat: p.lat, lon: p.lon }); });
+    const m = new maplibregl.Marker({ element: el, anchor: 'center' })
+      .setLngLat([p.lon, p.lat])
+      .setPopup(new maplibregl.Popup({ offset: 14, closeButton: false })
+        .setHTML('<strong>' + esc(p.city) + '</strong><br>AQI ' + Math.round(p.aqi) + ' · ' + bandFor(p.aqi).short))
+      .addTo(map);
+    // MapLibre labels the element "Map marker" itself, so the real label goes on last
+    el.setAttribute('aria-label', label);
+    el.title = label;
+    markers.push(m);
+  });
+}
+
+/* ---------- worst-right-now strip ---------- */
+async function loadPlaces() {
+  let rows = await loadCsv('cities_global.csv', 6);
+  if (!rows) {
+    // Graceful path: if the world city list has not been uploaded, run on the tracked-city
+    // list the site already ships, so the strip and map still work.
+    const alt = await loadCsv('cities.csv', 6);
+    if (!alt) return;
+    rows = [['country', 'country_code', 'city', 'lat', 'lon', 'population']]
+      .concat(alt.slice(1).filter(r => r[0] && r[3] && r[4]).map(r => ['India', 'IN', r[0], r[3], r[4], '']));
+    window.__noWorldList = true;
+  }
+  PLACES = rows.slice(1).map(r => ({ country: r[0], cc: r[1], city: r[2], lat: +r[3], lon: +r[4] }))
+    .filter(p => p.city && !isNaN(p.lat) && !isNaN(p.lon));
+  const by = new Map();
+  PLACES.forEach(p => { const k = p.cc + '|' + p.country; by.set(k, (by.get(k) || 0) + 1); });
+  COUNTRIES = [...by.entries()].map(([k, n]) => { const parts = k.split('|'); return { cc: parts[0], name: parts[1], count: n }; })
+    .sort((a, b) => a.cc === 'IN' ? -1 : b.cc === 'IN' ? 1 : a.name.localeCompare(b.name));
+  const sel = $('country');
+  sel.innerHTML = COUNTRIES.map(c => `<option value="${esc(c.cc)}">${esc(c.name)}</option>`).join('');
+  sel.value = 'IN';
+}
+
+async function rankCountry(cc) {
+  const list = PLACES.filter(p => p.cc === cc);
+  const chunks = [];
+  for (let i = 0; i < list.length; i += 40) chunks.push(list.slice(i, i + 40));
+  ranked = new Map();
+  let stamp = null;
+  for (const part of chunks) {
+    const url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude='
+      + part.map(p => p.lat).join(',') + '&longitude=' + part.map(p => p.lon).join(',')
+      + '&current=us_aqi&timezone=GMT';
+    try {
+      const arr = await (await fetch(url)).json();
+      const res = Array.isArray(arr) ? arr : [arr];
+      res.forEach((loc, i) => {
+        if (!loc || !loc.current) return;
+        if (loc.current.time) stamp = loc.current.time;
+        if (typeof loc.current.us_aqi === 'number' && part[i]) {
+          ranked.set(part[i].city, { aqi: loc.current.us_aqi, lat: part[i].lat, lon: part[i].lon, time: loc.current.time });
+        }
+      });
+    } catch (e) { }
+  }
+  if (stamp) setFreshness(stamp);
+  renderChips();
+  drawMarkers([...ranked.entries()].map(([city, v]) => ({ city, aqi: v.aqi, lat: v.lat, lon: v.lon })));
+  if (map && ranked.size) {
+    const pts = [...ranked.values()];
+    const lngs = pts.map(p => p.lon), lats = pts.map(p => p.lat);
+    const pad = 1.2;
+    map.fitBounds([[Math.min.apply(null, lngs) - pad, Math.min.apply(null, lats) - pad],
+                   [Math.max.apply(null, lngs) + pad, Math.max.apply(null, lats) + pad]],
+                  { duration: reduceMotion ? 0 : 600, maxZoom: 9 });
+  }
+}
+
+function renderChips() {
+  const host = $('chips');
+  const rows = [...ranked.entries()].sort((a, b) => b[1].aqi - a[1].aqi);
+  const cc = $('country').value;
+  const rawName = (COUNTRIES.find(c => c.cc === cc) || {}).name || '';
+  const name = /^(United |Netherlands$|Philippines$|Czechia$)/.test(rawName) ? 'the ' + rawName : rawName;
+  $('worst-hint').textContent = rows.length ? `top ${Math.min(10, rows.length)} of ${rows.length} cities we track in ${name}`
+    + (window.__noWorldList ? ' (world city list not uploaded, tracked cities only)' : '') : '';
+  host.setAttribute('aria-busy', 'false');
+  if (!rows.length) {
+    host.innerHTML = '<p class="small muted" style="margin:6px 0">No readings for this country yet.</p>';
+    return;
+  }
+  host.innerHTML = rows.slice(0, 10).map(([city, v], i) => {
+    const b = bandFor(v.aqi);
+    const sel = current && current.name === city;
+    return `<button class="chipcard" type="button" data-city="${esc(city)}" aria-pressed="${sel ? 'true' : 'false'}">
+      <span class="rank">${i + 1}</span>
+      <span class="city">${esc(city)}</span>
+      <span class="band">${b.short}</span>
+      <span class="val" style="color:${bandText(v.aqi)}">${Math.round(v.aqi)}</span>
+    </button>`;
+  }).join('');
+  host.querySelectorAll('button[data-city]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = PLACES.find(x => x.city === btn.dataset.city);
+      if (p) select({ name: p.city, lat: p.lat, lon: p.lon });
+    });
+  });
+}
+
+function setFreshness(iso) {
+  if (!iso) { $('freshness-text').textContent = 'Readings unavailable'; return; }
+  const t = new Date(iso.endsWith('Z') ? iso : iso + ':00Z');
+  $('freshness-text').textContent = 'Readings as of ' + fmtTime(t) + ' · updated hourly';
+}
+
+/* ---------- search ---------- */
+const qEl = $('q'), resEl = $('results');
+let searchTimer = null, hits = [], activeHit = -1;
+function closeResults() { resEl.hidden = true; qEl.setAttribute('aria-expanded', 'false'); activeHit = -1; }
+function renderHits() {
+  if (!hits.length) { resEl.innerHTML = '<li aria-disabled="true"><span>No matching place</span></li>'; resEl.hidden = false; qEl.setAttribute('aria-expanded', 'true'); return; }
+  resEl.innerHTML = hits.map((h, i) =>
+    `<li role="option" id="opt${i}" data-i="${i}" aria-selected="${i === activeHit}"><span>${esc(h.name)}</span><small>${esc(h.detail || '')}</small></li>`).join('');
+  resEl.hidden = false; qEl.setAttribute('aria-expanded', 'true');
+}
+qEl.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  const term = qEl.value.trim();
+  if (term.length < 2) { closeResults(); return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const j = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(term)}&count=6&language=en&format=json`)).json();
+      hits = (j.results || []).map(g => ({ name: g.name, lat: g.latitude, lon: g.longitude, detail: [g.admin1, g.country].filter(Boolean).join(', ') }));
+      activeHit = hits.length ? 0 : -1;
+      renderHits();
+    } catch (e) { hits = []; renderHits(); }
+  }, 280);
+});
+qEl.addEventListener('keydown', e => {
+  if (resEl.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    if (!hits.length) return;
+    activeHit = (activeHit + (e.key === 'ArrowDown' ? 1 : -1) + hits.length) % hits.length;
+    renderHits();
+    const el = document.getElementById('opt' + activeHit);
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter') { if (activeHit >= 0 && hits[activeHit]) { e.preventDefault(); pick(hits[activeHit]); } }
+  else if (e.key === 'Escape') closeResults();
+});
+resEl.addEventListener('mousedown', e => {
+  const li = e.target.closest('li[data-i]');
+  if (li) { e.preventDefault(); pick(hits[+li.dataset.i]); }
+});
+function pick(h) { if (!h) return; closeResults(); qEl.value = ''; qEl.blur(); select(h); }
+
+$('geo').addEventListener('click', () => {
+  if (!navigator.geolocation) return;
+  $('geo').disabled = true;
+  navigator.geolocation.getCurrentPosition(
+    p => { $('geo').disabled = false; select({ name: '__reverse__', lat: +p.coords.latitude.toFixed(3), lon: +p.coords.longitude.toFixed(3) }); },
+    () => { $('geo').disabled = false; $('now-band').textContent = 'Location is off in this browser. Search a place instead.'; },
+    { timeout: 8000, maximumAge: 300000 });
+});
+
+$('country').addEventListener('change', async () => {
+  $('chips').setAttribute('aria-busy', 'true');
+  const cc = $('country').value;
+  await rankCountry(cc);
+  // A country switch should not leave another country's city on the card.
+  const stillHere = current && PLACES.some(p => p.cc === cc
+    && Math.abs(p.lat - current.lat) < 0.01 && Math.abs(p.lon - current.lon) < 0.01);
+  if (!stillHere) {
+    const top = [...ranked.entries()].sort((a, b) => b[1].aqi - a[1].aqi)[0];
+    if (top) select({ name: top[0], lat: top[1].lat, lon: top[1].lon }, { fly: false });
+  }
+});
+
+/* ---------- one place ---------- */
+function parseLocal(iso, offsetSec) {
+  if (!iso) return null;
+  const asUtc = Date.parse(iso.length <= 16 ? iso + ':00Z' : iso + 'Z');
+  if (isNaN(asUtc)) return null;
+  return new Date(asUtc - (offsetSec || 0) * 1000);
+}
+function ageText(iso, offsetSec, staleHours) {
+  const d = parseLocal(iso, offsetSec);
+  if (!d) return { text: 'no timestamp', stale: true };
+  const mins = Math.round((Date.now() - d.getTime()) / 60000);
+  const local = fmtTime(d);
+  if (mins <= 5) return { text: 'as of ' + local + ', just now', stale: false };
+  const human = mins < 90 ? mins + ' min ago' : Math.round(mins / 60) + ' hours ago';
+  if (mins > staleHours * 60) return { text: 'last reported at ' + local + ', not reporting since', stale: true };
+  return { text: 'as of ' + local + ' · ' + human, stale: false };
+}
+
+async function select(place, opts) {
+  const fly = !opts || opts.fly !== false;
+  current = place;
+  noteStation('pending');
+  $('now').setAttribute('aria-busy', 'true');
+  $('now-num').textContent = '—';
+  $('now-num').className = 'num muted';
+  $('now-band').textContent = 'Loading …';
+  $('now-place').textContent = place.name === '__reverse__' ? 'Locating this point …' : place.name;
+  $('now-asof').textContent = ''; $('now-delta').textContent = ''; $('now-body').innerHTML = '';
+  if ($('mobnow')) {
+    $('mobnow').hidden = false;
+    $('mobnow-place').textContent = place.name === '__reverse__' ? 'This point' : place.name;
+    $('mobnow-num').textContent = '—'; $('mobnow-num').style.color = '';
+    $('mobnow-band').innerHTML = '<span class="small muted">Loading …</span>';
+  }
+  if (map && fly) map.flyTo({ center: [place.lon, place.lat], zoom: Math.max(map.getZoom(), 9), duration: reduceMotion ? 0 : 700 });
+  renderChips();
+  const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}`
+    + '&current=us_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone'
+    + '&hourly=us_aqi,pm2_5&forecast_days=5&past_days=1&timezone=auto';
+  const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}`
+    + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation&timezone=auto';
+  try {
+    const pair = await Promise.all([fetch(aqUrl).then(r => r.json()), fetch(wxUrl).then(r => r.json())]);
+    const aq = pair[0], wx = pair[1];
+    let name = place.name;
+    if (name === '__reverse__') {
+      try {
+        const g = await (await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${place.lat}&longitude=${place.lon}&localityLanguage=en`)).json();
+        name = [g.city || g.locality || g.principalSubdivision, g.countryName].filter(Boolean).join(', ')
+          || `${place.lat.toFixed(2)}, ${place.lon.toFixed(2)}`;
+      } catch (e) { name = `${place.lat.toFixed(2)}, ${place.lon.toFixed(2)}`; }
+    }
+    renderNow(name, place, aq, wx);
+    renderSources(place, aq);
+    renderNext24(place, aq, name);
+    renderModel(name);
+    queueHistory(place, name);
+    history.replaceState(null, '', '#p=' + place.lat.toFixed(3) + ',' + place.lon.toFixed(3) + '&n=' + encodeURIComponent(name));
+  } catch (e) {
+    $('now-band').textContent = 'Could not load this point.';
+    $('now-body').innerHTML = '<p class="small muted">The reading service did not answer. <button class="btn" id="retry">Try again</button></p>';
+    const r = $('retry'); if (r) r.onclick = () => select(place);
+  } finally {
+    $('now').setAttribute('aria-busy', 'false');
+  }
+}
+
+function windDir(deg) { return 'from ' + ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][Math.round(deg / 45) % 8]; }
+
+function renderNow(name, place, aq, wx) {
+  const cur = (aq && aq.current) || {};
+  const off = aq.utc_offset_seconds || 0;
+  const aqi = round(cur.us_aqi);
+  $('now-place').textContent = name;
+  if ($('mobnow-place')) {
+    $('mobnow-place').textContent = name;
+    $('mobnow-num').textContent = aqi == null ? '—' : aqi;
+    $('mobnow-num').style.color = aqi == null ? '' : bandText(aqi);
+    $('mobnow-band').innerHTML = aqi == null ? '<span class="small muted">No reading for this point</span>'
+      : `<span class="bandchip" style="background:${bandFor(aqi).color}">${bandFor(aqi).short}</span> <span class="small muted">US AQI</span>`;
+  }
+  if (aqi == null) {
+    $('now-num').textContent = '—'; $('now-num').className = 'num muted';
+    $('now-band').textContent = 'No reading for this point';
+    lastName = name; lastAQ = aq; lastWX = wx; lastAqi = null;
+    renderAnswers(name, aq, wx, null);
+    $('now-asof').textContent = 'CAMS has no air-quality value here.';
+    $('now-body').innerHTML = '';
+    return;
+  }
+  const b = bandFor(aqi);
+  $('now-num').textContent = aqi;
+  $('now-num').className = 'num';
+  $('now-num').style.color = bandText(aqi);
+  $('now-band').innerHTML = `<span class="bandchip" style="background:${b.color}">${b.label}</span>`;
+  const meaningEl = $('meaning');
+  if (meaningEl) meaningEl.textContent = b.meaning || '';
+  $('now-asof').textContent = 'CAMS model · ' + (cur.time ? cur.time.slice(11, 16) + ' local' : 'no timestamp');
+
+  const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
+  const key = (cur.time || '').slice(0, 13);
+  let i0 = times.findIndex(x => x.slice(0, 13) === key);
+  if (i0 < 0) i0 = 0;
+  const prev = vals[i0 - 24];
+  if (typeof prev === 'number') {
+    const d = Math.round(aqi - prev);
+    $('now-delta').textContent = d === 0 ? 'Unchanged from 24 hours ago' : `${d > 0 ? 'Up' : 'Down'} ${Math.abs(d)} points from 24 hours ago`;
+  } else $('now-delta').textContent = '';
+
+  const p = (v, unit) => typeof v === 'number' ? Math.round(v) + ' ' + unit : '—';
+  const w = (wx && wx.current) || {};
+  let html = '<div class="wx">'
+    + `<span><svg class="ico"><use href="#i-temp"/></svg><b>${p(w.temperature_2m, '°C')}</b></span>`
+    + `<span><svg class="ico"><use href="#i-humid"/></svg>${p(w.relative_humidity_2m, '%')}</span>`
+    + `<span><svg class="ico"><use href="#i-wind"/></svg>${p(w.wind_speed_10m, 'km/h')}${typeof w.wind_direction_10m === 'number' ? ' ' + windDir(w.wind_direction_10m) : ''}</span>`
+    + `<span><svg class="ico"><use href="#i-rain"/></svg>${typeof w.precipitation === 'number' ? w.precipitation.toFixed(1) + ' mm' : '—'}</span></div>`;
+  const pmTimes = (aq.hourly && aq.hourly.time) || [], pmVals = (aq.hourly && aq.hourly.pm2_5) || [];
+  const j0 = pmTimes.findIndex(x => x.slice(0, 13) === key);
+  let pmAvg = null;
+  if (j0 >= 0) {
+    const win = pmVals.slice(Math.max(0, j0 - 23), j0 + 1).filter(v => typeof v === 'number' && v >= 0);
+    if (win.length >= 12) pmAvg = win.reduce((a, v) => a + v, 0) / win.length;
+  }
+  html += '<h3>Pollutants now</h3><div class="grid2">'
+    + `<div><span>PM2.5${pmAvg != null ? `<i class="pavg">24 h avg ${Math.round(pmAvg)} µg/m³</i>` : ''}</span><b>${p(cur.pm2_5, 'µg/m³')}</b></div>`
+    + `<div><span>PM10</span><b>${p(cur.pm10, 'µg/m³')}</b></div>`
+    + `<div><span>NO₂</span><b>${p(cur.nitrogen_dioxide, 'µg/m³')}</b></div>`
+    + `<div><span>SO₂</span><b>${p(cur.sulphur_dioxide, 'µg/m³')}</b></div>`
+    + `<div><span>Ozone</span><b>${p(cur.ozone, 'µg/m³')}</b></div>`
+    + `<div><span>CO</span><b>${p(cur.carbon_monoxide, 'µg/m³')}</b></div></div>`;
+  const best = bestWindow(times, vals, i0);
+  if (best) {
+    const ok = best.value <= 200;
+    html += `<div class="best${ok ? '' : ' warn'}">`
+      + (ok ? `<strong>Cleanest hour ahead: ${best.label}</strong> · about ${Math.round(best.value)} on the CAMS curve.`
+            : `<strong>Even the cleanest hour ahead stays above 200</strong> (about ${Math.round(best.value)} at ${best.label}). Keep outdoor time short.`)
+      + '</div>';
+  }
+  const next48 = [];
+  for (let i = i0; i < Math.min(i0 + 48, vals.length); i++) if (typeof vals[i] === 'number') next48.push({ t: times[i], v: vals[i] });
+  if (next48.length > 6) html += '<h3>Next 48 hours</h3>' + sparkSvg(next48);
+  const days = dailyMax(times, vals, i0);
+  if (days.length > 1) {
+    const top = Math.max.apply(null, days.map(d => d.v));
+    html += '<h3>Highest each day</h3><table class="days">' + days.map((d, i) =>
+      `<tr><td>${i === 0 ? 'Today' : new Date(d.d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short' })}</td>`
+      + `<td style="width:40%"><div class="bar" style="background:${bandFor(d.v).color};width:${Math.max(6, Math.round(d.v / top * 100))}%"></div></td>`
+      + `<td style="width:46px;padding-left:10px">${Math.round(d.v)}</td></tr>`).join('') + '</table>';
+  }
+  html += '<p class="small muted" style="margin:12px 0 0">CAMS model estimate. Station networks usually read higher in Indian cities.</p>';
+  const rec = PLACES.find(c => c.city === name);
+  if (rec) html += `<p class="small" style="margin:6px 0 0"><a href="https://www.aqi.in/dashboard/india" target="_blank" rel="noopener">Compare with a station app</a> <span class="muted">aqi.in, usually higher</span></p>`;
+  $('now-body').innerHTML = html;
+  lastName = name; lastAQ = aq; lastWX = wx; lastAqi = aqi;
+  renderAnswers(name, aq, wx, aqi);
+}
+
+function bestWindow(times, vals, i0) {
+  if (!times.length) return null;
+  const fmt = x => ((x % 12) || 12) + (x < 12 ? ' AM' : ' PM');
+  let best = null;
+  for (let i = i0; i < Math.min(i0 + 24, times.length); i++) {
+    if (typeof vals[i] !== 'number') continue;
+    if (!best || vals[i] < best.value) best = { value: vals[i], t: times[i] };
+  }
+  if (!best) return null;
+  const d = new Date(best.t), now = new Date(times[i0]);
+  const sameDay = d.toDateString() === now.toDateString();
+  const day = sameDay ? '' : d.toLocaleDateString(undefined, { weekday: 'long' }) + ' ';
+  const h = d.getHours();
+  return { value: best.value, label: day + fmt(h) + '–' + fmt((h + 1) % 24) };
+}
+function dailyMax(times, vals, i0) {
+  const by = new Map();
+  times.forEach((t, i) => {
+    if (typeof vals[i] !== 'number' || i < i0) return;
+    const d = t.slice(0, 10);
+    by.set(d, Math.max(by.get(d) ?? -Infinity, vals[i]));
+  });
+  return [...by.entries()].slice(0, 5).map(([d, v]) => ({ d, v }));
+}
+
+/* ---------- 48-hour chart ---------- */
+function sparkSvg(items) {
+  const W = 340, H = 140, L = 30, R = 6, T = 10, B = 26;
+  const vals = items.map(d => d.v);
+  const top = Math.max(100, Math.ceil(Math.max.apply(null, vals) * 1.1 / 50) * 50);
+  const x = i => L + (i / Math.max(1, items.length - 1)) * (W - L - R);
+  const y = v => T + (1 - Math.min(v, top) / top) * (H - T - B);
+  let out = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Air quality over the next 48 hours">`;
+  let lo = 0;
+  for (const b of BANDS) {
+    const hi = Math.min(b.max === Infinity ? top : b.max, top);
+    if (hi <= lo) break;
+    out += `<rect x="${L}" y="${y(hi)}" width="${W - L - R}" height="${y(lo) - y(hi)}" fill="${b.color}" opacity="0.11"/>`;
+    lo = hi;
+    if (lo >= top) break;
+  }
+  for (const g of [0, 100, 200, 300]) {
+    if (g > top) continue;
+    out += `<line x1="${L}" x2="${W - R}" y1="${y(g)}" y2="${y(g)}" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="2 3"/>`;
+    out += `<text x="${L - 4}" y="${y(g) + 3}" text-anchor="end">${g}</text>`;
+  }
+  const pts = items.map((d, i) => `${x(i).toFixed(1)},${y(d.v).toFixed(1)}`).join(' ');
+  out += `<polygon points="${L},${y(0)} ${pts} ${x(items.length - 1)},${y(0)}" fill="currentColor" fill-opacity="0.07"/>`;
+  out += `<polyline points="${pts}" fill="none" stroke="currentColor" stroke-opacity="0.75" stroke-width="2" stroke-linejoin="round"/>`;
+  out += `<line x1="${x(0)}" x2="${x(0)}" y1="${T}" y2="${H - B}" stroke="currentColor" stroke-opacity="0.25"/>`;
+  out += `<circle cx="${x(0)}" cy="${y(items[0].v)}" r="4" fill="currentColor"/>`;
+  const WD = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
+  [0, 12, 24, 36, items.length - 1].forEach(i => {
+    if (i >= items.length) return;
+    const d = new Date(items[i].t);
+    const h = d.getHours();
+    const lbl = i === 0 ? 'now' : WD[d.getDay()] + ' ' + ((h % 12) || 12) + (h < 12 ? 'a' : 'p');
+    out += `<text x="${x(i)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : (i === items.length - 1 ? 'end' : 'middle')}">${lbl}</text>`;
+  });
+  return out + '</svg>';
+}
+
+/* ---------- sources side by side ---------- */
+const WAQI_STORE = 'aqmap.waqi.token';
+const KEY_STORE = 'aqmap.openaq.key';
+function getKey() { try { return localStorage.getItem(KEY_STORE) || ''; } catch (e) { return ''; } }
+function setKey(v) { try { v ? localStorage.setItem(KEY_STORE, v) : localStorage.removeItem(KEY_STORE); } catch (e) { } }
+function waqiStored() { try { return localStorage.getItem(WAQI_STORE) || ''; } catch (e) { return ''; } }
+function waqiSave(v) { try { v ? localStorage.setItem(WAQI_STORE, v) : localStorage.removeItem(WAQI_STORE); } catch (e) { } }
+function waqiKey() { return (String(window.WAQI_TOKEN || '') || waqiStored()).trim(); }
+function tzSeconds(tz) {
+  const m = /^([+-])(\d{2}):?(\d{2})$/.exec(String(tz || ''));
+  if (!m) return 0;
+  const s = (+m[2]) * 3600 + (+m[3]) * 60;
+  return m[1] === '-' ? -s : s;
+}
+function pm25ToAqi(c) {
+  const bp = [[0, 12, 0, 50], [12.1, 35.4, 51, 100], [35.5, 55.4, 101, 150], [55.5, 150.4, 151, 200], [150.5, 250.4, 201, 300], [250.5, 500.4, 301, 500]];
+  for (const b of bp) if (c <= b[1]) return Math.round((b[3] - b[2]) / (b[1] - b[0]) * (c - b[0]) + b[2]);
+  return 500;
+}
+function metres(aLat, aLon, bLat, bLon) {
+  const R = 6371000, dLat = (bLat - aLat) * Math.PI / 180, dLon = (bLon - aLon) * Math.PI / 180;
+  const s = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(s));
+}
+
+async function loadWaqi(place) {
+  const row = $('waqi');
+  if (!row) return;
+  const head = '<div class="srcrow"><span class="srcname">WAQI stations</span>';
+  const key = waqiKey();
+  if (!key) {
+    row.className = 'src off';
+    row.innerHTML = head + '<span class="val muted">\u2014</span></div>'
+      + '<div class="srcmeta">Not connected. The nearest official monitor needs a free WAQI token, which stays in this browser.</div>'
+      + '<div class="keyrow"><input id="waqi-key" type="password" placeholder="WAQI token" aria-label="WAQI API token" autocomplete="off">'
+      + '<button class="btn" id="waqi-save" type="button">Connect</button></div>';
+    const btn = $('waqi-save');
+    if (btn) btn.addEventListener('click', () => { const v = $('waqi-key').value.trim(); if (v) { waqiSave(v); loadWaqi(place); } });
+    return;
+  }
+  row.className = 'src';
+  row.innerHTML = head + '<span class="val muted">\u2026</span></div>'
+    + '<div class="srcmeta">Looking for the nearest official monitor \u2026</div>';
+  try {
+    const url = 'https://api.waqi.info/feed/geo:' + place.lat.toFixed(4) + ';' + place.lon.toFixed(4)
+      + '/?token=' + encodeURIComponent(key);
+    const res = await fetch(url);
+    const j = await res.json();
+    if (j.status !== 'ok') throw new Error(typeof j.data === 'string' ? j.data : 'lookup failed');
+    const d = j.data || {}, st = d.city || {}, geo = st.geo || [];
+    const dist = geo.length === 2 ? metres(place.lat, place.lon, +geo[0], +geo[1]) / 1000 : null;
+    const distText = dist == null ? '' : (dist < 1 ? 'under 1 km away' : Math.round(dist) + ' km away');
+    const t = d.time || {};
+    const age = t.s ? ageText(String(t.s).replace(' ', 'T').slice(0, 19), tzSeconds(t.tz), 3)
+      : { text: 'no timestamp', stale: true };
+    // a monitor hundreds of kilometres away is not a local check, so it does not count as one
+    const NEAR_KM = 50;
+    if (dist != null && dist > NEAR_KM) {
+      const farName = String(st.name || 'a station').replace(/,\s*[A-Za-z ]+$/, '');
+      row.innerHTML = head + '<span class="val muted">\u2014</span></div>'
+        + '<div class="srcmeta">No station near this place. The nearest one is ' + Math.round(dist) + ' km away (' + esc(farName) + '), too far to stand in for the air here.</div>';
+      noteStation('none', { name: st.name || null });
+      return;
+    }
+    const own = typeof d.aqi === 'number' ? d.aqi : null;
+    const nm = String(st.name || 'nearest station').replace(/,\s*India$/, '');
+    const link = st.url ? '<a href="' + esc(st.url) + '" target="_blank" rel="noopener">' + esc(nm) + '</a>' : esc(nm);
+    if (own == null || own < 0) {
+      row.innerHTML = head + '<span class="val muted">\u2014</span></div>'
+        + '<div class="srcmeta">' + (st.name
+          ? 'Nearest station (' + link + (distText ? ', ' + distText : '') + ') reports no reading right now.'
+          : 'No station near this place to compare with the model.') + '</div>';
+      noteStation('none', { name: st.name || null });
+      return;
+    }
+    noteStation('found', { value: own, name: nm });
+    const inIndia = /,\s*India\s*$/i.test(String(st.name || ''));
+    const scaleName = inIndia ? 'US EPA scale' : 'its operator\'s scale';
+    const domName = ({ pm25: 'PM2.5', pm10: 'PM10', o3: 'ozone', no2: 'NO\u2082', so2: 'SO\u2082', co: 'CO' })[String(d.dominentpol || '').toLowerCase()] || null;
+    const driveText = domName ? 'driven by ' + domName : 'no single pollutant drives it';
+    row.innerHTML = head + '<span class="val"' + (own == null ? ' style="opacity:.5"' : '') + '>' + (own == null ? '\u2014' : own) + '</span></div>'
+      + '<div class="srcmeta">' + link + ' \u00b7 its own index, ' + scaleName + ' \u00b7 ' + driveText + '</div>'
+      + '<div class="srcmeta' + (age.stale ? ' stale' : '') + '">' + age.text + (distText ? ' \u00b7 ' + distText : '') + '</div>'
+      + '<div class="srcmeta">Data \u00a9 World Air Quality Index project and the originating agency.</div>';
+  } catch (e) {
+    row.className = 'src off';
+    noteStation('unknown');
+    row.innerHTML = head + '<span class="val muted">\u2014</span></div>'
+      + '<div class="srcmeta">Station lookup failed (' + esc(e.message) + '). '
+      + '<a href="https://aqicn.org/data-platform/token/" target="_blank" rel="noopener">Get a free WAQI token</a>.</div>';
+  }
+}
+
+function renderSources(place, aq) {
+  const cur = (aq && aq.current) || {};
+  const off = (aq && aq.utc_offset_seconds) || 0;
+  const cams = round(cur.us_aqi);
+  const age = ageText(cur.time, off, 2);
+  const host = $('sources-body');
+  host.className = '';
+  host.innerHTML = `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .7rem">Which number should I trust? The headline is the model; the rows below are what monitors nearby publish, and why they can differ.</p>`
+    + `
+    <div class="src">
+      <div class="srcrow"><span class="srcname">CAMS model</span>
+        <span class="val" style="color:${cams != null ? bandText(cams) : 'inherit'}">${cams != null ? cams : '—'}</span></div>
+      <div class="srcmeta${age.stale ? ' stale' : ''}">${age.text} · modelled grid cell, not a station</div>
+    </div>
+    <div class="src" id="waqi"><div class="srcrow"><span class="srcname">WAQI stations</span></div>
+      <div class="srcmeta">checking …</div></div>
+    <div class="src" id="oaq"><div class="srcrow"><span class="srcname">OpenAQ stations</span></div>
+      <div class="srcmeta">checking …</div></div>
+    <p class="srcnote">The model number is a 24-hour-average index. The station row shows that station's own published index, on the scale its operator publishes it (aqicn converts station readings to the US EPA scale, the same yardstick as the headline), plus which pollutant drives it. Nothing here is re-scored. CPCB's own feed needs a data.gov.in key and a server-side proxy, so it is not connected here. <a href="how-it-works.html#sources">What each source is</a>.</p>`;
+  loadWaqi(place);
+  loadOpenAQ(place);
+}
+
+async function loadOpenAQ(place) {
+  const row = $('oaq');
+  if (!row) return;
+  const key = getKey();
+  if (!key) {
+    row.className = 'src off';
+    row.innerHTML = `<div class="srcrow"><span class="srcname">OpenAQ stations</span><span class="val muted">—</span></div>
+      <div class="srcmeta">Not connected. Station readings need a free OpenAQ API key; the key stays in this browser.</div>
+      <div class="keyrow"><input id="oaq-key" type="password" placeholder="OpenAQ API key" aria-label="OpenAQ API key" autocomplete="off">
+      <button class="btn" id="oaq-save" type="button">Connect</button></div>`;
+    $('oaq-save').addEventListener('click', () => { const v = $('oaq-key').value.trim(); if (v) { setKey(v); loadOpenAQ(place); } });
+    return;
+  }
+  row.className = 'src';
+  row.innerHTML = `<div class="srcrow"><span class="srcname">OpenAQ stations</span><span class="val muted">…</span></div><div class="srcmeta">Looking for a station within 25 km …</div>`;
+  try {
+    const lr = await fetch(`https://api.openaq.org/v3/locations?coordinates=${place.lat},${place.lon}&radius=25000&limit=10`,
+      { headers: { 'X-API-Key': key } });
+    if (lr.status === 401 || lr.status === 403) throw new Error('key rejected');
+    if (!lr.ok) throw new Error('HTTP ' + lr.status);
+    const lj = await lr.json();
+    const locs = (lj.results || []).filter(l => l && l.coordinates).sort((a, b) =>
+      metres(place.lat, place.lon, a.coordinates.latitude, a.coordinates.longitude)
+      - metres(place.lat, place.lon, b.coordinates.latitude, b.coordinates.longitude));
+    if (!locs.length) {
+      row.innerHTML = `<div class="srcrow"><span class="srcname">OpenAQ stations</span><span class="val muted">—</span></div>
+        <div class="srcmeta">No OpenAQ station within 25 km of this point.</div>`;
+      if (stationState.phase !== 'found') noteStation('none');
+      return;
+    }
+    const loc = locs[0];
+    const dist = Math.round(metres(place.lat, place.lon, loc.coordinates.latitude, loc.coordinates.longitude) / 100) / 10;
+    const mr = await fetch(`https://api.openaq.org/v3/locations/${loc.id}/latest`, { headers: { 'X-API-Key': key } });
+    if (!mr.ok) throw new Error('latest HTTP ' + mr.status);
+    const mj = await mr.json();
+    const sensors = (mj.results && mj.results[0] && mj.results[0].sensors) || [];
+    const pm = sensors.find(s => s.parameter && s.parameter.name === 'pm25' && typeof s.value === 'number');
+    const licence = (loc.licenses && loc.licenses[0]) || null;
+    const owner = (licence && licence.attribution && licence.attribution.name) || (loc.owner && loc.owner.name) || 'unknown owner';
+    if (!pm) {
+      row.innerHTML = `<div class="srcrow"><span class="srcname">OpenAQ stations</span><span class="val muted">—</span></div>
+        <div class="srcmeta">Nearest station (${esc(loc.name)}, ${dist} km) reports no PM2.5 right now.</div>`;
+      return;
+    }
+    const aqi = pm25ToAqi(pm.value);
+    const whenUtc = (pm.datetime && (pm.datetime.utc || pm.datetime.local)) || null;
+    const st = whenUtc ? ageText(String(whenUtc).replace(' ', 'T').slice(0, 19), 0, 3) : { text: 'no timestamp', stale: true };
+    row.innerHTML = `<div class="srcrow"><span class="srcname">OpenAQ · ${esc(loc.name)}</span>
+        <span class="val" style="color:${bandText(aqi)}">${aqi}</span></div>
+      <div class="srcmeta${st.stale ? ' stale' : ''}">${st.text} · PM2.5 ${Math.round(pm.value)} µg/m³ at ${dist} km</div>
+      <div class="srcmeta">${esc(owner)}${licence && licence.name ? ' · licence: ' + esc(licence.name) : ''}</div>`;
+  } catch (e) {
+    const msg = /key rejected/.test(e.message) ? 'The saved key was rejected. Paste a current one.' : 'Could not reach OpenAQ (' + esc(e.message) + ').';
+    row.className = 'src off';
+    row.innerHTML = `<div class="srcrow"><span class="srcname">OpenAQ stations</span><span class="val muted">—</span></div>
+      <div class="srcmeta">${msg}</div>
+      <div class="keyrow"><input id="oaq-key" type="password" placeholder="OpenAQ API key" aria-label="OpenAQ API key" autocomplete="off">
+      <button class="btn" id="oaq-save" type="button">Save</button></div>`;
+    const save = $('oaq-save');
+    if (save) save.addEventListener('click', () => { const v = $('oaq-key').value.trim(); setKey(v); loadOpenAQ(place); });
+  }
+}
+
+/* ---------- next 24 hours slider ---------- */
+function renderNext24(place, aq, name) {
+  const cur = (aq && aq.current) || {};
+  const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
+  const key = (cur.time || '').slice(0, 13);
+  let i0 = times.findIndex(t => t.slice(0, 13) === key);
+  if (i0 < 0) i0 = 0;
+  const hours = [];
+  for (let h = 0; h <= 24; h++) {
+    const i = i0 + h;
+    if (i < vals.length && typeof vals[i] === 'number') hours.push({ h, v: vals[i], t: times[i] });
+  }
+  const host = $('next24-body');
+  host.className = '';
+  if (hours.length < 4) { host.innerHTML = '<p style="margin:6px 0">No hourly curve for this point.</p>'; $('next24-hint').textContent = ''; return; }
+  $('next24-hint').textContent = 'CAMS hourly';
+  const model = modelForecastFor(name);
+  host.innerHTML = `
+    <div class="sliderhead">
+      <div class="big" id="n24-val">—</div>
+      <div><div id="n24-band" class="small"></div><div class="lab" id="n24-lab"></div></div>
+    </div>
+    <input id="n24" type="range" min="0" max="${hours.length - 1}" step="1" value="0"
+      aria-label="Hours from now" aria-valuetext="now">
+    <div class="ticks"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div>
+    ${model ? `<div class="modeltoday"><span class="tag">our model</span><span>${model.forecast} for ${esc(model.date)} · ${esc(model.band)}${model.note ? ' · ' + esc(model.note) : ''}</span></div>`
+            : '<p class="srcnote">No same-day model for this place; the slider above is the CAMS hourly projection.</p>'}`;
+  const slider = $('n24');
+  const paint = () => {
+    const h = hours[+slider.value], b = bandFor(h.v);
+    $('n24-val').textContent = Math.round(h.v);
+    $('n24-val').style.color = bandText(h.v);
+    $('n24-band').innerHTML = `<span class="bandchip" style="background:${b.color}">${b.short}</span>`;
+    $('n24-lab').textContent = h.h === 0 ? 'now · ' + h.t.slice(11, 16) : '+' + h.h + ' h · ' + h.t.slice(11, 16);
+    slider.setAttribute('aria-valuetext', (h.h === 0 ? 'now' : h.h + ' hours from now') + ', AQI ' + Math.round(h.v));
+  };
+  slider.addEventListener('input', paint);
+  paint();
+}
+
+function modelForecastFor(name) {
+  if (!VLOG.length || !PER_CITY.length) return null;
+  const modelCity = PER_CITY.find(c => /^v3/.test(c.model));
+  if (!modelCity) return null;
+  if (!name || name.split('(')[0].trim().toLowerCase() !== modelCity.city.split('(')[0].trim().toLowerCase()) return null;
+  const last = VLOG[VLOG.length - 1];
+  if (!last || isNaN(+last[1])) return null;
+  const v = Math.round(+last[1]);
+  return { forecast: v, date: last[0], band: bandFor(v).label, note: last[2] && !isNaN(+last[2]) ? 'logged actual ' + Math.round(+last[2]) : '' };
+}
+
+/* ---------- model panel ---------- */
+const MODEL_WORDS = {
+  v3: 'A weighted blend of the city\u2019s own trailing 24-hour AQI and the same measure across four upwind Punjab cities, plus a small momentum term.',
+  v4: 'A fixed, walk-forward-validated blend of the city\u2019s trailing 24-hour AQI and its upwind inputs.',
+  persistence: 'No blend beat \u201csame as yesterday\u201d for this city, so the forecast is the last 24-hour average. It is labelled as such rather than dressed up.',
+  INSUFFICIENT: 'Too little history here to validate a model, so this city gets no forecast.',
+};
+function modelWords(m) {
+  if (/^v3/.test(m)) return MODEL_WORDS.v3;
+  if (/^v4/.test(m)) return MODEL_WORDS.v4;
+  if (/INSUFFICIENT/i.test(m)) return MODEL_WORDS.INSUFFICIENT;
+  return MODEL_WORDS.persistence;
+}
+function shortModel(m) {
+  if (/INSUFFICIENT/i.test(m)) return 'no model';
+  if (/^v3/.test(m)) return 'v3.1 blend';
+  if (/^v4/.test(m)) return 'v4 blend';
+  if (/w_u/.test(m)) return 'regional blend';
+  return 'persistence';
+}
+async function loadModel() {
+  const rows = await loadCsv('per_city_model.csv', 7);
+  PER_CITY = rows ? rows.slice(1).map(r => ({ city: r[0], role: r[1], model: r[2], mae: r[4], persistence: r[5], beats: r[6], notes: r[7] || '' })).filter(c => c.city) : [];
+  const log = await loadCsv('validation_log.csv', 3);
+  VLOG = log ? log.filter(r => r[0] !== 'date' && r[0]) : [];
+  renderModel(current ? current.name : null);
+}
+function renderModel(name) {
+  const host = $('model-body');
+  const modelCity = PER_CITY.find(c => /^v3/.test(c.model)) || null;
+  const sel = name ? PER_CITY.find(c => c.city.split('(')[0].trim().toLowerCase() === name.split('(')[0].trim().toLowerCase()) : null;
+  const isModelCity = !!(sel && modelCity && sel.city === modelCity.city);
+  let html = '';
+  const scored = VLOG.filter(r => r[2] && !isNaN(+r[2]) && !isNaN(+r[1]));
+  const last = VLOG.length ? VLOG[VLOG.length - 1] : null;
+  if (last && !isNaN(+last[1]) && (!name || isModelCity)) {
+    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The forecast for today is ${Math.round(+last[1])}.</p>`;
+  } else if (!name || isModelCity) {
+    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">No forecast is logged for today yet, so there is nothing to show rather than an out-of-date number.</p>`;
+  } else if (name) {
+    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">This place is outside the modelled set, so there is no forecast for it.</p>`;
+  }
+  if (last && !isNaN(+last[1]) && (!name || isModelCity)) {
+    const f = Math.round(+last[1]), b = bandFor(f);
+    const isToday = last[0] === new Date().toISOString().slice(0, 10);
+    html += `<div class="hero" style="margin-top:2px"><div class="num" style="color:${bandText(f)};font-size:44px">${f}</div>
+      <div class="meta"><span class="bandchip" style="background:${b.color}">${b.label}</span>
+      <div class="place" style="font-size:14px">Forecast for ${esc(last[0])}${isToday ? ' (today)' : ''}</div>
+      <div class="asof">aqi.in station data, logged at about 8 AM</div></div></div>`;
+    if (last[2] && !isNaN(+last[2])) {
+      html += `<table class="kv"><tr><td>Logged actual</td><td>${Math.round(+last[2])}</td></tr>
+        <tr><td>Miss</td><td>${Math.abs(f - Math.round(+last[2]))} points</td></tr></table>`;
+    }
+    if (scored.length > 2) {
+      const mae = Math.round(scored.reduce((s, r) => s + Math.abs(+r[1] - +r[2]), 0) / scored.length);
+      html += `<table class="kv"><tr><td>Live days scored</td><td>${scored.length}</td></tr>
+        <tr><td>Live mean error</td><td>${mae} AQI points</td></tr></table>`;
+    }
+  } else if (!name || isModelCity) {
+    html += `<p style="margin:6px 0 0">Today\u2019s forecast is published each morning around 8 AM IST. Nothing is logged for today yet, so there is no number to show rather than an out-of-date one.</p>`;
+  }
+  if (sel) {
+    html += `<h3>${esc(sel.city.split('(')[0].trim())} runs on ${shortModel(sel.model)}</h3>
+      <p style="margin:0 0 6px">${modelWords(sel.model)}</p>`;
+    if (sel.mae && sel.mae !== '-' && !isNaN(+sel.mae)) {
+      const sameAsBase = String(sel.mae) === String(sel.persistence);
+      html += `<table class="kv"><tr><td>Season error (MAE)</td><td>${sel.mae} points</td></tr>`
+        + (sameAsBase ? '' : `<tr><td>vs \u201csame as yesterday\u201d</td><td>${sel.persistence} points</td></tr>`) + `</table>`;
+      if (sameAsBase) html += `<p class="small muted" style="margin:6px 0 0">Same as \u201csame as yesterday\u201d by definition, because that baseline is this city\u2019s forecast.</p>`;
+    }
+    if (sel.notes && !/^no tracked neighbo/i.test(sel.notes.trim())) html += `<p class="small muted" style="margin:8px 0 0">${esc(sel.notes)}</p>`;
+  } else if (name) {
+    html += `<p class="small muted" style="margin:8px 0 0">This place is outside the modelled set, so the forecast does not cover it. The live readings above do.</p>`;
+  }
+  html += `<p class="small" style="margin:10px 0 0"><a href="how-it-works.html">How the forecast works, and how accurate it is \u2192</a></p>`;
+  host.className = '';
+  host.innerHTML = html;
+}
+
+/* ---------- is there a station here at all ---------- */
+let stationState = { phase: 'pending', value: null, name: null };
+function noteStation(phase, opts){
+  stationState = Object.assign({}, stationState, { phase: phase }, opts || {});
+  renderStationNote();
+}
+function renderStationNote(){
+  const el = $('stationnote');
+  const hist = $('hist-station');
+  const none = stationState.phase === 'none';
+  const text = 'No monitoring station near this place, so there is nothing to check the model against. '
+    + 'Every number here is modelled, not measured.';
+  if (el){
+    el.textContent = none ? text : '';
+    el.hidden = !none;
+  }
+  if (hist){
+    hist.textContent = none ? 'No station near here either, so this is the model\u2019s own record with nothing to check it against.' : '';
+    hist.hidden = !none;
+  }
+  if (lastAQ && lastName) renderAnswers(lastName, lastAQ, lastWX, lastAqi);
+}
+
+/* ---------- answers: the question people arrive with, then the evidence ---------- */
+const WHO_24H = [
+  ['PM2.5', 15, 'pm2_5'], ['PM10', 45, 'pm10'], ['ozone', 100, 'ozone'],
+  ['nitrogen dioxide', 25, 'nitrogen_dioxide'], ['sulphur dioxide', 40, 'sulphur_dioxide'],
+  ['carbon monoxide', 4000, 'carbon_monoxide'],
+];
+const BAND_ACTION = {
+  'Good': 'Ordinary outdoor activity is fine for everyone.',
+  'Moderate': 'Fine for most people. Unusually sensitive people may want to take it easier.',
+  'Unhealthy for sensitive groups': 'Sensitive groups should cut back on long or hard outdoor exertion. Everyone else is fine.',
+  'Unhealthy': 'Everyone should cut back on hard outdoor exertion. Sensitive groups should keep it short.',
+  'Very unhealthy': 'Keep outdoor exertion short and light. Sensitive groups should stay indoors.',
+  'Hazardous': 'Avoid outdoor exertion. Everyone should stay indoors where possible.',
+};
+function hrLabel(iso){ const h = +iso.slice(11, 13); const ap = h < 12 ? 'am' : 'pm'; return (h % 12 || 12) + ' ' + ap; }
+function seriesFrom(aq){
+  const t = (aq && aq.hourly && aq.hourly.time) || [], v = (aq && aq.hourly && aq.hourly.us_aqi) || [];
+  const cur = (aq && aq.current && aq.current.time) || '';
+  let i0 = t.findIndex(x => x.slice(0, 13) === cur.slice(0, 13));
+  if (i0 < 0) i0 = 0;
+  const out = [];
+  for (let i = i0; i < t.length; i++) if (typeof v[i] === 'number') out.push({ t: t[i], v: v[i] });
+  return out;
+}
+function windowMean(list, size){
+  if (list.length < size) return null;
+  let best = null, worst = null;
+  for (let i = 0; i + size <= list.length; i++){
+    const s = list.slice(i, i + size);
+    const m = s.reduce((a, x) => a + x.v, 0) / size;
+    const rec = { from: s[0].t, to: s[size - 1].t, m: m, mean: Math.round(m) };
+    if (!best || m < best.m) best = rec;
+    if (!worst || m > worst.m) worst = rec;
+  }
+  return { best: best, worst: worst };
+}
+function qaCard(q, answer, evidence){
+  return '<div class="qa"><h3>' + esc(q) + '</h3><p class="ans">' + answer + '</p><p class="ev">' + evidence + '</p></div>';
+}
+function renderAnswers(name, aq, wx, aqi){
+  const host = $('answers'); if (!host) return;
+  const cur = (aq && aq.current) || {};
+  const w = (wx && wx.current) || {};
+  const local = cur.time ? cur.time.slice(11, 16) + ' local' : 'no timestamp';
+  if (aqi == null){
+    host.innerHTML = qaCard('Is there a reading for this place?', 'Not from the model.', 'CAMS has no air-quality value at this point, so nothing below is guessed.');
+    return;
+  }
+  const b = bandFor(aqi);
+  const cards = [];
+  cards.push(qaCard('Is it safe to go outside right now?', BAND_ACTION[b.label] || '',
+    'AQI <b>' + aqi + '</b> · ' + b.label + ' · CAMS model, ' + local + '. ' + (b.meaning || '')
+    + (stationState.phase === 'none' ? ' No station near here, so this is modelled, not measured.' : '')));
+
+  const s = seriesFrom(aq);
+  const w24 = windowMean(s, 3);
+  if (w24 && s.length > 6){
+    const better = w24.best.mean < aqi - 5;
+    cards.push(qaCard('When today is the air best?',
+      'Cleanest stretch: <b>' + hrLabel(w24.best.from) + ' to ' + hrLabel(w24.best.to) + '</b>, about ' + w24.best.mean + '. Worst: ' + hrLabel(w24.worst.from) + ' to ' + hrLabel(w24.worst.to) + ', about ' + w24.worst.mean + '.',
+      'Three-hour averages from the hourly series, starting from now. ' + (better ? 'Waiting for the cleaner stretch is worth it today.' : 'There is no clean stretch in the next day, so plan around the number rather than the hour.')));
+  }
+
+  let worstPol = null;
+  WHO_24H.forEach(function(p){
+    const v = cur[p[2]];
+    if (typeof v === 'number' && v >= 0){ const r = v / p[1]; if (!worstPol || r > worstPol.r) worstPol = { name: p[0], v: v, g: p[1], r: r }; }
+  });
+  if (worstPol){
+    const windTxt = typeof w.wind_speed_10m === 'number'
+      ? (w.wind_speed_10m < 6 ? 'Wind is only ' + Math.round(w.wind_speed_10m) + ' km/h, so almost nothing is being carried away'
+        : w.wind_speed_10m < 15 ? 'Wind is ' + Math.round(w.wind_speed_10m) + ' km/h, so the air is turning over slowly'
+        : 'Wind is ' + Math.round(w.wind_speed_10m) + ' km/h, which is enough to mix the air')
+      + (typeof w.wind_direction_10m === 'number' ? ' (from ' + ['N','NE','E','SE','S','SW','W','NW'][Math.round(w.wind_direction_10m / 45) % 8] + ').' : '.')
+      : '';
+    const above = worstPol.r >= 1;
+    cards.push(qaCard('Why is the air like this?',
+      above
+        ? '<b>' + worstPol.name + '</b> is ' + worstPol.r.toFixed(1) + '\u00d7 the WHO 24-hour guideline, the furthest above it of the six pollutants tracked here.'
+        : 'Nothing is elevated. Every pollutant tracked here sits below its WHO 24-hour guideline, and <b>' + worstPol.name + '</b> is the closest at ' + worstPol.r.toFixed(1) + '\u00d7.',
+      worstPol.name + ' at <b>' + Math.round(worstPol.v) + ' \u00b5g/m\u00b3</b> against a guideline of ' + worstPol.g + '. ' + windTxt + ' The map\u2019s satellite layers show the haze itself; the index cannot say who emitted it.'));
+  }
+
+  const next12 = s.slice(0, 13);
+  if (next12.length > 3){
+    const mn = next12.reduce((a, x) => x.v < a.v ? x : a);
+    const mx = next12.reduce((a, x) => x.v > a.v ? x : a);
+    const fall = mn.v < aqi - 8;
+    cards.push(qaCard('Will it get better today?',
+      fall ? 'Yes. The model has it at <b>' + Math.round(mn.v) + '</b> by ' + hrLabel(mn.t) + '.'
+           : 'Not much. The model keeps it between ' + Math.round(mn.v) + ' and ' + Math.round(mx.v) + ' for the next 12 hours.',
+      'From the hourly forecast that runs to ' + hrLabel(s[Math.min(s.length - 1, 120)].t) + ' the day after. It is a model, not a promise; the forecast card below says how accurate it has been.'));
+  }
+
+  const maskTxt = aqi <= 50 ? 'No. There is nothing to filter out at this level.'
+    : aqi <= 100 ? 'Not for most people. If you are sensitive to particles and will be outside for hours, a well-fitted N95 is the one that works.'
+    : aqi <= 200 ? 'Worth it if you will be outside for more than a short walk: a well-fitted N95, not a cloth mask.'
+    : 'Yes, for any time outside: a well-fitted N95. Cloth and surgical masks do little against particles this small.';
+  cards.push(qaCard('Should I wear a mask?', maskTxt,
+    'Particles at this size pass through cloth; N95 and FFP2 are the ones the California Air Resources Board and the EPA point to. The number behind this answer is <b>' + aqi + '</b> (' + b.short.toLowerCase() + ').'));
+
+  const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
+  const key = (cur.time || '').slice(0, 13);
+  const i0 = times.findIndex(x => x.slice(0, 13) === key);
+  const prev = i0 > 24 ? vals[i0 - 24] : null;
+  let usual = 'The 24-hour comparison is not available for this point.';
+  if (typeof prev === 'number'){
+    const d = Math.round(aqi - prev);
+    usual = d === 0 ? 'Today is <b>level with</b> this time yesterday.' : 'Today is <b>' + Math.abs(d) + ' points ' + (d > 0 ? 'worse' : 'better') + '</b> than this time yesterday.';
+  }
+  const hist = histFor(current);
+  if (hist && hist.years.length > 1){
+    const worst = hist.years.reduce((a, y) => y.mean > a.mean ? y : a);
+    const thisY = hist.years.find(y => y.year === new Date().getFullYear());
+    usual += worst.year === new Date().getFullYear()
+      ? ' This year so far is the worst in the record here, averaging ' + worst.mean + '.'
+      : ' ' + worst.year + ' was the worst year on record here at ' + worst.mean + (thisY && thisY.year !== worst.year ? '; this year so far averages ' + thisY.mean + '.' : '.');
+  }
+  cards.push(qaCard('Is this worse than usual?', usual, hist && hist.years.length ? 'Year averages are in the past-readings card below, with the day-by-day calendar.' : 'The year-by-year record for this place is in the past-readings card below.'));
+
+  host.innerHTML = cards.join('');
+}
+
+/* ---------- past readings: daily means from the same CAMS series ---------- */
+const HIST_START = '2022-08-01';
+let histCache = new Map();
+let histSeq = 0, histState = null, histObs = null, histPending = null;
+function histKey(p){ return p.lat.toFixed(3) + ',' + p.lon.toFixed(3); }
+function histFor(p){ return p ? histCache.get(histKey(p)) : null; }
+async function loadHistory(lat, lon){
+  const key = lat.toFixed(3) + ',' + lon.toFixed(3);
+  if (histCache.has(key)) return histCache.get(key);
+  try { const c = sessionStorage.getItem('aqi-hist:' + key); if (c){ const o = JSON.parse(c); histCache.set(key, o); return o; } } catch (e) {}
+  const end = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon
+    + '&start_date=' + HIST_START + '&end_date=' + end + '&hourly=us_aqi&timezone=auto';
+  const j = await (await fetch(url)).json();
+  const t = (j.hourly && j.hourly.time) || [], v = (j.hourly && j.hourly.us_aqi) || [];
+  const acc = new Map();
+  for (let i = 0; i < t.length; i++){
+    const x = v[i]; if (typeof x !== 'number') continue;
+    const k = t[i].slice(0, 10); const a = acc.get(k) || { s: 0, n: 0, max: -1 };
+    a.s += x; a.n++; if (x > a.max) a.max = x; acc.set(k, a);
+  }
+  const days = {};
+  acc.forEach((a, k) => { if (a.n >= 18) days[k] = { mean: Math.round(a.s / a.n), max: Math.round(a.max) }; });
+  const byYear = {};
+  Object.keys(days).sort().forEach(k => { const y = k.slice(0, 4); (byYear[y] = byYear[y] || []).push(days[k].mean); });
+  const years = Object.keys(byYear).sort().map(y => ({
+    year: +y, mean: Math.round(byYear[y].reduce((a, x) => a + x, 0) / byYear[y].length), days: byYear[y].length,
+  }));
+  const out = { days: days, years: years, start: HIST_START, end: end, tz: j.timezone || '' };
+  histCache.set(key, out);
+  try { sessionStorage.setItem('aqi-hist:' + key, JSON.stringify(out)); } catch (e) {}
+  return out;
+}
+function drawCal(){
+  if (!histState) return;
+  const grid = $('cal-grid'); if (!grid) return;
+  const months = histState.months;
+  const idx = months.indexOf(histState.month);
+  const parts = histState.month.split('-').map(Number), Y = parts[0], M = parts[1];
+  const first = new Date(Date.UTC(Y, M - 1, 1));
+  const lead = (first.getUTCDay() + 6) % 7;
+  const dim = new Date(Date.UTC(Y, M, 0)).getUTCDate();
+  const cells = ['Mo','Tu','We','Th','Fr','Sa','Su'].map(d => '<span class="dow" aria-hidden="true">' + d + '</span>');
+  for (let i = 0; i < lead; i++) cells.push('<span class="day blank" aria-hidden="true"></span>');
+  let sum = 0, n = 0, worstDay = null;
+  for (let d = 1; d <= dim; d++){
+    const k = Y + '-' + String(M).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+    const v = histState.days[k];
+    if (v){
+      sum += v.mean; n++;
+      if (!worstDay || v.mean > worstDay.mean) worstDay = { d: d, mean: v.mean };
+      const dayName = new Date(Date.UTC(Y, M - 1, d)).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+      cells.push('<span class="day" role="listitem" style="background:' + bandFor(v.mean).color + '" title="' + k + ': average ' + v.mean + ', peak hour ' + v.max
+        + '" aria-label="' + dayName + ', average ' + v.mean + ', ' + bandFor(v.mean).short + ', peak hour ' + v.max + '">' + d + '</span>');
+    } else {
+      const dayName2 = new Date(Date.UTC(Y, M - 1, d)).toLocaleDateString(undefined, { day: 'numeric', month: 'long' });
+      cells.push('<span class="day none" role="listitem" title="' + k + ': no reading" aria-label="' + dayName2 + ', no reading">' + d + '</span>');
+    }
+  }
+  grid.innerHTML = cells.join('');
+  $('cal-label').textContent = first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  grid.setAttribute('aria-label', 'Daily readings for ' + $('cal-label').textContent);
+  $('cal-sum').textContent = n ? 'month average ' + Math.round(sum / n) + ', worst day ' + worstDay.d + ' at ' + worstDay.mean : 'no readings this month';
+  $('cal-prev').disabled = idx <= 0;
+  $('cal-next').disabled = idx < 0 || idx >= months.length - 1;
+}
+function renderHistory(place, name){
+  const host = $('hist-body'), ans = $('hist-answer');
+  if (!host || !ans) return;
+  const seq = ++histSeq;
+  ans.textContent = 'Reading the record for this place…';
+  host.innerHTML = '';
+  loadHistory(place.lat, place.lon).then(function(h){
+    if (seq !== histSeq) return;
+    const yrs = h.years.slice();
+    if (!yrs.length){ ans.textContent = 'No daily record for this place yet.'; return; }
+    const thisY = new Date().getFullYear();
+    const worst = yrs.reduce((a, y) => y.mean > a.mean ? y : a);
+    const cur = yrs.find(y => y.year === thisY);
+    if (yrs.length < 2 || yrs[0].days < 60){
+      ans.innerHTML = 'Only ' + (yrs[0] ? yrs[0].days : 0) + ' days of record here so far, which is not enough to call a worst year.';
+    } else if (cur && cur.year === worst.year){
+      ans.innerHTML = 'This year so far is the worst in the record here, averaging <b>' + cur.mean + '</b> over ' + cur.days + ' days.';
+    } else {
+      ans.innerHTML = '<b>' + worst.year + '</b> was the worst year on record here, averaging ' + worst.mean + '.'
+        + (cur ? ' This year so far averages ' + cur.mean + ' over ' + cur.days + ' days.' : '');
+    }
+    const maxM = Math.max.apply(null, yrs.map(y => y.mean).concat([1]));
+    let html = '<div class="years">' + yrs.map(function(y){
+      const w = Math.max(3, Math.round(y.mean / maxM * 100));
+      return '<div class="yr' + (y.year === worst.year ? ' worst' : '') + '"><span class="yrlabel">' + y.year + '</span>'
+        + '<span class="yrbar"><i style="width:' + w + '%;background:' + bandFor(y.mean).color + '"></i></span>'
+        + '<span class="yrval">' + y.mean + '</span></div>';
+    }).join('') + '</div>';
+    html += '<p class="srcnote">Year averages of the daily mean; the highlighted year is the worst. ' + (cur ? cur.year + ' covers ' + cur.days + ' days to yesterday. ' : '') + 'The first year starts in August, so it counts fewer days.</p>';
+    const months = Object.keys(h.days).sort().map(k => k.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i);
+    const latest = months[months.length - 1];
+    if (!latest){ host.innerHTML = html + '<p class="srcnote">No day-by-day record for this place.</p>'; return; }
+    html += '<div class="calhead"><button class="btn" id="cal-prev" type="button" aria-label="Previous month">&#8592;</button>'
+      + '<strong id="cal-label"></strong>'
+      + '<button class="btn" id="cal-next" type="button" aria-label="Next month">&#8594;</button>'
+      + '<span class="small muted" id="cal-sum"></span></div>'
+      + '<div class="cal" id="cal-grid" role="list" aria-label="Daily readings for the month"></div>'
+      + '<div class="callegend">' + BANDS.map(b => '<span><i style="background:' + b.color + '"></i>' + b.short + '</span>').join('') + '</div>';
+    html += '<p class="srcnote" id="hist-station" hidden></p>';
+    html += '<p class="srcnote">Daily means of the hourly US AQI from the CAMS model through Open-Meteo, which begins on 1 August 2022 for most places. A day needs 18 hours of data to be counted, so early months have gaps. This is a modelled grid cell rather than a monitor on your street, so it will not match a station down the road. Today is not in it: today is the live card above.</p>';
+    host.innerHTML = html;
+    histState = { days: h.days, months: months, month: latest };
+    $('cal-prev').onclick = function(){ const i = histState.months.indexOf(histState.month); if (i > 0){ histState.month = histState.months[i - 1]; drawCal(); } };
+    $('cal-next').onclick = function(){ const i = histState.months.indexOf(histState.month); if (i >= 0 && i < histState.months.length - 1){ histState.month = histState.months[i + 1]; drawCal(); } };
+    drawCal();
+    renderStationNote();
+    if (current && lastAQ) renderAnswers(lastName, lastAQ, lastWX, lastAqi);
+  }).catch(function(){
+    if (seq === histSeq) ans.textContent = 'The past record for this place did not load. Try again in a moment.';
+  });
+}
+function queueHistory(place, name){
+  histPending = { place: place, name: name };
+  const el = $('history'); if (!el) return;
+  const near = el.getBoundingClientRect().top < (window.innerHeight + 900);
+  if (near){ histPending = null; renderHistory(place, name); return; }
+  // off-screen: clear the previous place's numbers so nothing stale can be read
+  const ha = $('hist-answer'), hb = $('hist-body');
+  if (ha) ha.textContent = 'Reading the record for this place…';
+  if (hb) hb.innerHTML = '';
+  if ('IntersectionObserver' in window){
+    if (!histObs){
+      histObs = new IntersectionObserver(function(es){
+        es.forEach(function(e){ if (e.isIntersecting && histPending){ const p = histPending; histPending = null; renderHistory(p.place, p.name); } });
+      }, { rootMargin: '600px' });
+      histObs.observe(el);
+    }
+  } else { histPending = null; renderHistory(place, name); }
+}
+
+/* ---------- boot ---------- */
+function fromHash() {
+  const m = /p=(-?[\d.]+),(-?[\d.]+)/.exec(location.hash || '');
+  if (!m) return null;
+  const n = /n=([^&]*)/.exec(location.hash || '');
+  return { name: n ? decodeURIComponent(n[1]) : '__reverse__', lat: +m[1], lon: +m[2] };
+}
+
+(async function boot() {
+  await loadPlaces();
+  loadModel();
+  const h = fromHash();
+  await rankCountry('IN');
+  if (h) { select(h); return; }
+  const top = [...ranked.entries()].sort((a, b) => b[1].aqi - a[1].aqi)[0];
+  if (top) select({ name: top[0], lat: top[1].lat, lon: top[1].lon }, { fly: false });
+})();
+</script>
+</body>
+</html>

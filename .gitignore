@@ -1,0 +1,29 @@
+__pycache__/
+*.pyc
+.DS_Store
+# Runtime artifacts of the daily forecast (grid/weather cache)
+data/grid_latest.json
+data/aq_fc_today.json
+data/firms_*_7d.csv
+
+# Daily run output: personal logs, not part of the repository
+data/validation_log.csv
+data/v4_log.csv
+data/iqair_log.csv
+# Optional WAQI token (copy data/waqi-config.example.js instead)
+data/waqi-config.js
+# Tooling
+.ruff_cache/
+.venv/
+venv/
+
+# Rebuilt datasets: upstream readings are not redistributable
+data/dataset_*.csv
+# Assembled from data/dataset.csv.part* by dataload.py
+/data/dataset.csv
+
+# UI tests
+uitest/node_modules/
+uitest/report/
+uitest/test-results/
+uitest/vendor/maplibre-gl.js

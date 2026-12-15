@@ -1,0 +1,838 @@
+country,country_code,city,lat,lon,population
+India,IN,Mumbai,19.073,72.883,12691836
+India,IN,Delhi,28.652,77.231,11034555
+India,IN,Bengaluru,12.972,77.594,8495492
+India,IN,Hyderabad,17.384,78.456,6993262
+India,IN,Ahmedabad,23.026,72.587,6357693
+India,IN,Chennai,13.088,80.278,4681087
+India,IN,Kolkata,22.563,88.363,4631392
+India,IN,Surat,21.196,72.83,4591246
+India,IN,Pune,18.52,73.855,3124458
+India,IN,Jaipur,26.92,75.788,3046163
+India,IN,Kanpur,26.465,80.35,2823249
+India,IN,Navi Mumbai,19.037,73.016,2600000
+India,IN,Lucknow,26.839,80.923,2472011
+India,IN,Nagpur,21.146,79.085,2405665
+India,IN,Coimbatore,11.006,76.966,2136916
+India,IN,Indore,22.718,75.833,1994397
+India,IN,Thane,19.197,72.964,1841488
+India,IN,Vadodara,22.299,73.208,1822221
+Pakistan,PK,Lahore,31.558,74.351,13004135
+Pakistan,PK,Karachi,24.861,67.01,11624219
+Pakistan,PK,Peshawar,34.008,71.578,4758762
+Pakistan,PK,Faisalabad,31.416,73.09,3800193
+Pakistan,PK,Rawalpindi,33.597,73.048,3357612
+Pakistan,PK,Gujranwala,32.156,74.187,2511118
+Pakistan,PK,Multan,30.197,71.478,2169915
+Pakistan,PK,Hyderabad,25.397,68.377,1921275
+Pakistan,PK,Quetta,30.184,67.001,1565546
+Pakistan,PK,Bannu,32.985,70.604,1357890
+Pakistan,PK,Sargodha,32.086,72.674,975886
+Pakistan,PK,Sialkot,32.493,74.531,911817
+Bangladesh,BD,Dhaka,23.71,90.407,10356500
+Bangladesh,BD,Chattogram,22.338,91.832,3920222
+Bangladesh,BD,Gazipur,23.998,90.422,2674697
+Bangladesh,BD,Khulna,22.81,89.564,1500689
+Bangladesh,BD,Rangpur,25.747,89.252,1031388
+Bangladesh,BD,Rajshahi,24.374,88.601,763580
+Bangladesh,BD,Comilla,23.462,91.185,634654
+Bangladesh,BD,Pallabi,23.825,90.37,597574
+Bangladesh,BD,Mirpur Model Thana,23.809,90.361,546503
+Bangladesh,BD,Mohammadpur,24.898,88.528,527571
+Bangladesh,BD,Hathazari,22.505,91.813,498179
+Bangladesh,BD,Bogura,24.851,89.371,421858
+Nepal,NP,Kathmandu,27.702,85.321,1442271
+Nepal,NP,Pokhara,28.267,83.969,600051
+Nepal,NP,Bharatpur,27.68,84.436,369377
+Nepal,NP,Patan,27.677,85.314,299283
+Nepal,NP,Birganj,27.017,84.88,268273
+Nepal,NP,Biratnagar,26.455,87.27,244750
+Nepal,NP,Dhangadhi,28.702,80.59,204788
+Nepal,NP,Hetauda,27.428,85.032,195951
+Nepal,NP,Janakpur,26.729,85.926,195438
+Nepal,NP,Butwal,27.691,83.453,195054
+Nepal,NP,Dharan,26.814,87.28,173096
+Nepal,NP,Nepalgunj,28.05,81.617,166258
+Sri Lanka,LK,Colombo,6.935,79.849,648034
+Sri Lanka,LK,Dehiwala-Mount Lavinia,6.84,79.871,219827
+Sri Lanka,LK,Maharagama,6.848,79.927,195355
+Sri Lanka,LK,Jaffna,9.668,80.007,169102
+Sri Lanka,LK,Moratuwa,6.773,79.882,168280
+Sri Lanka,LK,Negombo,7.208,79.836,137223
+Sri Lanka,LK,Pita Kotte,6.891,79.901,118179
+Sri Lanka,LK,Sri Jayewardenepura Kotte,6.883,79.907,115826
+Sri Lanka,LK,Kandy,7.291,80.634,111701
+Sri Lanka,LK,Trincomalee,8.578,81.229,108420
+Sri Lanka,LK,Kalmunai,7.409,81.835,100171
+Sri Lanka,LK,Galle,6.046,80.21,93118
+China,CN,Shanghai,31.222,121.458,24874500
+China,CN,Chongqing,29.56,106.558,22000000
+China,CN,Chengdu,30.667,104.067,20937757
+China,CN,Beijing,39.907,116.397,18960744
+China,CN,Guangzhou,23.117,113.25,18676605
+China,CN,Shenzhen,22.546,114.068,17494398
+China,CN,Tianjin,39.142,117.177,13866009
+China,CN,Wuhan,30.583,114.267,13739000
+China,CN,Xi'an,34.258,108.929,12952907
+China,CN,Hangzhou,30.294,120.161,11936010
+China,CN,Harbin,45.75,126.65,10009854
+China,CN,Dongguan,23.018,113.749,9644871
+United States,US,New York City,40.714,-74.006,8804190
+United States,US,Los Angeles,34.052,-118.244,3820914
+United States,US,Brooklyn,40.65,-73.95,2736074
+United States,US,Chicago,41.85,-87.65,2664452
+United States,US,Queens,40.681,-73.837,2316841
+United States,US,Houston,29.763,-95.363,2314157
+United States,US,Phoenix,33.448,-112.074,1650070
+United States,US,Philadelphia,39.952,-75.164,1573916
+United States,US,San Antonio,29.424,-98.494,1526656
+United States,US,Manhattan,40.783,-73.966,1487536
+United States,US,San Diego,32.716,-117.165,1404452
+United States,US,The Bronx,40.85,-73.866,1385108
+United Kingdom,GB,London,51.509,-0.126,8961989
+United Kingdom,GB,Birmingham,52.481,-1.9,1157603
+United Kingdom,GB,Glasgow,55.865,-4.258,626410
+United Kingdom,GB,Manchester,53.481,-2.237,568996
+United Kingdom,GB,Sheffield,53.383,-1.466,556500
+United Kingdom,GB,Leeds,53.796,-1.548,536280
+United Kingdom,GB,Edinburgh,55.952,-3.196,514990
+United Kingdom,GB,Liverpool,53.411,-2.978,496770
+United Kingdom,GB,Bristol,51.455,-2.597,479024
+United Kingdom,GB,Cardiff,51.48,-3.18,372089
+United Kingdom,GB,Leicester,52.639,-1.132,368600
+United Kingdom,GB,Bradford,53.794,-1.752,366187
+Germany,DE,Berlin,52.524,13.411,3426354
+Germany,DE,Hamburg,53.551,9.993,1973896
+Germany,DE,Munich,48.137,11.575,1505005
+Germany,DE,Koeln,50.933,6.95,1024621
+Germany,DE,Frankfurt am Main,50.116,8.684,650000
+Germany,DE,Duesseldorf,51.223,6.779,618685
+Germany,DE,Stuttgart,48.782,9.177,612663
+Germany,DE,Essen,51.457,7.012,593085
+Germany,DE,Dortmund,51.515,7.466,588462
+Germany,DE,Dresden,51.051,13.738,564904
+Germany,DE,Bremen,53.076,8.807,546501
+Germany,DE,Nuremberg,49.454,11.078,515543
+France,FR,Paris,48.853,2.349,2138551
+France,FR,Marseille,43.297,5.381,877215
+France,FR,Lyon,45.749,4.848,520774
+France,FR,Toulouse,43.604,1.444,511684
+France,FR,Nice,43.703,7.266,342669
+France,FR,Nantes,47.217,-1.553,325070
+France,FR,Marne La Vallee,48.836,2.642,318325
+France,FR,Strasbourg,48.584,7.746,274845
+France,FR,Bordeaux,44.841,-0.58,265328
+France,FR,Montpellier,43.611,3.876,248252
+France,FR,Lille,50.634,3.055,238695
+France,FR,Paris 15 Vaugirard,48.841,2.3,229713
+Italy,IT,Rome,41.892,12.511,2318895
+Italy,IT,Milan,45.464,9.19,1371498
+Italy,IT,Naples,40.852,14.268,909048
+Italy,IT,Turin,45.07,7.687,847287
+Italy,IT,Palermo,38.117,13.364,648260
+Italy,IT,Genoa,44.405,8.944,580097
+Italy,IT,Bologna,44.494,11.339,394843
+Italy,IT,Florence,43.779,11.246,367150
+Italy,IT,Bari,41.121,16.87,316491
+Italy,IT,Catania,37.492,15.07,311584
+Italy,IT,Verona,45.439,10.994,258031
+Italy,IT,Messina,38.194,15.553,219948
+Spain,ES,Madrid,40.416,-3.703,3255944
+Spain,ES,Barcelona,41.389,2.159,1686208
+Spain,ES,Valencia,39.474,-0.38,824340
+Spain,ES,Zaragoza,41.656,-0.877,686986
+Spain,ES,Sevilla,37.383,-5.973,686741
+Spain,ES,Malaga,36.72,-4.42,592346
+Spain,ES,Murcia,37.987,-1.13,471982
+Spain,ES,Palma,39.569,2.65,438234
+Spain,ES,Las Palmas de Gran Canaria,28.102,-15.416,383516
+Spain,ES,Alicante,38.345,-0.481,348901
+Spain,ES,Bilbao,43.263,-2.925,347342
+Spain,ES,Cordoba,37.892,-4.773,325708
+Netherlands,NL,Rotterdam,51.922,4.479,868135
+Netherlands,NL,Amsterdam,52.374,4.89,741636
+Netherlands,NL,The Hague,52.077,4.299,474292
+Netherlands,NL,Utrecht,52.091,5.122,376435
+Netherlands,NL,Groningen,53.219,6.567,244807
+Netherlands,NL,Eindhoven,51.441,5.478,235691
+Netherlands,NL,Tilburg,51.556,5.091,221947
+Netherlands,NL,Breda,51.587,4.776,184126
+Netherlands,NL,Nijmegen,51.843,5.853,177359
+Netherlands,NL,Almere Stad,52.37,5.214,176432
+Netherlands,NL,Haarlem,52.381,4.637,162543
+Netherlands,NL,Arnhem,51.98,5.911,162424
+Poland,PL,Warsaw,52.23,21.012,1702139
+Poland,PL,Krakow,50.061,19.937,816614
+Poland,PL,Wroclaw,51.103,17.03,672545
+Poland,PL,Lodz,51.771,19.474,639890
+Poland,PL,Poznan,52.407,16.93,536151
+Poland,PL,Gdansk,54.352,18.649,487371
+Poland,PL,Szczecin,53.429,14.553,395513
+Poland,PL,Lublin,51.251,22.57,336339
+Poland,PL,Bydgoszcz,53.123,18.008,330038
+Poland,PL,Bialystok,53.133,23.164,295683
+Poland,PL,Katowice,50.26,19.022,286960
+Poland,PL,Gdynia,54.519,18.532,257000
+Russia,RU,Moscow,55.752,37.618,10381222
+Russia,RU,Saint Petersburg,59.939,30.314,5351935
+Russia,RU,Novosibirsk,55.023,82.932,1612833
+Russia,RU,Yekaterinburg,56.857,60.615,1495066
+Russia,RU,Nizhniy Novgorod,56.329,44.002,1259013
+Russia,RU,Kazan,55.789,49.122,1243500
+Russia,RU,Chelyabinsk,55.161,61.429,1202371
+Russia,RU,Omsk,54.992,73.369,1172070
+Russia,RU,Samara,53.208,50.136,1163399
+Russia,RU,Rostov-on-Don,47.22,39.708,1130305
+Russia,RU,Ufa,54.743,55.968,1120547
+Russia,RU,Krasnoyarsk,56.037,92.931,1090811
+Turkey,TR,Istanbul,41.014,28.95,15701602
+Turkey,TR,Ankara,39.92,32.854,3517182
+Turkey,TR,Bursa,40.196,29.06,3101833
+Turkey,TR,Izmir,38.413,27.138,2938292
+Turkey,TR,Gaziantep,37.059,37.383,2222415
+Turkey,TR,Diyarbakir,37.914,40.217,1833684
+Turkey,TR,Adana,36.986,35.325,1816750
+Turkey,TR,Kayseri,38.732,35.485,1452458
+Turkey,TR,Konya,37.871,32.485,1433861
+Turkey,TR,Antalya,36.908,30.696,1335002
+Turkey,TR,Esenyurt,41.027,28.677,983571
+Turkey,TR,Eskisehir,39.777,30.521,921630
+Iran,IR,Tehran,35.694,51.422,7153309
+Iran,IR,Mashhad,36.298,59.606,2307177
+Iran,IR,Isfahan,32.652,51.675,1547164
+Iran,IR,Karaj,35.833,50.992,1448075
+Iran,IR,Tabriz,38.08,46.292,1424641
+Iran,IR,Shiraz,29.61,52.531,1249942
+Iran,IR,Qom,34.64,50.876,900000
+Iran,IR,Ahvaz,31.319,48.684,841145
+Iran,IR,Kermanshah,34.314,47.065,621100
+Iran,IR,Rasht,37.276,49.589,594590
+Iran,IR,Kerman,30.283,57.079,577514
+Iran,IR,Orumiyeh,37.553,45.076,577307
+Iraq,IQ,Baghdad,33.341,44.401,7216000
+Iraq,IQ,Al Mawsil al Jadidah,36.333,43.106,2065597
+Iraq,IQ,Mosul,36.335,43.119,1683000
+Iraq,IQ,Erbil,36.191,44.009,1612700
+Iraq,IQ,Basrah,30.509,47.78,1326564
+Iraq,IQ,Karbala,32.616,44.025,1218732
+Iraq,IQ,Sadr City,33.389,44.458,1211849
+Iraq,IQ,Kirkuk,35.468,44.392,1031000
+Iraq,IQ,Abu Ghurayb,33.306,44.185,900000
+Iraq,IQ,Sulaymaniyah,35.565,45.433,878146
+Iraq,IQ,Nasiriyah,31.058,46.257,558400
+Iraq,IQ,Najaf,32.026,44.346,482576
+Saudi Arabia,SA,Jeddah,21.49,39.186,4697000
+Saudi Arabia,SA,Riyadh,24.688,46.722,4205961
+Saudi Arabia,SA,Makkah,21.427,39.826,1578722
+Saudi Arabia,SA,Madinah,24.469,39.614,1300000
+Saudi Arabia,SA,Dammam,26.434,50.103,1252523
+Saudi Arabia,SA,Sultanah,24.493,39.586,946697
+Saudi Arabia,SA,Buraydah,26.326,43.975,745353
+Saudi Arabia,SA,Ta'if,21.27,40.416,688693
+Saudi Arabia,SA,Tabuk,28.4,36.572,667000
+Saudi Arabia,SA,Ha'il,27.522,41.691,605930
+Saudi Arabia,SA,Najran,17.493,44.128,505652
+Saudi Arabia,SA,Al Kharj,24.155,47.335,425300
+United Arab Emirates,AE,Dubai,25.077,55.309,3790000
+United Arab Emirates,AE,Abu Dhabi,24.451,54.397,1807000
+United Arab Emirates,AE,Sharjah,25.334,55.412,1800000
+United Arab Emirates,AE,Al Ain City,24.192,55.761,846747
+United Arab Emirates,AE,Jebel Ali,25.003,55.108,540732
+United Arab Emirates,AE,Ajman,25.402,55.479,490035
+United Arab Emirates,AE,Dayrah,25.271,55.302,400000
+United Arab Emirates,AE,Ras Al Khaimah,25.79,55.943,351943
+United Arab Emirates,AE,Musaffah,24.359,54.483,243341
+United Arab Emirates,AE,Business Bay,25.185,55.27,191000
+United Arab Emirates,AE,Dubai Investments Park,25.008,55.157,160000
+United Arab Emirates,AE,International City,25.164,55.41,120000
+Egypt,EG,Cairo,30.063,31.25,9606916
+Egypt,EG,Alexandria,31.202,29.916,5263542
+Egypt,EG,Giza,30.009,31.209,4367343
+Egypt,EG,Shubra al Khaymah,30.125,31.251,1240289
+Egypt,EG,Port Said,31.265,32.302,780515
+Egypt,EG,Suez,29.974,32.526,699541
+Egypt,EG,Madinat an Nasr,30.067,31.3,668413
+Egypt,EG,Al Mansurah,31.036,31.381,621953
+Egypt,EG,Al Mahallah al Kubra,30.971,31.167,592573
+Egypt,EG,Tanta,30.788,31.002,576648
+Egypt,EG,Assiut,27.181,31.184,528669
+Egypt,EG,Al Fayyum,29.31,30.842,519047
+Nigeria,NG,Lagos,6.454,3.395,15388000
+Nigeria,NG,Kano,12.0,8.517,4910000
+Nigeria,NG,Ibadan,7.378,3.906,3649000
+Nigeria,NG,Abuja,9.058,7.495,2690000
+Nigeria,NG,Port Harcourt,4.777,7.013,2120000
+Nigeria,NG,Kaduna,10.526,7.439,1850000
+Nigeria,NG,Benin City,6.338,5.626,1782000
+Nigeria,NG,Onitsha,6.15,6.786,1553000
+Nigeria,NG,Aba,5.107,7.367,1160000
+Nigeria,NG,Maiduguri,11.847,13.157,1110000
+Nigeria,NG,Ilorin,8.497,4.542,1080000
+Nigeria,NG,Sokoto,13.063,5.243,1040000
+South Africa,ZA,Johannesburg,-26.202,28.044,9418183
+South Africa,ZA,Cape Town,-33.926,18.423,4772846
+South Africa,ZA,Durban,-29.858,31.029,3338026
+South Africa,ZA,Pretoria,-25.745,28.188,2112693
+South Africa,ZA,Soweto,-26.268,27.858,1695047
+South Africa,ZA,Gqeberha,-33.961,25.615,1050078
+South Africa,ZA,Soshanguve,-25.473,28.099,872309
+South Africa,ZA,Pietermaritzburg,-29.617,30.393,839327
+South Africa,ZA,Evaton,-26.533,27.85,725468
+South Africa,ZA,Benoni,-26.188,28.321,605344
+South Africa,ZA,Bloemfontein,-29.121,26.214,556637
+South Africa,ZA,Thembisa,-25.996,28.227,511655
+Kenya,KE,Nairobi,-1.283,36.817,4397073
+Kenya,KE,Kakamega,0.284,34.752,1867579
+Kenya,KE,Mombasa,-4.055,39.664,1208333
+Kenya,KE,Nakuru,-0.307,36.072,570674
+Kenya,KE,Ruiru,-1.147,36.961,490120
+Kenya,KE,Eldoret,0.52,35.27,475716
+Kenya,KE,Kisumu,-0.102,34.762,397957
+Kenya,KE,Kikuyu,-1.246,36.663,323881
+Kenya,KE,Thika,-1.033,37.069,251407
+Kenya,KE,Naivasha,-0.714,36.433,198444
+Kenya,KE,Karuri,-1.176,36.756,194342
+Kenya,KE,Matuga,-4.168,39.571,194252
+Ethiopia,ET,Addis Ababa,9.025,38.747,3860000
+Ethiopia,ET,Jijiga,9.35,42.8,483000
+Ethiopia,ET,Gonder,12.6,37.467,466000
+Ethiopia,ET,Mek'ele,13.497,39.475,457900
+Ethiopia,ET,Nazret,8.55,39.267,456900
+Ethiopia,ET,Warder,6.974,45.341,450400
+Ethiopia,ET,Awasa,7.062,38.476,422200
+Ethiopia,ET,Bahir Dar,11.594,37.391,350000
+Ethiopia,ET,Dire Dawa,9.593,41.866,343000
+Ethiopia,ET,Dessie,11.133,39.633,270400
+Ethiopia,ET,Jimma,7.673,36.834,250900
+Ethiopia,ET,Shashamane,7.2,38.6,208400
+Brazil,BR,Sao Paulo,-23.547,-46.636,12400232
+Brazil,BR,Rio de Janeiro,-22.906,-43.182,6747815
+Brazil,BR,Belo Horizonte,-19.921,-43.938,2721564
+Brazil,BR,Salvador,-12.976,-38.491,2711840
+Brazil,BR,Fortaleza,-3.717,-38.543,2400000
+Brazil,BR,Manaus,-3.102,-60.025,2219580
+Brazil,BR,Brasilia,-15.78,-47.93,2207718
+Brazil,BR,Curitiba,-25.428,-49.273,1948626
+Brazil,BR,Recife,-8.054,-34.881,1653461
+Brazil,BR,Goiania,-16.679,-49.254,1536097
+Brazil,BR,Belem,-1.456,-48.504,1499641
+Brazil,BR,Porto Alegre,-30.033,-51.23,1488252
+Mexico,MX,Mexico City,19.428,-99.128,12294193
+Mexico,MX,Tijuana,32.503,-117.004,1922523
+Mexico,MX,Iztapalapa,19.355,-99.062,1835486
+Mexico,MX,Puebla,19.048,-98.207,1692181
+Mexico,MX,Ecatepec de Morelos,19.6,-99.049,1645352
+Mexico,MX,Santiago de Queretaro,20.588,-100.388,1594212
+Mexico,MX,Leon de los Aldama,21.122,-101.683,1579803
+Mexico,MX,Ciudad Juarez,31.72,-106.461,1512450
+Mexico,MX,Zapopan,20.721,-103.387,1476491
+Mexico,MX,Guadalajara,20.677,-103.347,1385629
+Mexico,MX,Merida,20.967,-89.623,1201000
+Mexico,MX,Gustavo Adolfo Madero,19.494,-99.111,1185772
+Argentina,AR,Buenos Aires,-34.613,-58.377,2891082
+Argentina,AR,Cordoba,-31.406,-64.189,2106734
+Argentina,AR,Rosario,-32.947,-60.639,948312
+Argentina,AR,Mar del Plata,-38.0,-57.556,593337
+Argentina,AR,San Miguel de Tucuman,-26.816,-65.211,548866
+Argentina,AR,Salta,-24.806,-65.42,520683
+Argentina,AR,Santa Fe,-31.649,-60.709,391164
+Argentina,AR,Avellaneda,-34.66,-58.367,367554
+Argentina,AR,Corrientes,-27.468,-58.834,346334
+Argentina,AR,Posadas,-27.392,-55.924,305874
+Argentina,AR,Bahia Blanca,-38.718,-62.265,299101
+Argentina,AR,Resistencia,-27.464,-58.987,290793
+Chile,CL,Santiago,-33.457,-70.648,4837295
+Chile,CL,Puente Alto,-33.612,-70.576,568106
+Chile,CL,Maipu,-33.514,-70.765,503635
+Chile,CL,Antofagasta,-23.651,-70.398,401096
+Chile,CL,Vina del Mar,-33.025,-71.552,334248
+Chile,CL,Valparaiso,-33.036,-71.63,282448
+Chile,CL,Nunoa,-33.447,-70.583,255823
+Chile,CL,San Bernardo,-33.592,-70.7,249858
+Chile,CL,Puerto Montt,-41.469,-72.942,245902
+Chile,CL,Arica,-18.476,-70.301,241653
+Chile,CL,Penalolen,-33.468,-70.534,241599
+Chile,CL,Temuco,-38.736,-72.597,238129
+Colombia,CO,Bogota,4.61,-74.082,7674366
+Colombia,CO,Cali,3.431,-76.52,2392877
+Colombia,CO,Medellin,6.245,-75.572,1999979
+Colombia,CO,Barranquilla,10.969,-74.781,1206319
+Colombia,CO,Kennedy,4.617,-74.146,979914
+Colombia,CO,Cartagena,10.398,-75.493,914552
+Colombia,CO,Cucuta,7.907,-72.505,777106
+Colombia,CO,Soacha,4.579,-74.217,655025
+Colombia,CO,Bucaramanga,7.125,-73.119,581130
+Colombia,CO,Ibague,4.436,-75.203,529635
+Colombia,CO,Santa Marta,11.239,-74.194,499192
+Colombia,CO,Monteria,8.751,-75.878,490935
+Peru,PE,Lima,-12.043,-77.028,7737002
+Peru,PE,Callao,-12.052,-77.135,1226200
+Peru,PE,Arequipa,-16.399,-71.537,1195700
+Peru,PE,Trujillo,-8.116,-79.03,1067700
+Peru,PE,Piura,-5.182,-80.657,630000
+Peru,PE,Chiclayo,-6.77,-79.855,609400
+Peru,PE,Huancayo,-12.069,-75.21,456250
+Peru,PE,Cusco,-13.532,-71.967,428450
+Peru,PE,Iquitos,-3.748,-73.253,377609
+Peru,PE,Pucallpa,-8.379,-74.554,326040
+Peru,PE,Chimbote,-9.075,-78.594,316966
+Peru,PE,Tacna,-18.015,-70.254,286240
+Indonesia,ID,Jakarta,-6.215,106.845,8540121
+Indonesia,ID,Surabaya,-7.249,112.751,3018022
+Indonesia,ID,Bekasi,-6.235,106.99,2648272
+Indonesia,ID,Bandung,-6.922,107.607,2528163
+Indonesia,ID,Medan,3.583,98.667,2486283
+Indonesia,ID,Depok,-6.4,106.819,2163635
+Indonesia,ID,Tangerang,-6.178,106.63,1927815
+Indonesia,ID,Palembang,-2.917,104.746,1801367
+Indonesia,ID,Semarang,-6.993,110.421,1694740
+Indonesia,ID,Makassar,-5.149,119.432,1474393
+Indonesia,ID,South Tangerang,-6.289,106.718,1429529
+Indonesia,ID,Batam,1.149,104.025,1296960
+Philippines,PH,Quezon City,14.649,121.051,3084270
+Philippines,PH,Davao,7.073,125.613,1848947
+Philippines,PH,Caloocan,14.65,120.968,1712945
+Philippines,PH,Manila,14.604,120.982,1600000
+Philippines,PH,Taguig,14.524,121.079,1308085
+Philippines,PH,Budta,7.204,124.44,1273715
+Philippines,PH,Malingao,7.161,124.475,1121974
+Philippines,PH,Zamboanga,6.91,122.074,1018849
+Philippines,PH,Cebu City,10.317,123.891,965332
+Philippines,PH,Antipolo,14.626,121.123,913712
+Philippines,PH,Pasig City,14.587,121.061,853050
+Philippines,PH,Cagayan de Oro,8.482,124.647,741617
+Vietnam,VN,Ho Chi Minh City,10.823,106.63,14002598
+Vietnam,VN,Hanoi,21.024,105.841,8053663
+Vietnam,VN,Haiphong,20.865,106.683,2625200
+Vietnam,VN,Can Tho,10.037,105.788,1507187
+Vietnam,VN,Hue,16.462,107.595,1380000
+Vietnam,VN,Da Nang,16.068,108.221,1276000
+Vietnam,VN,Bien Hoa,10.945,106.824,1272235
+Vietnam,VN,Thanh Hoa,19.8,105.767,850000
+Vietnam,VN,Vinh,18.673,105.692,790000
+Vietnam,VN,Thuan An,10.924,106.714,588616
+Vietnam,VN,Nha Trang,12.245,109.194,579000
+Vietnam,VN,Cho Lon,10.753,106.659,561000
+Thailand,TH,Bangkok,13.754,100.501,5104476
+Thailand,TH,Samut Prakan,13.598,100.597,388920
+Thailand,TH,Mueang Nonthaburi,13.861,100.515,254375
+Thailand,TH,Chon Buri,13.362,100.983,219164
+Thailand,TH,Phra Pradaeng,13.659,100.534,196129
+Thailand,TH,Bang Khae,13.693,100.408,193002
+Thailand,TH,Hat Yai,7.008,100.477,191696
+Thailand,TH,Pak Kret,13.912,100.498,190272
+Thailand,TH,Sai Mai,13.921,100.646,188123
+Thailand,TH,Si Racha,13.173,100.932,178916
+Thailand,TH,Latkrabang,13.728,100.746,173987
+Thailand,TH,Watthana,13.73,100.585,171150
+Malaysia,MY,Kuala Lumpur,3.141,101.687,1453975
+Malaysia,MY,Johor Bahru,1.466,103.758,858118
+Malaysia,MY,Kampung Baru Subang,3.15,101.533,833571
+Malaysia,MY,Petaling Jaya,3.107,101.607,807879
+Malaysia,MY,Ipoh,4.584,101.083,759952
+Malaysia,MY,Shah Alam,3.085,101.533,740750
+Malaysia,MY,Subang Jaya,3.044,101.581,708296
+Malaysia,MY,Bukit Rahman Putra,3.217,101.561,607000
+Malaysia,MY,Pelentong,1.524,103.824,583640
+Malaysia,MY,Malacca,2.196,102.24,579000
+Malaysia,MY,Iskandar Puteri,1.393,103.623,575977
+Malaysia,MY,Kota Bharu,6.124,102.243,568900
+Singapore,SG,Singapore,1.29,103.85,5638700
+Singapore,SG,Ulu Bedok,1.333,103.933,276990
+Singapore,SG,Bedok New Town,1.326,103.942,276990
+Singapore,SG,Sengkang New Town,1.392,103.894,267600
+Singapore,SG,Tampines Estate,1.358,103.94,265340
+Singapore,SG,Jurong Town,1.334,103.723,262730
+Singapore,SG,Tampines New Town,1.349,103.95,259900
+Singapore,SG,Woodlands,1.438,103.789,254440
+Singapore,SG,Jurong West,1.35,103.723,253840
+Singapore,SG,Yishun New Town,1.433,103.831,228730
+Singapore,SG,Hougang New Town,1.357,103.891,227560
+Singapore,SG,Punggol,1.414,103.907,204150
+Japan,JP,Tokyo,35.69,139.692,9733276
+Japan,JP,Yokohama,35.433,139.65,3777491
+Japan,JP,Osaka,34.694,135.501,2753862
+Japan,JP,Nagoya,35.181,136.906,2332176
+Japan,JP,Sapporo,43.067,141.35,1973832
+Japan,JP,Fukuoka,33.6,130.417,1612392
+Japan,JP,Kawasaki,35.521,139.717,1538262
+Japan,JP,Kobe,34.691,135.183,1525152
+Japan,JP,Kyoto,35.021,135.754,1463723
+Japan,JP,Saitama,35.908,139.657,1324854
+Japan,JP,Hiroshima,34.4,132.45,1200754
+Japan,JP,Sendai,38.267,140.867,1096704
+South Korea,KR,Seoul,37.566,126.978,10349312
+South Korea,KR,Busan,35.102,129.03,3285147
+South Korea,KR,Incheon,37.456,126.705,3015482
+South Korea,KR,Daegu,35.871,128.601,2365523
+South Korea,KR,Daejeon,36.35,127.385,1441203
+South Korea,KR,Gwangju,35.155,126.916,1401235
+South Korea,KR,Suwon,37.278,127.032,1234582
+South Korea,KR,Ulsan,35.539,129.312,1098421
+South Korea,KR,Goyang-si,37.656,126.835,1061752
+South Korea,KR,Changwon,35.228,128.681,1025702
+South Korea,KR,Seongnam-si,37.439,127.138,914832
+South Korea,KR,Cheongju-si,36.637,127.49,852147
+Australia,AU,Sydney,-33.868,151.207,5638830
+Australia,AU,Melbourne,-37.814,144.963,5435590
+Australia,AU,Brisbane,-27.468,153.028,2780063
+Australia,AU,Perth,-31.952,115.861,2384371
+Australia,AU,Adelaide,-34.929,138.599,1469163
+Australia,AU,Gold Coast,-28.0,153.431,640778
+Australia,AU,Newcastle,-32.93,151.78,508437
+Australia,AU,Sunshine Coast,-26.657,153.08,398840
+Australia,AU,Canberra,-35.283,149.128,367752
+Australia,AU,Central Coast,-33.43,151.371,346596
+Australia,AU,Logan City,-27.639,153.109,345098
+Australia,AU,Geelong,-38.147,144.361,282809
+New Zealand,NZ,Auckland,-36.849,174.763,1547200
+New Zealand,NZ,Christchurch,-43.533,172.633,419200
+New Zealand,NZ,Wellington,-41.287,174.776,381900
+New Zealand,NZ,Manukau City,-36.993,174.88,362000
+New Zealand,NZ,North Shore,-36.8,174.75,258697
+New Zealand,NZ,Hamilton,-37.783,175.283,192100
+New Zealand,NZ,Tauranga,-37.686,176.167,161000
+New Zealand,NZ,Dunedin,-45.874,170.504,132800
+New Zealand,NZ,Lower Hutt,-41.217,174.917,114200
+New Zealand,NZ,Palmerston North,-40.356,175.611,90500
+New Zealand,NZ,New Plymouth,-39.067,174.083,90100
+New Zealand,NZ,Hastings,-39.638,176.849,88300
+Canada,CA,Toronto,43.653,-79.384,2794356
+Canada,CA,Montreal,45.509,-73.588,1762949
+Canada,CA,Calgary,51.05,-114.085,1306784
+Canada,CA,Ottawa,45.411,-75.698,1017449
+Canada,CA,Edmonton,53.55,-113.469,1010899
+Canada,CA,Winnipeg,49.884,-97.147,749607
+Canada,CA,Mississauga,43.579,-79.658,717961
+Canada,CA,Vancouver,49.25,-123.119,662248
+Canada,CA,Brampton,43.683,-79.766,656480
+Canada,CA,Hamilton,43.25,-79.85,569353
+Canada,CA,Surrey,49.106,-122.825,568322
+Canada,CA,Quebec,46.812,-71.215,531902
+Ukraine,UA,Kyiv,50.455,30.524,2952301
+Ukraine,UA,Kharkiv,49.982,36.255,1421125
+Ukraine,UA,Lviv,49.838,24.023,986000
+Ukraine,UA,Dnipro,48.467,35.041,975000
+Ukraine,UA,Odesa,46.486,30.744,907000
+Ukraine,UA,Donetsk,48.023,37.802,901645
+Ukraine,UA,Zaporizhzhya,47.852,35.117,710052
+Ukraine,UA,Kryvyy Rih,47.906,33.394,603904
+Ukraine,UA,Sevastopol,44.608,33.521,547820
+Ukraine,UA,Mykolayiv,46.976,31.993,470011
+Ukraine,UA,Vinnytsya,49.232,28.469,430091
+Ukraine,UA,Saltivka,50.022,36.349,409300
+Romania,RO,Bucharest,44.432,26.106,1877155
+Romania,RO,Sector 3,44.423,26.169,385439
+Romania,RO,Iasi,47.167,27.6,378954
+Romania,RO,Sector 6,44.436,26.016,367760
+Romania,RO,Constanta,44.181,28.634,317832
+Romania,RO,Sector 2,44.453,26.133,290507
+Romania,RO,Sector 4,44.376,26.121,287828
+Romania,RO,Cluj-Napoca,46.767,23.6,286598
+Romania,RO,Sector 5,44.388,26.071,271575
+Romania,RO,Brasov,45.649,25.606,253200
+Romania,RO,Timisoara,45.754,21.226,250849
+Romania,RO,Craiova,44.317,23.8,234140
+Greece,GR,Athens,37.984,23.728,664046
+Greece,GR,Thessaloniki,40.641,22.935,317778
+Greece,GR,Patra,38.246,21.735,168034
+Greece,GR,Piraeus,37.942,23.646,163688
+Greece,GR,Larisa,39.628,22.421,146926
+Greece,GR,Peristeri,38.015,23.692,139981
+Greece,GR,Irakleion,35.328,25.143,137154
+Greece,GR,Kallithea,37.95,23.7,100641
+Greece,GR,Acharnes,38.083,23.733,99346
+Greece,GR,Kalamaria,40.583,22.95,91518
+Greece,GR,Nikaia,37.967,23.65,89380
+Greece,GR,Glyfada,37.863,23.758,87305
+Portugal,PT,Lisbon,38.725,-9.15,517802
+Portugal,PT,Porto,41.148,-8.611,252687
+Portugal,PT,Braga,41.551,-8.423,193324
+Portugal,PT,Amadora,38.754,-9.231,178858
+Portugal,PT,Coimbra,40.207,-8.42,140796
+Portugal,PT,Leiria,39.744,-8.807,128640
+Portugal,PT,Setubal,38.524,-8.888,118166
+Portugal,PT,Funchal,32.666,-16.925,105795
+Portugal,PT,Viseu,40.662,-7.909,103502
+Portugal,PT,Queluz,38.757,-9.255,103399
+Portugal,PT,Cacem,38.767,-9.298,93982
+Portugal,PT,Aveiro,40.646,-8.646,80880
+Sweden,SE,Stockholm,59.329,18.069,1515017
+Sweden,SE,Gothenburg,57.707,11.967,608462
+Sweden,SE,Malmoe,55.606,13.001,362133
+Sweden,SE,Uppsala,59.859,17.639,177074
+Sweden,SE,Linkoeping,58.411,15.622,166673
+Sweden,SE,OErebro,59.274,15.207,155989
+Sweden,SE,Sollentuna,59.428,17.951,139606
+Sweden,SE,Umea,63.828,20.26,130224
+Sweden,SE,Vaesteras,59.616,16.553,127799
+Sweden,SE,Soedermalm,59.313,18.076,127323
+Sweden,SE,Joenkoeping,57.781,14.156,112766
+Sweden,SE,Helsingborg,56.047,12.694,104250
+Norway,NO,Oslo,59.913,10.746,1082575
+Norway,NO,Bergen,60.393,5.324,294029
+Norway,NO,Trondheim,63.43,10.395,216518
+Norway,NO,Stavanger,58.97,5.733,151669
+Norway,NO,Kristiansand,58.147,7.996,117237
+Norway,NO,Drammen,59.744,10.204,106013
+Norway,NO,Lillestrom,59.956,11.049,89684
+Norway,NO,Sandnes,58.852,5.735,85386
+Norway,NO,Fredrikstad,59.218,10.93,83761
+Norway,NO,Sandefjord,59.131,10.217,64345
+Norway,NO,Asker,59.833,10.437,61906
+Norway,NO,Sarpsborg,59.284,11.11,59038
+Denmark,DK,Copenhagen,55.676,12.566,1153615
+Denmark,DK,Arhus,56.157,10.211,285273
+Denmark,DK,Odense,55.396,10.388,180863
+Denmark,DK,Aalborg,57.048,9.919,142937
+Denmark,DK,Frederiksberg,55.679,12.535,95029
+Denmark,DK,Esbjerg,55.47,8.452,71698
+Denmark,DK,Randers,56.461,10.036,62802
+Denmark,DK,Kolding,55.49,9.472,61638
+Denmark,DK,Horsens,55.861,9.85,61074
+Denmark,DK,Vejle,55.709,9.536,60231
+Denmark,DK,Hvidovre,55.643,12.477,53527
+Denmark,DK,Klinteby Frihed,55.197,11.596,53443
+Finland,FI,Helsinki,60.17,24.935,658864
+Finland,FI,Espoo,60.205,24.652,323910
+Finland,FI,Tampere,61.499,23.787,260646
+Finland,FI,Vantaa,60.294,25.041,252724
+Finland,FI,Oulu,65.012,25.468,216066
+Finland,FI,Turku,60.451,22.269,206655
+Finland,FI,East Helsinki,60.21,25.083,170557
+Finland,FI,Jyvaeskylae,62.241,25.721,148744
+Finland,FI,Kuopio,62.892,27.677,125462
+Finland,FI,Lahti,60.983,25.662,121622
+Finland,FI,Pori,61.481,21.785,83157
+Finland,FI,Joensuu,62.601,29.763,78398
+Switzerland,CH,Zuerich,47.367,8.55,415367
+Switzerland,CH,Geneva,46.202,6.146,201741
+Switzerland,CH,Basel,47.558,7.573,177595
+Switzerland,CH,Lausanne,46.516,6.633,139111
+Switzerland,CH,Bern,46.948,7.447,121631
+Switzerland,CH,Winterthur,47.506,8.724,111840
+Switzerland,CH,Luzern,47.05,8.306,81691
+Switzerland,CH,Sankt Gallen,47.424,9.375,75833
+Switzerland,CH,Lugano,46.01,8.96,63185
+Switzerland,CH,Biel/Bienne,47.137,7.246,55120
+Switzerland,CH,Zuerich (Kreis 11),47.423,8.522,54260
+Switzerland,CH,Zuerich (Kreis 3),47.358,8.503,46018
+Austria,AT,Vienna,48.208,16.372,1691468
+Austria,AT,Graz,47.067,15.442,303270
+Austria,AT,Linz,48.306,14.286,214272
+Austria,AT,Favoriten,48.161,16.382,201882
+Austria,AT,Donaustadt,48.233,16.46,187007
+Austria,AT,Floridsdorf,48.25,16.4,162779
+Austria,AT,Salzburg,47.799,13.044,157834
+Austria,AT,Innsbruck,47.263,11.395,132493
+Austria,AT,Ottakring,48.217,16.3,104627
+Austria,AT,Simmering,48.183,16.433,101420
+Austria,AT,Klagenfurt am Woerthersee,46.625,14.305,100316
+Austria,AT,Landstrasse,48.202,16.388,98389
+Belgium,BE,Brussels,50.85,4.349,1019022
+Belgium,BE,Antwerp,51.22,4.4,529247
+Belgium,BE,Gent,51.05,3.717,265086
+Belgium,BE,Charleroi,50.411,4.444,200132
+Belgium,BE,Liege,50.634,5.567,195278
+Belgium,BE,Anderlecht,50.836,4.315,160553
+Belgium,BE,Schaerbeek,50.869,4.377,132761
+Belgium,BE,Brugge,51.209,3.224,118509
+Belgium,BE,Namur,50.467,4.867,110939
+Belgium,BE,Leuven,50.88,4.701,101032
+Belgium,BE,Molenbeek-Saint-Jean,50.85,4.312,97037
+Belgium,BE,Mons,50.454,3.952,95299
+Czechia,CZ,Prague,50.088,14.421,1165581
+Czechia,CZ,Brno,49.195,16.608,404296
+Czechia,CZ,Ostrava,49.835,18.282,280853
+Czechia,CZ,Pilsen,49.747,13.378,187863
+Czechia,CZ,Liberec,50.767,15.056,102951
+Czechia,CZ,Olomouc,49.596,17.252,99496
+Czechia,CZ,Ceske Budejovice,48.974,14.474,93426
+Czechia,CZ,Hradec Kralove,50.209,15.833,90596
+Czechia,CZ,Usti nad Labem,50.661,14.032,90378
+Czechia,CZ,Pardubice,50.041,15.777,88520
+Czechia,CZ,Brno stred,49.193,16.607,86685
+Czechia,CZ,Havirov,49.78,18.437,82768
+Hungary,HU,Budapest,47.498,19.04,1741041
+Hungary,HU,Pest,47.5,19.083,1001748
+Hungary,HU,Buda,47.5,19.033,510108
+Hungary,HU,Debrecen,47.532,21.624,202402
+Hungary,HU,Szeged,46.253,20.148,160766
+Hungary,HU,Miskolc,48.103,20.778,154521
+Hungary,HU,Pecs,46.076,18.228,145347
+Hungary,HU,Budapest XI. keruelet,47.476,19.036,139049
+Hungary,HU,Zuglo,47.518,19.105,130000
+Hungary,HU,Gyor,47.683,17.635,129301
+Hungary,HU,Budapest III. keruelet,47.542,19.045,123723
+Hungary,HU,Nyiregyhaza,47.955,21.717,117689
+Israel,IL,Jerusalem,31.769,35.216,971800
+Israel,IL,Tel Aviv,32.081,34.781,432892
+Israel,IL,West Jerusalem,31.782,35.22,400000
+Israel,IL,Haifa,32.813,34.999,285316
+Israel,IL,Petah Tiqva,32.089,34.887,270403
+Israel,IL,Rishon LeTsiyyon,31.971,34.789,259275
+Israel,IL,Bnei Brak,32.081,34.834,229996
+Israel,IL,Ashdod,31.792,34.65,228562
+Israel,IL,Netanya,32.333,34.859,228204
+Israel,IL,Holon,32.012,34.778,191829
+Israel,IL,Beersheba,31.252,34.791,186600
+Israel,IL,Bet Shemesh,31.731,34.993,176786
+Qatar,QA,Doha,25.285,51.531,344939
+Qatar,QA,Ar Rayyan,25.292,51.424,272465
+Qatar,QA,Lusail,25.418,51.508,198600
+Qatar,QA,Al Matar al 'Atiq,25.251,51.556,76774
+Qatar,QA,Al Mansurah,25.268,51.532,65493
+Qatar,QA,Az Za'ayin,25.577,51.483,54339
+Qatar,QA,Madinat Khalifah,25.32,51.478,44459
+Qatar,QA,An Najmah,25.267,51.543,43695
+Qatar,QA,Al 'Unayzah,25.338,51.51,39761
+Qatar,QA,Umm Ghuwaylinah,25.587,51.15,39457
+Qatar,QA,As Sadd,25.286,51.501,36077
+Qatar,QA,Farij Kulayb,25.313,51.493,33263
+Kuwait,KW,Al Ahmadi,29.077,48.084,637411
+Kuwait,KW,Hawalli,29.333,48.029,164212
+Kuwait,KW,As Salimiyah,29.334,48.076,147649
+Kuwait,KW,Sabah as Salim,29.257,48.057,139163
+Kuwait,KW,Al Farwaniyah,29.277,47.959,86525
+Kuwait,KW,Al Fahahil,29.082,48.13,68290
+Kuwait,KW,Kuwait City,29.367,47.974,60064
+Kuwait,KW,Ar Rumaythiyah,29.312,48.074,58135
+Kuwait,KW,Ar Riqqah,29.146,48.095,52068
+Kuwait,KW,Salwa,29.296,48.079,40945
+Kuwait,KW,Al Manqaf,29.096,48.133,39025
+Kuwait,KW,Ar Rabiyah,29.295,47.933,36447
+Oman,OM,Muscat,23.584,58.408,797000
+Oman,OM,Seeb,23.67,58.189,470878
+Oman,OM,Bawshar,23.578,58.4,383257
+Oman,OM,'Ibri,23.226,56.516,163473
+Oman,OM,Salalah,17.015,54.092,163140
+Oman,OM,Saham,24.172,56.889,140000
+Oman,OM,Rustaq,23.391,57.424,120000
+Oman,OM,Sohar,24.347,56.709,108274
+Oman,OM,As Suwayq,23.849,57.439,107143
+Oman,OM,Barka',23.679,57.886,81647
+Oman,OM,Sama'il,23.298,57.953,80538
+Oman,OM,Al Buraymi,24.251,55.793,73670
+Bahrain,BH,Al Muharraq,26.257,50.612,176583
+Bahrain,BH,Manama,26.228,50.586,147074
+Bahrain,BH,Madinat Hamad,26.115,50.507,133550
+Bahrain,BH,Ar Rifa',26.13,50.555,115495
+Bahrain,BH,Sitrah,26.155,50.621,72601
+Bahrain,BH,Jidd Hafs,26.219,50.548,66588
+Bahrain,BH,Dar Kulayb,26.069,50.504,65466
+Bahrain,BH,Madinat `Isa,26.174,50.548,38090
+Afghanistan,AF,Kabul,34.528,69.172,4434550
+Afghanistan,AF,Herat,34.348,62.2,574300
+Afghanistan,AF,Mazar-e Sharif,36.709,67.111,523300
+Afghanistan,AF,Kandahar,31.613,65.71,523300
+Afghanistan,AF,Jalalabad,34.426,70.452,271900
+Afghanistan,AF,Kunduz,36.729,68.857,161902
+Afghanistan,AF,Ghazni,33.554,68.421,141000
+Afghanistan,AF,Balkh,36.756,66.897,114883
+Afghanistan,AF,Bagram,34.967,69.265,113173
+Afghanistan,AF,Baghlan,36.131,68.708,108449
+Afghanistan,AF,Gardez,33.597,69.226,103601
+Afghanistan,AF,Khost,33.34,69.92,96123
+Uzbekistan,UZ,Tashkent,41.265,69.216,1978028
+Uzbekistan,UZ,Andijon,40.783,72.351,747800
+Uzbekistan,UZ,Namangan,40.998,71.673,713220
+Uzbekistan,UZ,Samarkand,39.655,66.964,595200
+Uzbekistan,UZ,Yunusobod,41.371,69.279,352000
+Uzbekistan,UZ,Nukus,42.459,59.606,332500
+Uzbekistan,UZ,Fergana,40.384,71.784,299200
+Uzbekistan,UZ,Bukhara,39.77,64.431,280187
+Uzbekistan,UZ,Qarshi,38.861,65.789,278300
+Uzbekistan,UZ,Chilanzar,41.282,69.181,260700
+Uzbekistan,UZ,Qo'qon,40.529,70.942,259700
+Uzbekistan,UZ,Marg'ilon,40.472,71.725,253500
+Kazakhstan,KZ,Almaty,43.252,76.912,1977011
+Kazakhstan,KZ,Astana,51.18,71.446,1544142
+Kazakhstan,KZ,Shymkent,42.31,69.6,1200000
+Kazakhstan,KZ,Aktobe,50.28,57.207,500757
+Kazakhstan,KZ,Karagandy,49.802,73.102,497777
+Kazakhstan,KZ,Taraz,42.898,71.373,358153
+Kazakhstan,KZ,Kyzylorda,44.853,65.509,354800
+Kazakhstan,KZ,Oral,51.246,51.426,330000
+Kazakhstan,KZ,Pavlodar,52.276,76.969,329002
+Kazakhstan,KZ,OEskemen,49.971,82.606,319067
+Kazakhstan,KZ,Semey,50.421,80.25,292780
+Kazakhstan,KZ,Atyrau,47.105,51.884,290700
+Myanmar,MM,Yangon,16.805,96.156,4477638
+Myanmar,MM,Mandalay,21.975,96.084,1208099
+Myanmar,MM,Nay Pyi Taw,19.745,96.13,925000
+Myanmar,MM,Hlaingthaya,16.85,96.067,687867
+Myanmar,MM,Mawlamyine,16.491,97.628,438861
+Myanmar,MM,Kalemyo,23.19,94.064,348573
+Myanmar,MM,Insein,16.889,96.103,247675
+Myanmar,MM,Bago,17.335,96.481,244376
+Myanmar,MM,Amarapura,21.907,96.049,237618
+Myanmar,MM,Pathein,16.779,94.732,237089
+Myanmar,MM,Yawnghwe,20.66,96.934,188083
+Myanmar,MM,Monywa,22.109,95.136,182011
+Cambodia,KH,Phnom Penh,11.562,104.916,1573544
+Cambodia,KH,Takeo,10.991,104.785,843931
+Cambodia,KH,Siem Reap,13.362,103.861,139458
+Cambodia,KH,Battambang,13.103,103.198,119251
+Cambodia,KH,Paoy Paet,13.658,102.564,98934
+Cambodia,KH,Dangkao,11.509,104.891,76421
+Cambodia,KH,Kampong Chhnang,12.25,104.667,75244
+Cambodia,KH,Sihanoukville,10.609,103.53,73036
+Cambodia,KH,Preaek Prasab,12.354,106.036,64466
+Cambodia,KH,Kampong Cham,11.993,105.463,61750
+Cambodia,KH,Anlong Veaeng,14.232,104.081,56927
+Cambodia,KH,Pursat,12.539,103.919,52476
+Taiwan,TW,Taipei,25.053,121.526,7871900
+Taiwan,TW,New Taipei City,25.062,121.457,4004367
+Taiwan,TW,Taichung,24.147,120.684,2850285
+Taiwan,TW,Kaohsiung,22.616,120.313,2737660
+Taiwan,TW,Tainan,22.993,120.205,1856642
+Taiwan,TW,Banqiao,25.014,121.467,551221
+Taiwan,TW,Taoyuan,24.994,121.297,475798
+Taiwan,TW,Hsinchu,24.804,120.969,453536
+Taiwan,TW,Keelung,25.131,121.741,362487
+Taiwan,TW,Fengshan,22.627,120.361,356463
+Taiwan,TW,Neihu,25.081,121.588,274538
+Taiwan,TW,Chiayi City,23.479,120.449,263188
+Hong Kong,HK,Hong Kong,22.278,114.175,7396076
+Hong Kong,HK,New Territories,22.424,114.111,3984077
+Hong Kong,HK,Kowloon,22.317,114.183,2232339
+Hong Kong,HK,Hong Kong Island,22.263,114.184,1195529
+Hong Kong,HK,Victoria,22.288,114.144,956800
+Hong Kong,HK,Tuen Mun,22.392,113.972,507900
+Hong Kong,HK,Sha Tin,22.383,114.183,495200
+Hong Kong,HK,Sham Shui Po,22.33,114.159,431090
+Hong Kong,HK,Wong Tai Sin,22.35,114.183,425235
+Hong Kong,HK,Kowloon City,22.33,114.192,418732
+Hong Kong,HK,Tseung Kwan O,22.328,114.25,412900
+Hong Kong,HK,Kwai Chung,22.368,114.139,331600
+Macao,MO,Macau,22.201,113.546,649335
+Macao,MO,Taipa,22.156,113.557,112051
+Macao,MO,Se,22.191,113.547,52200
+Macao,MO,Luhuan,22.118,113.552,36384
+Macao,MO,Zhuojiacun,22.161,113.556,24000
+Macao,MO,Lai Chi Van,22.12,113.551,22125
+India,IN,Karnal,29.69,76.99,0
+India,IN,Ludhiana,30.9,75.85,0
+India,IN,Amritsar,31.63,74.87,0
+India,IN,Jalandhar,31.33,75.58,0
+India,IN,Patiala,30.34,76.38,0
+India,IN,Chandigarh,30.73,76.78,0
+India,IN,Panchkula,30.69,76.86,0
+India,IN,Mohali,30.7,76.72,0
+India,IN,Ambala,30.38,76.78,0
+India,IN,Panipat,29.39,76.96,0
+India,IN,Delhi,28.61,77.21,0
+India,IN,Gurgaon,28.46,77.03,0
+India,IN,Noida,28.57,77.32,0
+India,IN,Greater Noida,28.47,77.5,0
+India,IN,Ghaziabad,28.67,77.44,0
+India,IN,Faridabad,28.41,77.31,0
+India,IN,Dehradun,30.32,78.03,0
+India,IN,Shimla,31.1,77.17,0
+India,IN,Mumbai,19.08,72.88,0
+India,IN,Pune,18.52,73.86,0
+India,IN,Ahmedabad,23.02,72.57,0
+India,IN,Kolkata,22.57,88.36,0
+India,IN,Chennai,13.08,80.27,0
+India,IN,Bengaluru,12.97,77.59,0
+India,IN,Hyderabad,17.38,78.49,0

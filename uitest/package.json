@@ -1,0 +1,22 @@
+{
+  "name": "air-quality-forecast-ui-tests",
+  "version": "1.0.0",
+  "description": "Playwright UI and accessibility tests for the air-quality map pages in web/",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:site": "playwright test --project=desktop tests/site.spec.js",
+    "test:a11y": "playwright test tests/a11y.spec.js",
+    "report": "playwright show-report",
+    "test:ci": "playwright test --reporter=list,html"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "maplibre-gl": "^4.7.1"
+  },
+  "private": true
+}

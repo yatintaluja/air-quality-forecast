@@ -1,0 +1,33 @@
+[project]
+name = "air-quality-forecast"
+version = "1.0.0"
+description = "Same-day US AQI forecast for a north-India city and its region, plus a live air-quality map for any city"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Yatin Taluja" }]
+keywords = ["air-quality", "aqi", "forecasting", "pm2.5", "india"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Atmospheric Science",
+]
+# No runtime dependencies: the project is Python standard library plus curl.
+
+[project.urls]
+Homepage = "https://aqi.yatintaluja.com"
+Repository = "https://github.com/yatintaluja/air-quality-forecast"
+Issues = "https://github.com/yatintaluja/air-quality-forecast/issues"
+
+[tool.ruff]
+target-version = "py39"
+line-length = 130
+# The scripts are deliberately dense and single-file; the linter is here to
+# catch real errors, not to restyle the model.
+exclude = ["data"]
+
+[tool.ruff.lint]
+select = ["E1", "E4", "E9", "F", "W1", "W2", "W6"]
+# E402: daily_forecast_v4.py inserts the repo root on sys.path before importing
+# daily_forecast; E7 statement rules are off on purpose (the scripts are written dense).
+ignore = ["E402"]

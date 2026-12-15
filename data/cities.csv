@@ -1,0 +1,26 @@
+city,state,role,lat,lon,aqi_in_dashboard
+Ludhiana,Punjab,upwind input/source city,30.90,75.85,https://www.aqi.in/dashboard/india/punjab/ludhiana
+Amritsar,Punjab,upwind input/source city,31.63,74.87,https://www.aqi.in/dashboard/india/punjab/amritsar
+Jalandhar,Punjab,upwind input/source city,31.33,75.58,https://www.aqi.in/dashboard/india/punjab/jalandhar
+Patiala,Punjab,upwind input/source city,30.34,76.38,https://www.aqi.in/dashboard/india/punjab/patiala
+Chandigarh,Chandigarh,local-dominant,30.73,76.78,https://www.aqi.in/dashboard/india/chandigarh/chandigarh
+Panchkula,Haryana,local-dominant,30.69,76.86,https://www.aqi.in/dashboard/india/haryana/panchkula
+Mohali,Punjab,insufficient data,30.70,76.72,https://www.aqi.in/dashboard/india/punjab/mohali
+Ambala,Haryana,local-dominant,30.38,76.78,https://www.aqi.in/dashboard/india/haryana/ambala
+Panipat,Haryana,receptor,29.39,76.96,https://www.aqi.in/dashboard/india/haryana/panipat
+Delhi,Delhi,receptor,28.61,77.21,https://www.aqi.in/dashboard/india/delhi/new-delhi
+Gurgaon (Gurugram),Haryana,receptor,28.46,77.03,https://www.aqi.in/dashboard/india/haryana/gurgaon
+Noida,Uttar Pradesh,receptor,28.57,77.32,https://www.aqi.in/dashboard/india/uttar-pradesh/noida
+Greater Noida,Uttar Pradesh,receptor,28.47,77.50,https://www.aqi.in/dashboard/india/uttar-pradesh/greater-noida
+Ghaziabad (incl. Indirapuram),Uttar Pradesh,receptor,28.67,77.44,https://www.aqi.in/dashboard/india/uttar-pradesh/ghaziabad
+Faridabad,Haryana,receptor,28.41,77.31,https://www.aqi.in/dashboard/india/haryana/faridabad
+Karnal,Haryana,receptor,29.69,76.99,https://www.aqi.in/dashboard/india/haryana/karnal
+Dehradun,Uttarakhand,hills,30.32,78.03,https://www.aqi.in/dashboard/india/uttarakhand/dehradun
+Shimla,Himachal Pradesh,hills,31.10,77.17,https://www.aqi.in/dashboard/india/himachal-pradesh/shimla
+Mumbai,Maharashtra,coastal metro,19.08,72.88,https://www.aqi.in/dashboard/india/maharashtra/mumbai
+Pune,Maharashtra,metro,18.52,73.86,https://www.aqi.in/dashboard/india/maharashtra/pune
+Ahmedabad,Gujarat,metro,23.02,72.57,https://www.aqi.in/dashboard/india/gujarat/ahmedabad
+Kolkata,West Bengal,metro,22.57,88.36,https://www.aqi.in/dashboard/india/west-bengal/kolkata
+Chennai,Tamil Nadu,metro,13.08,80.27,https://www.aqi.in/dashboard/india/tamil-nadu/chennai
+Bengaluru,Karnataka,metro,12.97,77.59,https://www.aqi.in/dashboard/india/karnataka/bangalore
+Hyderabad,Telangana,metro,17.38,78.49,https://www.aqi.in/dashboard/india/telangana/hyderabad

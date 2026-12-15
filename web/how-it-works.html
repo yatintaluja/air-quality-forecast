@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How the forecast works · Air Quality Map</title>
+<meta name="description" content="What the numbers on the air quality map mean, how the same-day forecast is built, how accurate it is, and what it cannot do.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e8761f'/%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How the forecast works · Air Quality Map">
+<meta property="og:description" content="What the numbers mean, how the same-day forecast is built, how accurate it is, and where it stops.">
+<meta name="theme-color" content="#f1ebdd">
+<script>
+(function(){try{
+  var p=localStorage.getItem('aqi-theme')||'auto';
+  var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var r=document.documentElement;
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
+  r.style.colorScheme=dark?'dark':'light';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f1ebdd');
+}catch(e){}})();
+</script>
+<style>
+  :root{
+    --paper:#f1ebdd; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
+    --forest:#193b2e; --cream:#fff9e9; --rust:#853b24; --line:#cfc5ad; --ochre:#eec27e;
+    --good:#2f6b46; --moderate:#8a6b1f; --usg:#a8562a; --bad:#8f3220; --verybad:#5f2a45; --haz:#3a1f24;
+    --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow:3px 4px 0 #b29a6f28;
+    --panel:#193b2e; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
+    --accent:#193b2e; --accent-strong:#193b2e; --accent-ink:#fff9e9;
+    --tint:#f6f0df; --rules:#8b795c12; --mapbg:#e7e3d6; --chip-edge:#0000002e;
+  }
+  [data-theme="dark"]{
+    --paper:#12160f; --card:#1b2119; --ink:#e9e3d3; --muted:#a6b09d; --line:#3a4433;
+    --forest:#1c2b21; --cream:#fff9e9; --rust:#d78f68; --ochre:#eec27e;
+    --panel:#1c2b21; --panel-ink:#eae4d4; --panel-line:#ffffff2b; --panel-shadow:#00000055;
+    --accent:#a9c9a1; --accent-strong:#cfe3c6; --accent-ink:#14200f;
+    --tint:#232b20; --rules:#ffffff09; --mapbg:#1a2018; --chip-edge:#ffffff38;
+    --shadow:3px 4px 0 #00000059;
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper) repeating-linear-gradient(0deg,transparent 0 31px,var(--rules) 31px 32px);color:var(--ink);font:1rem/1.65 var(--sans)}
+  a{color:var(--accent);font-weight:600;text-underline-offset:.2em}
+  h1,h2,h3{letter-spacing:-.01em;font-weight:700;line-height:1.25}
+  header.top{background:var(--panel);color:var(--panel-ink);padding:1rem 0;margin-bottom:1.4rem;border-bottom:1px solid var(--panel)}
+  header.top .inner{width:min(68rem,calc(100% - 2rem));margin-inline:auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  header.top .back{color:var(--ochre);text-decoration:none;font-size:.95rem}
+  .themepick{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--panel-line);border-radius:1000px}
+  .themepick button{font:inherit;font-size:.8rem;font-weight:600;min-height:34px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--panel-ink);cursor:pointer}
+  .themepick button:hover{background:#fff9e91f}
+  .themepick button[aria-pressed="true"]{background:var(--panel-ink);color:var(--panel)}
+  header.top .title{font-size:.95rem;color:var(--panel-ink);opacity:.9}
+  main{width:min(46rem,calc(100% - 2rem));margin-inline:auto;padding:0 0 3rem}
+  h1{font-size:clamp(1.7rem,4.5vw,2.2rem);margin:0 0 .5rem}
+  .lede{font-size:1.05rem;color:var(--muted);margin:0 0 1.4rem}
+  h2{font-size:1.3rem;margin:2.2rem 0 .5rem;padding-top:.4rem;scroll-margin-top:1rem}
+  h3{font-size:.78rem;margin:1.4rem 0 .4rem;text-transform:uppercase;letter-spacing:.13em;color:var(--rust)}
+  p{margin:0 0 .8rem}
+  ul,ol{margin:0 0 .9rem;padding-left:1.2rem}
+  li{margin:0 0 .4rem}
+  .toc{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.9rem;margin:0 0 1.4rem;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow)}
+  .toc a{text-decoration:none;color:var(--muted)}
+  .toc a:hover{color:var(--accent)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow);padding:1rem 1.15rem;margin:1rem 0}
+  .box h3{margin-top:0}
+  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;line-height:1.9;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:.9rem 1rem;overflow-x:auto;white-space:pre}
+  table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem}
+  th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;color:var(--rust);font-weight:700;padding:0 .5rem .45rem 0;border-bottom:1px solid var(--line)}
+  td{padding:.5rem .5rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.n{padding-left:1rem}
+  .bands td:first-child{white-space:nowrap}
+  .chip{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.4rem;vertical-align:middle}
+  .muted{color:var(--muted)}
+  .small{font-size:.9rem}
+  .note{font-size:.9rem;color:var(--muted);border-left:3px solid var(--line);padding-left:.8rem;margin:.9rem 0}
+  .tag{font-size:.75rem;font-weight:700;padding:.1rem .5rem;border-radius:1000px;background:var(--ochre);color:#292316}
+  footer{border-top:1px solid var(--line);margin-top:1.5rem;padding:1rem 0 2rem;color:var(--muted);font-size:.875rem;width:min(46rem,calc(100% - 2rem));margin-inline:auto}
+  @media (max-width:40rem){ h1{font-size:1.6rem} h2{font-size:1.15rem} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="inner">
+    <a class="back" href="index.html">← Back to the map</a>
+    <span class="title">Air Quality Map</span>
+    <span class="themepick" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span>
+  </div>
+</header>
+
+<main>
+<h1>How the forecast works</h1>
+<p class="lede">A short, honest account of what the map shows, how the same-day forecast is built, how accurate it has been, and where it stops.</p>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#what">What this is</a><a href="#two-numbers">Two numbers</a><a href="#forecast">How the forecast is built</a><a href="#city-models">Which cities get one</a><a href="#accuracy">Accuracy</a><a href="#fires">Fires vs baseline</a><a href="#live-map">The live map</a><a href="#bands">Reading the bands</a><a href="#sources">Sources and limits</a><a href="#limits">Where it stops</a><a href="#references">References</a>
+</nav>
+<div class="box">
+  <h3>The short version</h3>
+  <p>The map shows <strong>live air quality from the CAMS model</strong> for any place you search or tap. For the cities with a validated model it also shows a <strong>same-day forecast built from station history</strong>, published each morning. These are two different measurements on two different scales, so they will not match, and the forecast is the one that tracks what a station network like aqi.in reports.</p>
+  <p class="small muted">The model is deliberately simple: one weighted blend you can read in a line, validated against six stubble seasons of daily readings, with the failures documented rather than smoothed over.</p>
+</div>
+
+<h2 id="what">1. What this is, and what it is not</h2>
+<p>This is a personal project: a small forecasting model plus a map, built during the 2026 stubble season in north India. It is not an official monitoring network and it is not a regulatory source. Nothing here comes from a government station directly.</p>
+<p>What it is good for: a quick read on how bad the air is right now, which tracked city is worst today, and whether today looks like a spike, a stable day or a clearing day. What it is not good for: attributing pollution to a specific source, or deciding a health question. For that, follow your doctor and the official CPCB readings.</p>
+
+<h2 id="two-numbers">2. Two numbers, two different things</h2>
+<p>The map and the forecast are answering different questions with different data.</p>
+<table>
+  <thead><tr><th>Number</th><th>Where it comes from</th><th class="n">Updates</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Live reading</strong> (the big number)</td><td>Open-Meteo's air quality API, which serves the CAMS global model: a modelled estimate on a grid, not a station measurement. It is a 24-hour-average index: particulate matter uses a rolling 24-hour mean, carbon monoxide 8 hours, and the number shown is the worst of the six pollutants.</td><td class="n">hourly</td></tr>
+    <tr><td><strong>Forecast</strong> (model card)</td><td>aqi.in daily station history for the city and its upwind neighbours, plus Open-Meteo wind fields</td><td class="n">once a morning</td></tr>
+  </tbody>
+</table>
+<p>In Indian cities the two read differently. The aqi.in network runs low-cost sensors and reads roughly 1.3 times the CPCB reference station on daily averages, and up to about 2.5 times on spike mornings. CAMS reads low in cities because it smooths over local sources. So a CAMS reading of 120 and a station reading of 200 can describe the same air. The forecast is the number to compare with what a station app shows.</p>
+<p class="note">Every accuracy figure below is in the aqi.in frame. Read them as how well this tracks a station app such as aqi.in, not as a claim about absolute pollution.</p>
+<p>The live number is an index, not the concentration you see beside it. Because particulate matter is averaged over the previous 24 hours, the index can sit well above or below the PM2.5 for the current hour: on a clearing evening the index still carries the night before. The card prints the 24-hour average next to the current PM2.5 so the two can be read together.</p>
+
+<h2 id="forecast">3. How the same-day forecast is built</h2>
+<p>The forecast is made around 8 AM for the same calendar day. It only uses things that are knowable at 8 AM, which is the constraint that shapes everything else.</p>
+<h3>Inputs</h3>
+<ul>
+  <li><strong>The city's own trailing 24 hours.</strong> Yesterday and last night, from the station dashboard's hourly table.</li>
+  <li><strong>The four upwind Punjab cities</strong> (Ludhiana, Amritsar, Jalandhar, Patiala), same trailing-24-hour average. In stubble season the air arriving in the receptor cities has usually passed over that belt.</li>
+  <li><strong>Upwind momentum:</strong> whether that upwind average is rising or falling against the previous day.</li>
+</ul>
+<h3>The formula</h3>
+<div class="formula">forecast = 0.7 × city_24h
+         + 0.3 × min(upwind_24h, city_24h + 100)
+         + 0.2 × (upwind_today − upwind_yesterday)</div>
+<p>Three terms, no black box. The cap in the second line is a safety valve added on 27 November 2026: in one late-season stretch the upwind cities sat 60 to 160 points above the receptor city for eight days, a pattern with no precedent in five seasons of history, and the uncapped blend over-predicted every day of it. The cap never binds on any historical day, so validated skill is untouched, and it cuts the error on the days it was built for.</p>
+<p>The hand-set weights were independently checked: a pooled ridge fit across 25 cities and all months, about 50,000 city-days, converged to 0.74 / 0.26 / 0.17. Close enough to 0.7 / 0.3 / 0.2 that the simple version was kept.</p>
+<h3>Context that informs the words, not the number</h3>
+<p>72-hour wind back-trajectories (how much of the arriving air crossed Punjab), boundary-layer ventilation, and NASA FIRMS fire counts are computed each morning and used to describe the day's trend. They are not in the formula: each one was tested and none added skill beyond noise. Fire counts in particular correlate at about zero with the next day's AQI in the live log.</p>
+
+<h2 id="city-models">4. Which cities get a forecast, and which do not</h2>
+<p>The blend only works where it is physically plausible. Every city in the registry was tested walk-forward across the stubble seasons: does the upwind blend beat "same as yesterday" out of sample? For cities downwind of the farmland belt it does. For the source cities themselves, the Chandigarh tricity, the hill cities and the far metros it does not, and those cities are labelled as persistence rather than given a model that would be theatre.</p>
+<div id="models" class="small muted">Loading the per-city model table …</div>
+
+<h2 id="accuracy">5. How accurate it has been</h2>
+<table>
+  <thead><tr><th>Test</th><th class="n">Mean error</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Backtest, 258 stubble-season days, 2021–2026, leave-one-year-out</td><td class="n">~25</td><td>vs ~28 for "tomorrow = yesterday"</td></tr>
+    <tr><td>Live, 11–25 Nov 2026, forecast each morning before the day</td><td class="n">34.7</td><td>right band on 10 of 14 scored days</td></tr>
+    <tr><td>Stable days (about 71% of days)</td><td class="n">12.8</td><td>near the practical floor for morning-only data</td></tr>
+    <tr><td>Days that turn down</td><td class="n">40.7</td><td>mostly over-prediction</td></tr>
+    <tr><td>Days that surge</td><td class="n">76.3</td><td>the honest weak spot</td></tr>
+  </tbody>
+</table>
+<p>The error is not spread evenly. About two-thirds of it comes from days that turn, and surges are driven by same-day afternoon and evening emissions that no 8 AM reading can see. Morning features do not separate surge days from stable days: in the surge sample the upwind gap and the momentum term looked no different from quiet days.</p>
+<p>An error-reduction study in late November 2026 tested ten candidate improvements walk-forward: ridge variants, ventilation, boundary-layer height, weather predictors, inversion, 850 hPa wind, CAMS ensembles, seasonal bias correction, calm-day blending. None beat the three-term blend beyond noise. The conclusion was that this is close to the floor for what can be known at 8 AM, and further gains need same-day emission data or a full chemistry transport model, not another regression.</p>
+<p>As a second opinion the model logs IQAir's public daily forecast for the same days. Over 10–18 November it scored about 71 against the model's 37 in the same frame, and it never forecast above 190 on days that hit 380 to 414. On calm low days the picture flips: in the stable week of 18–25 November, simple persistence and IQAir both beat the blend. The edge is on spike and turn days, and that is where a forecast is worth having.</p>
+
+<h2 id="fires">6. Why the air stays bad when the fires are low</h2>
+<p>2026 was not a heavy stubble-burning year by the historical record: Punjab's season fires were about 30% above 2025 by mid-November but roughly 92% below 2020, and down 94% from their peak by 27 November. the region stayed Poor to Very Poor anyway.</p>
+<p>The apportionment for 27 November put vehicles at 32% of Delhi's PM2.5, biomass burning at 22.8%, waste burning at 10.7% and industry at 4.2%, with secondary aerosols the largest remaining share. The meteorological part matters as much: the ventilation index sat at 1,300–1,500 when roughly 6,000 is needed to disperse the same load, with a mixing depth near 1,100 m.</p>
+<p>So the late season is not smoke transport. It is the region's baseline urban and industrial emissions, trapped under stagnant winter air. Fires swing the extreme days; the floor is local. That is also why a model built on upwind transport does well on the swing days and cannot fix the calm ones.</p>
+
+<h2 id="live-map">7. What the live map does</h2>
+<ul>
+  <li><strong>The strip at the top</strong> ranks the worst air right now among the cities we track in the chosen country, worst first. It ranks our city list, not every station.</li>
+  <li><strong>Readings</strong> are the CAMS hourly US AQI from Open-Meteo, fetched for the whole country's city list in one request, and for a single point when you search or tap the map.</li>
+  <li><strong>Sources</strong> sit side by side with their own timestamps. When a source has stopped reporting it says "last reported at ...", not reporting since, instead of showing a stale number as if it were current.</li>
+  <li><strong>The station row</strong> shows that station's own published index, on the scale aqicn publishes it (the US EPA scale, the same yardstick as the headline number), and which pollutant is driving it, with the distance from the point you picked. Nothing is re-scored: the number is printed as published, so it differs from the headline only because it is a station measurement rather than a model estimate. The feed carries the station's index, not its raw concentrations, so the row shows no microgram figure.</li>
+  <li><strong>The 24-hour slider</strong> steps through the CAMS hourly projection from now to +24 hours. Where the project's own model has a number for the day, it appears under the slider tagged "our model".</li>
+  <li><strong>Cleanest hour</strong> is read off the same CAMS curve for the next 24 hours. The diurnal shape is reliable (afternoons are cleanest in winter, because the boundary layer is deepest); the exact hour wanders by an hour or two, and rain or a western disturbance breaks it.</li>
+  <li><strong>Naming a tapped point</strong> uses BigDataCloud reverse geocoding; search uses Open-Meteo geocoding. Both are free services and occasionally wrong about small places.</li>
+
+  <li><strong>The satellite layers</strong> draw NASA imagery under the map. "True colour" is the daily VIIRS pass, which shows what the ground and cloud looked like from space; "Aerosol" is the VIIRS Deep Blue aerosol depth, which shows how much haze and smoke sits in the whole air column. Both are pictures of a moment, not a measurement of the air you breathe, and both are switched off until you ask for them.</li>
+
+  <p>Satellite imagery is the honest picture of what a model cannot show: a stubble fire plume crossing a district, or a bank of haze sitting over a whole plain. It is also a poor instrument for a single point. A VIIRS pixel is about 375 m across for fires and 750 m for true colour, the pass is once or twice a day, clouds hide the ground, and aerosol depth measures the column from the ground to space rather than the air at nose height. Read the satellite layer as context for the numbers, never as a substitute for them. Imagery comes from NASA's Global Imagery Browse Services, which serves the same layers NASA Worldview uses.</p>
+</ul>
+
+<h2 id="bands">8. Reading the bands</h2>
+<p>The numbers are on the US AQI scale. aqi.in prints the same scale under Indian category names, and the two category systems are built on different breakpoints, so treat the second column as a translation rather than a definition.</p>
+<table class="bands">
+  <thead><tr><th>US AQI</th><th>US category</th><th>aqi.in shows</th><th>What it means outdoors</th></tr></thead>
+  <tbody>
+    <tr><td><span class="chip" style="background:var(--good)"></span>0–50</td><td>Good</td><td>Good</td><td>Fine for everyone.</td></tr>
+    <tr><td><span class="chip" style="background:var(--moderate)"></span>51–100</td><td>Moderate</td><td>Satisfactory</td><td>Fine for most; very sensitive people may notice it.</td></tr>
+    <tr><td><span class="chip" style="background:var(--usg)"></span>101–150</td><td>Unhealthy for sensitive groups</td><td>Moderate</td><td>Children, older people, asthma and heart conditions: ease off long or hard outdoor effort.</td></tr>
+    <tr><td><span class="chip" style="background:var(--bad)"></span>151–200</td><td>Unhealthy</td><td>Moderate</td><td>Everyone should cut long or intense outdoor effort; sensitive groups stay in.</td></tr>
+    <tr><td><span class="chip" style="background:var(--verybad)"></span>201–300</td><td>Very unhealthy</td><td>Poor</td><td>Keep outdoor time short, windows shut, purifier on if you have one.</td></tr>
+    <tr><td><span class="chip" style="background:var(--haz)"></span>301+</td><td>Hazardous</td><td>Very poor / Severe</td><td>Stay indoors where you can. A well-fitted N95 helps if you must go out.</td></tr>
+  </tbody>
+</table>
+<p class="note">General guidance, adapted from the US EPA AQI categories. It is not medical advice, and the map's readings are modelled, not measured.</p>
+
+<h2 id="sources">9. Sources, licences and what is not possible</h2>
+<p>Everything on the map is either open-licensed or free with attribution. Each row says which.</p>
+<table>
+  <thead><tr><th>What</th><th>Source</th><th>Terms</th></tr></thead>
+  <tbody>
+    <tr><td>Live air quality, hourly forecast</td><td>Open-Meteo air quality API (CAMS global model)</td><td>Data CC BY 4.0. The free API is for non-commercial use with attribution; ads or a paid tier would need their paid plan.</td></tr>
+    <tr><td>Weather, wind, boundary layer</td><td>Open-Meteo forecast API (ERA5-class)</td><td>CC BY 4.0, same non-commercial API terms.</td></tr>
+    <tr><td>City list for the ranking</td><td>GeoNames cities15000, plus this project's tracked-city registry</td><td>GeoNames CC BY 4.0.</td></tr>
+    <tr><td>Basemap</td><td>OpenFreeMap, Positron style, drawn with MapLibre GL JS</td><td>OpenFreeMap: free, no key, no limits, attribution required. Style © OpenMapTiles, data © OpenStreetMap contributors (ODbL). MapLibre: BSD-3.</td></tr>
+    <tr><td>Place search, reverse geocoding</td><td>Open-Meteo geocoding; BigDataCloud</td><td>Open-Meteo CC BY 4.0. BigDataCloud's free client-side endpoint is free to use but is not an open licence.</td></tr>
+    <tr><td>Station readings, when connected</td><td>OpenAQ</td><td>Each station carries its own licence and owner; the page shows both next to the number. A free OpenAQ key is needed, and it is stored only in your browser.</td></tr>
+    <tr><td>Nearest official monitor (the station row shows its own index, not a re-scored one)</td><td>WAQI / aqicn.org network (CPCB stations and contributors)</td><td>Free API with a token. Attribution to the World Air Quality Index project and to the originating agency is required, the data may not be resold, used in a paid app, or redistributed as cached data, and public use by a for-profit company needs their written agreement. The token lives in the visitor's browser, or in data/waqi-config.js if the site owner sets one.</td></tr>
+    <tr><td>CPCB station feed</td><td>data.gov.in</td><td>Government Open Data Licence India. Needs a free key, and their API does not allow direct browser calls, so it needs a small server in front. Not connected.</td></tr>
+    <tr><td>The forecast model's training data</td><td>aqi.in daily station history</td><td>No open licence, and their terms do not grant redistribution. The model is built and validated on it offline; no aqi.in data is served from this page, only the model's own output. See the note below.</td></tr>
+  </tbody>
+    <tr><td>Satellite imagery and aerosol depth (map layers)</td><td>NASA GIBS (VIIRS NOAA-21 true colour; VIIRS Deep Blue aerosol depth)</td><td>Public, keyless, daily. Imagery is a snapshot, not a measurement, and can be cloudy or missing. Attribution: NASA Global Imagery Browse Services.</td></tr>
+  </table>
+<p><strong>The aqi.in dependency is the one that needs a decision.</strong> The forecast number is derived from aqi.in station history, which is not openly licensed. Publishing the model's output is a different act from redistributing their data, and this page shows one number a day, but if the project is open-sourced and the daily logs are published, that history would effectively be redistributed. The clean fix is to rebuild the target series on CPCB's open data and keep aqi.in only as a comparison.</p>
+<h3>What is not possible with free open data</h3>
+<ul>
+  <li><strong>Two or more station networks side by side, out of the box.</strong> Only the CAMS model is keyless. WAQI needs a free token (the page takes one, or reads it from a config file), OpenAQ needs a free key, and CPCB's own feed needs a key plus a proxy. Until one is connected the sources panel says so rather than inventing a second number.</li>
+  <li><strong>A true worldwide top 10 for every country.</strong> The strip ranks the largest cities we track in the chosen country (about twelve per country, thirty-five in India). That is not every station on earth; a real global ranking needs a global station feed.</li>
+  <li><strong>A 12 or 24-hour forecast from this project's model.</strong> The model predicts one number a day for eight cities. The 24-hour slider is the CAMS hourly projection and is labelled as such; where the model has a number it sits under the slider, tagged "our model".</li>
+  <li><strong>Station-grade accuracy anywhere.</strong> CAMS is a grid model. If a station reading matters, use a station app or the CPCB portal.</li>
+</ul>
+
+<h2 id="limits">10. Where it stops</h2>
+<ul>
+  <li><strong>No source apportionment.</strong> The model predicts a level, never a share. It cannot tell you how much is stubble, traffic, rice mills or waste burning.</li>
+  <li><strong>Turn days.</strong> Surges and clearings can be missed by 100 points or more, and that is the case for every system without same-day emissions data, including far heavier ones.</li>
+  <li><strong>Fires are context only.</strong> Historical fire counts need a NASA Earthdata login, and polar satellites miss the late-afternoon burning window, so the live counts understate evening fires.</li>
+  <li><strong>One wind level.</strong> Back-trajectories follow a single level, not a full 3D path; direction is reliable, the exact path beyond a day or so is not.</li>
+  <li><strong>Festival days break it.</strong> Diwali-type nights put pollution in the air that no morning transport signal explains.</li>
+  <li><strong>No independent ground truth in the model city.</strong> Every public source except aqi.in mirrors the same single CPCB station, so there is no second station network to check against.</li>
+  <li><strong>The main number is a model, not a station.</strong> The headline reading is CAMS. When a WAQI token is set, the nearest official monitor is shown beside it with its distance, which can be tens of kilometres away. If you need a measured number for one specific place, use a CPCB or aqi.in station reading.</li>
+</ul>
+
+<h2 id="references">11. References</h2>
+<ul class="small">
+  <li>Live air quality, weather and geocoding: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo</a> (CAMS for air quality, ERA5-class models for wind and boundary layer).</li>
+  <li>Station history used to build and validate the model: aqi.in daily dashboards for 25 cities, 2021 onwards.</li>
+  <li>Fire detections: <a href="https://firms.modaps.eosdis.nasa.gov/" rel="noopener">NASA FIRMS</a> VIIRS 7-day counts.</li>
+  <li>Delhi apportionment and ventilation figures: IITM/PTI reporting of 27 November 2026, Indian Express on mixing depth, 28 November 2026, Business Standard on stubble share, 26–27 November 2026.</li>
+  <li>Nearest official monitor: the World Air Quality Index project (<a href="https://aqicn.org/api/" rel="noopener">aqicn.org API</a>), with attribution to the originating agencies shown next to the number.</li>
+  <li>Reverse geocoding: <a href="https://www.bigdatacloud.com/" rel="noopener">BigDataCloud</a>. Map data © OpenStreetMap contributors.</li>
+</ul>
+</main>
+
+<footer>
+  <p>A personal project, not an official monitoring service. The forecast is published each morning; the map refreshes hourly. <a href="index.html">Back to the map</a>.</p>
+  <!-- Repository link: hidden until the project is open-sourced. Set the href and remove the hidden attribute. -->
+  <p><a id="repo-link" href="https://github.com/yatintaluja/air-quality-forecast" rel="noopener">Source code on GitHub (MIT)</a></p>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+function parseCsv(text) {
+  const rows = [];
+  for (const line of text.trim().split('\n')) {
+    const out = []; let cell = ''; let q = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') { q = !q; continue; }
+      if (ch === ',' && !q) { out.push(cell); cell = ''; continue; }
+      cell += ch;
+    }
+    out.push(cell); rows.push(out);
+  }
+  return rows;
+}
+async function loadCsv(name, minCols) {
+  for (const base of ['data/', '../data/', '/data/']) {
+    try {
+      const r = await fetch(base + name, { cache: 'no-cache' });
+      if (!r.ok) continue;
+      const rows = parseCsv(await r.text()).filter(x => x.length >= minCols);
+      if (rows.length > 1) return rows;
+    } catch (e) { }
+  }
+  return null;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function label(m) {
+  if (/INSUFFICIENT/i.test(m)) return 'not modelled';
+  if (/^v3/.test(m)) return 'v3.1 blend';
+  if (/^v4/.test(m)) return 'v4 blend';
+  if (/w_u/.test(m)) return 'regional blend';
+  return 'persistence';
+}
+(async function () {
+  const rows = await loadCsv('per_city_model.csv', 7);
+  const host = $('models');
+  if (!rows) { host.textContent = 'The per-city model table could not be loaded. It lives in data/per_city_model.csv next to the page.'; return; }
+  const list = rows.slice(1).map(r => ({ city: r[0], role: r[1], model: r[2], mae: r[4], pers: r[5], beats: r[6], notes: r[7] || '' })).filter(c => c.city);
+  host.className = '';
+  host.innerHTML = '<table><thead><tr><th>City</th><th>Model</th><th class="n">Season error</th><th class="n">Same as yesterday</th></tr></thead><tbody>'
+    + list.map(c => `<tr><td>${esc(c.city)}</td><td>${label(c.model)}</td>`
+      + `<td class="n">${c.mae && c.mae !== '-' ? esc(c.mae) : '—'}</td>`
+      + `<td class="n">${c.pers && c.pers !== '-' ? esc(c.pers) : '—'}</td></tr>`).join('')
+    + '</tbody></table><p class="small muted">Mean absolute error in AQI points, walk-forward over the stubble seasons. Where the two columns match, the city is on persistence by design.</p>';
+})();
+</script>
+<script>
+(function(){
+  var KEY='aqi-theme';
+  function pref(){try{return localStorage.getItem(KEY)||'auto';}catch(e){return 'auto';}}
+  function eff(p){p=p||pref();return p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;}
+  function apply(){
+    var p=pref(),e=eff(p),r=document.documentElement;
+    r.setAttribute('data-theme',e);r.setAttribute('data-theme-pref',p);r.style.colorScheme=e;
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#12160f':'#f1ebdd');
+    document.querySelectorAll('#theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===p));});
+  }
+  document.querySelectorAll('#theme button').forEach(function(b){
+    b.addEventListener('click',function(){try{localStorage.setItem(KEY,b.dataset.theme);}catch(e){}apply();});
+  });
+  var q=matchMedia('(prefers-color-scheme: dark)');
+  if(q.addEventListener)q.addEventListener('change',function(){if(pref()==='auto')apply();});
+  apply();
+})();
+</script>
+</body>
+</html>

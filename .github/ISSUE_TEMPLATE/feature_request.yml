@@ -1,0 +1,21 @@
+name: Idea or improvement
+description: A source, a feature or a model change worth trying
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is missing or wrong today
+      description: The user need or the analytical gap, not the implementation.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would do
+      description: If this changes the model, say how it would be validated (walk-forward, held-out years).
+  - type: textarea
+    id: data
+    attributes:
+      label: Data involved
+      description: Any new source, with a link and what its licence allows. See docs/DATA.md.

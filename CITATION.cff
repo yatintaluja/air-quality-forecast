@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this model, its data or its map, please cite it as below."
+title: "Air quality forecast model"
+type: software
+authors:
+  - name: "yatintaluja"
+    website: "https://github.com/yatintaluja"
+repository-code: "https://github.com/yatintaluja/air-quality-forecast"
+url: "https://aqi.yatintaluja.com"
+license: MIT
+abstract: >-
+  A small, transparent same-day forecast of US AQI for a north-India city and its
+  region, blending the city's trailing-24-hour AQI with upwind Punjab cities, upwind
+  momentum and boundary-layer ventilation, plus a live air-quality map for any city
+  in the world.
+keywords:
+  - air quality
+  - AQI
+  - forecasting
+  - PM2.5
+  - India
+  - Open-Meteo
+  - stubble burning
