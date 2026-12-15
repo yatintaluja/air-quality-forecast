@@ -216,7 +216,7 @@ async function attach(page) {
         return route.fulfill({
           status: 200, contentType: 'application/json', body: JSON.stringify({
             status: 'ok',
-            data: { aqi: 41, city: { name: 'Rambergan, Tromso, Norway', geo: [26.92 + 8.1, 75.79] }, time: { s: state.today + ' 18:00:00', tz: '+01:00' }, iaqi: { pm10: { v: 20 } }, dominentpol: 'pm10' },
+            data: { aqi: 41, city: { name: 'Rambergan, Tromso, Norway', geo: [26.92 + 8.1, 75.79] }, time: { s: stampAgo(0, 3600).replace('T', ' ') + ':00', tz: '+01:00' }, iaqi: { pm10: { v: 20 } }, dominentpol: 'pm10' },
           }),
         });
       }
@@ -235,7 +235,7 @@ async function attach(page) {
           data: {
             aqi: 123,
             city: { name: 'Jaipur, India', geo: [geo[1] ? +geo[1] : 26.92, geo[2] ? +geo[2] : 75.79] },
-            time: { s: state.today + ' 18:00:00', tz: '+05:30' },
+            time: { s: stampAgo(0).replace('T', ' ') + ':00', tz: '+05:30' },
             iaqi: { pm25: { v: 44 }, pm10: { v: 80 } },
             dominentpol: 'pm25',
           },
