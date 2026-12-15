@@ -68,6 +68,12 @@ jobs:
         with:
           python-version: "3.12"
       - run: python scripts/check_links.py
+      - name: Published claims (traceable, marked, complete)
+        # Reports without blocking while the models check has a known failure: 24 cities carry a model
+        # in data/per_city_model.csv with no card in data/models/. Remove continue-on-error once that
+        # is settled; see docs/VALIDATION.md.
+        continue-on-error: true
+        run: python scripts/validate_docs.py
 
   site:
     name: Site files parse
