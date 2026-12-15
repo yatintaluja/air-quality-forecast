@@ -165,7 +165,7 @@ uses a ratio rather than the raw number.</p>
   </tbody>
 </table>
 <p>The error is not spread evenly: the turn-down and surge rows above carry most of it, and surges are driven by same-day afternoon and evening emissions that no 8 AM reading can see. Morning features do not separate surge days from stable days: in the surge sample the upwind gap and the momentum term looked no different from quiet days.</p>
-<p>An error-reduction study in late November 2026 tested ten candidate improvements walk-forward: ridge variants, ventilation, boundary-layer height, weather predictors, inversion, 850 hPa wind, CAMS ensembles, seasonal bias correction, calm-day blending. None beat the three-term blend beyond noise. The conclusion was that this is close to the floor for what can be known at 8 AM, and further gains need same-day emission data or a full chemistry transport model, not another regression.</p>
+<p>An error-reduction study in late November 2026 tested ten candidate improvements walk-forward: ridge variants, ventilation, boundary-layer height, weather predictors, inversion, 850 hPa wind (a standard pressure level), CAMS ensembles, seasonal bias correction, calm-day blending. None beat the three-term blend beyond noise. The conclusion was that this is close to the floor for what can be known at 8 AM, and further gains need same-day emission data or a full chemistry transport model, not another regression.</p>
 <h2 id="fires">6. Why the air stays bad when the fires are low</h2>
 <p>2026 was not a heavy stubble-burning year by the historical record, and the region stayed Poor to Very Poor anyway.</p>
 <p>The apportionment for 27 November, external reporting rather than our own measurement, put vehicles at 32% of Delhi's PM2.5, biomass burning at 22.8%, waste burning at 10.7% and industry at 4.2%, with secondary aerosols the largest remaining share. The meteorological part matters as much: the ventilation index sat at 1,300–1,500 when roughly 6,000 is needed to disperse the same load, with a mixing depth near 1,100 m.</p>
@@ -183,13 +183,13 @@ uses a ratio rather than the raw number.</p>
 
   <li><strong>The satellite layers</strong> draw NASA imagery under the map. "True colour" is the daily VIIRS pass, which shows what the ground and cloud looked like from space; "Aerosol" is the VIIRS Deep Blue aerosol depth, which shows how much haze and smoke sits in the whole air column. Both are pictures of a moment, not a measurement of the air you breathe, and both are switched off until you ask for them.</li>
 
-  <p>Satellite imagery is the honest picture of what a model cannot show: a stubble fire plume crossing a district, or a bank of haze sitting over a whole plain. It is also a poor instrument for a single point. A VIIRS pixel is about 375 m across for fires and 750 m for true colour, the pass is once or twice a day, clouds hide the ground, and aerosol depth measures the column from the ground to space rather than the air at nose height. Read the satellite layer as context for the numbers, never as a substitute for them. Imagery comes from NASA's Global Imagery Browse Services, which serves the same layers NASA Worldview uses.</p>
+  <p>Satellite imagery is the honest picture of what a model cannot show: a stubble fire plume crossing a district, or a bank of haze sitting over a whole plain. It is also a poor instrument for a single point. A VIIRS pixel is about 375 m across for fires and 750 m for true colour, which is the standard instrument resolution, the pass is once or twice a day, clouds hide the ground, and aerosol depth measures the column from the ground to space rather than the air at nose height. Read the satellite layer as context for the numbers, never as a substitute for them. Imagery comes from NASA's Global Imagery Browse Services, which serves the same layers NASA Worldview uses.</p>
 </ul>
 
 <h2 id="bands">8. Reading the bands</h2>
 <p>The numbers are on the US AQI scale. aqi.in prints the same scale under Indian category names, and the two category systems are built on different breakpoints, so treat the second column as a translation rather than a definition.</p>
 <table class="bands">
-  <thead><tr><th>US AQI</th><th>US category</th><th>aqi.in shows</th><th>What it means outdoors</th></tr></thead>
+  <thead><tr><th>US AQI (standard)</th><th>US category</th><th>aqi.in shows</th><th>What it means outdoors</th></tr></thead>
   <tbody>
     <tr><td><span class="chip" style="background:var(--good)"></span>0–50</td><td>Good</td><td>Good</td><td>Fine for everyone.</td></tr>
     <tr><td><span class="chip" style="background:var(--moderate)"></span>51–100</td><td>Moderate</td><td>Satisfactory</td><td>Fine for most; very sensitive people may notice it.</td></tr>
