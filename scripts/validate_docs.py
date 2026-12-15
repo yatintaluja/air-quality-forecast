@@ -16,7 +16,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SITE = ["web/index.html", "web/how-it-works.html"]
+SITE = ["web/index.html", "web/how-it-works.html", "web/what-we-tested.html"]
 DOC_TABLES = ["README.md", "MODEL_CARD.md", "docs/RESULTS.md", "docs/CASE_STUDY_transport.md",
               "docs/PAPER.md", "docs/MODEL_DIGEST.md", "docs/VALIDATION.md"]
 MARKERS = ("external", "recorded", "documented in", "standard", "cited", "not our own measurement")
@@ -57,7 +57,8 @@ def tree_corpus(exclude):
 
 
 def check_numbers():
-    corpus = tree_corpus(set(SITE))
+    # VALIDATION.md quotes open gaps on purpose; counting it would make its own examples pass.
+    corpus = tree_corpus(set(SITE) | {"docs/VALIDATION.md"})
     for page in SITE:
         text = visible_text(text_of(page))
         missing = []
@@ -197,23 +198,114 @@ def norm(s):
 
 
 def check_models():
-    rows = list(csv.DictReader((ROOT / "data/per_city_model.csv").open(encoding="utf-8")))
-    modelled = [r for r in rows if (r.get("model") or "").strip() not in ("", "-")]
-    cards = {}
-    for p in sorted((ROOT / "data/models").glob("*.json")):
-        try:
-            data = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
+    """Every city the site presents as modelled has a usable row behind it.
+
+    The site does not read cards; it reads data/per_city_model.csv and shows each row's error. So the
+    check is on that file: a row that claims a model must carry a city and a numeric error, and every
+    city in the published feed must be one of those rows.
+    """
+    path = ROOT / "data/per_city_model.csv"
+    if not path.exists():
+        result("models: every modelled city has a usable row", False, "data/per_city_model.csv is missing")
+        return
+    rows = list(csv.DictReader(path.open(encoding="utf-8")))
+    not_modelled = ("", "-", "INSUFFICIENT DATA")
+    modelled = [r for r in rows if (r.get("model") or "").strip().upper() not in not_modelled]
+    bad = []
+    for r in modelled:
+        city = (r.get("city") or "").strip()
+        err = (r.get("season_MAE") or "").strip()
+        if not city:
+            bad.append("a row with a model but no city")
             continue
-        if "city" in data:
-            cards[norm(data["city"])] = p.name
-    missing = [r["city"] for r in modelled if norm(r["city"]) not in cards]
-    mismatched = [f"{c} has city {n} with no row in per_city_model.csv" for n, c in cards.items()
-                  if not any(norm(r["city"]) == n for r in rows)]
-    notes.append(f"models: {len(modelled)} cities carry a model, {len(cards)} card(s) in data/models")
-    result("models: every modelled city has a matching card", not missing and not mismatched,
-           (f"{len(missing)} modelled cities have no card: {', '.join(missing[:8])}. " if missing else "")
-           + "; ".join(mismatched[:4]))
+        try:
+            if float(err) <= 0:
+                bad.append(f"{city} has season_MAE {err!r}")
+        except ValueError:
+            bad.append(f"{city} has no usable season_MAE ({err!r})")
+    names = {norm(r.get("city") or "") for r in modelled}
+    feed = ROOT / "data/forecast_today.csv"
+    unlisted = []
+    if feed.exists():
+        for r in csv.DictReader(feed.open(encoding="utf-8")):
+            c = norm(r.get("city") or "")
+            if c and c not in names:
+                unlisted.append(r.get("city"))
+    notes.append(f"models: {len(modelled)} rows in per_city_model.csv carry a model")
+    result("models: every modelled city has a usable row", not bad and not unlisted,
+           "; ".join(bad[:4]) + (" " if bad and unlisted else "")
+           + (f"feed cities with no modelled row: {', '.join(unlisted[:6])}" if unlisted else ""))
+
+
+FEED_COLUMNS = ["city", "date", "forecast", "model", "same_as_yesterday"]
+
+
+def check_feed():
+    path = ROOT / "data/forecast_today.csv"
+    if not path.exists():
+        result("feed: data/forecast_today.csv is present, dated and shaped", False,
+               "the file is missing; the site's staleness guard shows a visible failure without it")
+        return
+    rows = list(csv.reader(path.open(encoding="utf-8")))
+    if not rows:
+        result("feed: data/forecast_today.csv is present, dated and shaped", False, "the file is empty")
+        return
+    header, body = rows[0], [r for r in rows[1:] if any(c.strip() for c in r)]
+    problems = []
+    if header != FEED_COLUMNS:
+        problems.append(f"header is {','.join(header)}, expected {','.join(FEED_COLUMNS)}")
+    if not body:
+        problems.append("no rows")
+    for r in body:
+        if len(r) < 3:
+            problems.append(f"short row {r}")
+            continue
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", r[1].strip()):
+            problems.append(f"{r[0]!r} has date {r[1]!r}")
+        try:
+            float(r[2])
+        except ValueError:
+            problems.append(f"{r[0]!r} has forecast {r[2]!r}")
+    dates = sorted({r[1].strip() for r in body if len(r) > 1})
+    notes.append(f"feed: {len(body)} rows dated {dates[0]} to {dates[-1]}" if dates else "feed: no dates")
+    result("feed: data/forecast_today.csv is present, dated and shaped", not problems,
+           "; ".join(problems[:5]))
+
+
+def check_fires():
+    """The cached VIIRS snapshot the map reads: present, parseable, and dated."""
+    path = ROOT / "data/fires-viirs375.json"
+    if not path.exists():
+        result("fires: data/fires-viirs375.json is present, parseable and dated", False,
+               "the snapshot is missing; the map falls back to the copy shipped with the deploy")
+        return
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        result("fires: data/fires-viirs375.json is present, parseable and dated", False, f"unparseable: {exc}")
+        return
+    problems = []
+    if not isinstance(data, dict):
+        problems.append("not a JSON object")
+    else:
+        gen = str(data.get("generated") or "")
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z", gen):
+            problems.append(f"generated is {gen!r}")
+        else:
+            year = int(gen[:4])
+            if not 2019 <= year <= 2100:
+                problems.append(f"generated year is {year}")
+        fires = data.get("fires")
+        if not isinstance(fires, list) or not fires:
+            problems.append("no fires array")
+        elif data.get("count") is not None and data.get("count") != len(fires):
+            problems.append(f"count {data.get('count')} does not match {len(fires)} rows")
+        if not data.get("sources"):
+            problems.append("no sources")
+    notes.append(f"fires: {data.get('count', '?')} detections generated {data.get('generated', '?')}"
+                 if isinstance(data, dict) else "fires: unreadable")
+    result("fires: data/fires-viirs375.json is present, parseable and dated", not problems,
+           "; ".join(problems[:5]))
 
 
 def main():
@@ -224,6 +316,8 @@ def main():
     check_links()
     check_personal()
     check_models()
+    check_feed()
+    check_fires()
     print()
     for n in notes:
         print("note  " + n)
