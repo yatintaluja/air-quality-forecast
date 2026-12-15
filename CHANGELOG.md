@@ -18,6 +18,17 @@ release is tagged and this file is written as the work lands.
   about 13 AQI points keeps them in the same band, a surge-day miss of about 77 can move them two
   bands, and raw error is not comparable across regions, which is why cross-region comparison uses a
   ratio.
+- `docs/MODEL_DIGEST.md` (model work v11: every test run, with numbers) and `docs/PAPER.md` (v1.4:
+  the region-blind forecast and the tests that did not improve it) are now in the tree, so the
+  discussion record lives with the code. Both state the direction of every metric.
+- `data/models/karnal_validation.json`: every figure the site publishes for the city, with its window,
+  its definition and how to reproduce it. The live record points at the model file and says the daily
+  log is not published.
+- Unsupported figures came off the site rather than being explained: the spike-morning multiplier, the
+  eight-day upwind gap, the pooled ridge fit, the fire-correlation claim, the "two-thirds of the error"
+  sentence, the IQAir comparisons and the Punjab fire percentages. The accuracy table's live row now
+  carries the model file's values (35, 15 days, 10-11 of 15) and its stable / turn-down / surge rows
+  carry the reproducible season-file figures (12.43, 40.22, 72.85 at 69.4% stable).
 - `docs/RESULTS.md` gains a section on how north India differs from the global case: skill tracks
   monitor density in the United States and is uncorrelated with it in north India, the movement there
   is secondary aerosol and biomass burning (about half the winter mass, neither an input), so a model
