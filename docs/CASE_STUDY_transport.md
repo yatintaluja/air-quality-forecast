@@ -20,7 +20,8 @@ variants run at the shipped weight (0.90) on the same days, so the only differen
 | North India | 3,473 | 17.49 | 17.15 | +2.0% | 16.99 | +2.9% |
 | United States | 16,881 | 2.99 | 2.77 | +7.5% | 2.81 | +6.1% |
 
-Units: ug/m3.
+Units: ug/m3. Lower is better for every error column here (persistence, blind, with neighbour);
+higher is better for both skill columns.
 
 ## What it means
 
