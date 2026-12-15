@@ -147,9 +147,9 @@ better for skill and coverage. Where a table shows both, the direction is stated
 <p>In every table on this page, lower is better for the error scores (mean error, and the points of a
 miss) and higher is better for skill and coverage. The last three rows split the same 258 stubble-season days by how far the forecast landed from the
 observed value: stable is an error of 30 points or less, turn-down is the observation 30 or more below
-the forecast, and a surge is the observation 30 or more above it. The live row is the published
-forecast record; the observations behind it are not stored in this repository, so that row is
-documented rather than recomputable. What the error means in practice: a stable-day miss
+the forecast, and a surge is the observation 30 or more above it. The live row is the published forecast record, 15 forecast days with a bias of +14.2; the daily log it
+comes from is held outside this repository, so that row is documented in data/models/karnal.json
+rather than recomputable from the tree. What the error means in practice: a stable-day miss
 of about 13 AQI points keeps a reader in the same band, while a surge-day miss of about 76 can move
 them two bands. A raw error is also not comparable across regions, because 25 points is a small share
 of a high-pollution city's range and most of a clean city's, which is why the cross-region comparison
@@ -158,7 +158,7 @@ uses a ratio rather than the raw number.</p>
   <thead><tr><th>Test</th><th class="n">Mean error</th><th>Notes</th></tr></thead>
   <tbody>
     <tr><td>Backtest, 258 stubble-season days, 2021–2026, leave-one-year-out</td><td class="n">~25</td><td>vs ~28 for "tomorrow = yesterday"</td></tr>
-    <tr><td>Live, 11–25 Nov 2026, forecast each morning before the day</td><td class="n">34.7</td><td>15 forecast days, right band on 10 of the 14 scored</td></tr>
+    <tr><td>Live, 11–25 Nov 2026, forecast each morning before the day</td><td class="n">34.73</td><td>15 forecast days; right band on 10 of the 14 scored days</td></tr>
     <tr><td>Stable days (71% of the 258 season days)</td><td class="n">12.8</td><td>near the practical floor for morning-only data</td></tr>
     <tr><td>Days that turn down</td><td class="n">40.7</td><td>mostly over-prediction</td></tr>
     <tr><td>Days that surge</td><td class="n">76.3</td><td>the honest weak spot</td></tr>
