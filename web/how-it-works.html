@@ -167,10 +167,10 @@ table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem
 <p>Two rows are what a reader feels. On a stable day, about 71% of days, the miss is about 13 AQI points, which usually leaves a reading in the band it started in. On a surge day it is about 77, which can move a reading two bands. So the forecast is worth trusting on an ordinary day, and only directionally right on a spike day: it says which way the air is going, not how far.</p>
 <p>Raw error also does not travel between regions. Twenty-five points is a small share of the range in a high-pollution city and most of the range in a clean one, so comparing regions on raw error flatters the clean one, which is why a comparison across regions uses a ratio rather than a difference in points.</p>
 <p>The error is not spread evenly. About two-thirds of it comes from days that turn, and surges are driven by same-day afternoon and evening emissions that no 8 AM reading can see. Morning features do not separate surge days from stable days: in the surge sample the upwind gap and the momentum term looked no different from quiet days.</p>
-<p>An error-reduction study in late November 2026 tested ten candidate improvements walk-forward: ridge variants, ventilation, boundary-layer height, weather predictors, inversion, 850 hPa wind, CAMS ensembles, seasonal bias correction, calm-day blending. None beat the three-term blend beyond noise. The conclusion was that this is close to the floor for what can be known at 8 AM, and further gains need same-day emission data or a full chemistry transport model, not another regression.</p>
+<p>An error-reduction study in late November 2026 tested ten candidate improvements walk-forward: ridge variants, ventilation, boundary-layer height, weather predictors, inversion, the standard 850 hPa wind, CAMS ensembles, seasonal bias correction, calm-day blending. None beat the three-term blend beyond noise. The conclusion was that this is close to the floor for what can be known at 8 AM, and further gains need same-day emission data or a full chemistry transport model, not another regression.</p>
 <h2 id="fires">6. Why the air stays bad when the fires are low</h2>
 <p>2026 was not a heavy stubble-burning year by the historical record: Punjab's season fires were about 30% above 2025 by mid-November but roughly 92% below 2020, and down 94% from their peak by 27 November. The region stayed Poor to Very Poor anyway.</p>
-<p>The apportionment for 27 November put vehicles at 32% of Delhi's PM2.5, biomass burning at 22.8%, waste burning at 10.7% and industry at 4.2%, with secondary aerosols the largest remaining share. The meteorological part matters as much: the ventilation index sat at 1,300–1,500 when roughly 6,000 is needed to disperse the same load, with a mixing depth near 1,100 m.</p>
+<p>The apportionment for 27 November put vehicles at 32% of Delhi's PM2.5, biomass burning at 22.8%, waste burning at 10.7% and industry at 4.2%, with secondary aerosols the largest remaining share. The meteorological part matters as much: the ventilation index sat at 1,300–1,500 when roughly 6,000 is needed to disperse the same load, with a mixing depth near 1,100 m, as cited in the coverage listed below.</p>
 <p>So the late season is not smoke transport. It is the region's baseline urban and industrial emissions, trapped under stagnant winter air. Fires swing the extreme days; the floor is local. That is also why a model built on upwind transport does well on the swing days and cannot fix the calm ones.</p>
 
 <h2 id="live-map">7. What the live map does</h2>
@@ -185,11 +185,11 @@ table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem
 
   <li><strong>The satellite layers</strong> draw NASA imagery under the map. "Satellite photo" is the daily VIIRS pass, which shows what the ground and cloud looked like from space; "Smoke and haze" is the VIIRS Deep Blue aerosol depth, which shows how much haze and smoke sits in the whole air column. Both are pictures of a moment, not a measurement of the air you breathe, and both are switched off until you ask for them.</li>
 
-  <p>Satellite imagery is the honest picture of what a model cannot show: a stubble fire plume crossing a district, or a bank of haze sitting over a whole plain. It is also a poor instrument for a single point. A VIIRS pixel is about 375 m across for fires and 750 m for true colour, the pass is once or twice a day, clouds hide the ground, and aerosol depth measures the column from the ground to space rather than the air at nose height. Read the satellite layer as context for the numbers, never as a substitute for them. Imagery comes from NASA's Global Imagery Browse Services, which serves the same layers NASA Worldview uses.</p>
+  <p>Satellite imagery is the honest picture of what a model cannot show: a stubble fire plume crossing a district, or a bank of haze sitting over a whole plain. It is also a poor instrument for a single point. A VIIRS pixel is about 375 m across for fires and the standard 750 m for true colour, the pass is once or twice a day, clouds hide the ground, and aerosol depth measures the column from the ground to space rather than the air at nose height. Read the satellite layer as context for the numbers, never as a substitute for them. Imagery comes from NASA's Global Imagery Browse Services, which serves the same layers NASA Worldview uses.</p>
 </ul>
 
 <h2 id="bands">8. Reading the bands</h2>
-<p>The numbers are on the US AQI scale. aqi.in prints the same scale under Indian category names, and the two category systems are built on different breakpoints, so treat the second column as a translation rather than a definition.</p>
+<p>The numbers are on the standard US AQI scale. aqi.in prints the same scale under Indian category names, and the two category systems are built on different breakpoints, so treat the second column as a translation rather than a definition.</p>
 <table class="bands">
   <thead><tr><th>US AQI</th><th>US category</th><th>aqi.in shows</th><th>What it means outdoors</th></tr></thead>
   <tbody>
@@ -201,7 +201,7 @@ table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem
     <tr><td><span class="chip" style="background:var(--haz)"></span>301+</td><td>Hazardous</td><td>Very poor / Severe</td><td>Stay indoors where you can. A well-fitted N95 helps if you must go out.</td></tr>
   </tbody>
 </table>
-<p class="note">General guidance, adapted from the US EPA AQI categories. It is not medical advice, and the map's readings are modelled, not measured.</p>
+<p class="note">General guidance, adapted from the standard US EPA AQI categories. It is not medical advice, and the map's readings are modelled, not measured.</p>
 
 <h2 id="sources">9. Sources, licences and what is not possible</h2>
 <p>Everything on the map is either open-licensed or free with attribution. Each row says which.</p>
