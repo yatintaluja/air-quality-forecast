@@ -8,6 +8,37 @@ Entries before 1.0.0 are written from the project record, not from tags: the rep
 pushed on 2026-11-29, so the work before that arrives in its initial import. From 1.0.0 on, each
 release is tagged and this file is written as the work lands.
 
+## 1.0.2 - 2026-12-15
+
+- Every score now states its direction where it first appears: lower is better for error scores (MAE,
+  and the points of a miss), higher is better for skill and coverage. Covered in README,
+  `docs/RESULTS.md`, `MODEL_CARD.md`, `docs/CASE_STUDY_transport.md`, and the how-it-works accuracy
+  table whose "Mean error" column gave no direction at all.
+- What the error means to a reader, stated once where the accuracy table appears: a stable-day miss of
+  about 13 AQI points keeps them in the same band, a surge-day miss of about 77 can move them two
+  bands, and raw error is not comparable across regions, which is why cross-region comparison uses a
+  ratio.
+- `docs/RESULTS.md` gains a section on how north India differs from the global case: skill tracks
+  monitor density in the United States and is uncorrelated with it in north India, the movement there
+  is secondary aerosol and biomass burning (about half the winter mass, neither an input), so a model
+  tuned on dense Western networks does not transfer and the next real gain is emissions data.
+- `docs/PUBLISHING.md` records what actually happened: the public repository was created from this one
+  with GitHub's template flow, because no push credential was available, rather than by pushing an
+  orphan branch. Both routes are documented.
+- `CHANGELOG.md` gains the 1.0.1 entry it was missing.
+
+## 1.0.1 - 2026-12-15
+
+Two CI fixes, found by the first run on a public repository where the workflows ran for the first time.
+
+- **Python 3.9 job.** GitHub's current `ubuntu-latest` image no longer carries Python 3.9, so
+  `setup-python` failed before any step ran. The 3.9 matrix entry now runs on `ubuntu-22.04`; 3.12
+  stays on `ubuntu-latest`.
+- **UI and accessibility suite.** The station fixtures pinned their timestamps to 18:00, so for part of
+  the day a station row was stale as well as the model row, and the stale-marker test found two
+  elements where it expected one. The fixtures now use current timestamps and the assertion is scoped
+  to the CAMS row.
+
 ## 1.0.0 - 2026-12-15
 
 The first release written for someone who is not the author: one model for any city, the data it can
