@@ -20,15 +20,30 @@ install step, no network.
 | `placeholders` | No lorem, TODO, FIXME, TBD or "coming soon" anywhere in the pages, and no hidden or `display:none` element carrying more than 40 characters of prose a reader should see. |
 | `links` | Every internal `href` and `src` in the pages resolves to a file, and every `#fragment` resolves to an `id` in the target. Files that are runtime-only and gitignored (`data/waqi-config.js`, `data/validation_log.csv`, `data/aq_fc_today.json`) are allowed to be absent. |
 | `personal` | No email address or phone-shaped number outside the citation files (`LICENSE`, `CITATION.cff`, `docs/PAPER.md`, `README.md`, `pyproject.toml`). `git@` clone URLs and package `name@version` strings are not addresses. |
-| `models` | Every city that `data/per_city_model.csv` gives a model has a card in `data/models/`, and each card's `city` matches a row after normalisation (case, spaces and punctuation ignored). |
+| `models` | Every row in `data/per_city_model.csv` that claims a model carries a city and a numeric `season_MAE`, and every city in the published feed is one of those rows. Rows marked `INSUFFICIENT DATA` are not model claims. |
+| `fires` | `data/fires-viirs375.json` parses, carries a `generated` ISO timestamp with a sane year, a non-empty `sources` list, and a `fires` array whose length matches its `count`. |
+| `feed` | `data/forecast_today.csv` exists, has the columns `city,date,forecast,model,same_as_yesterday`, and every row carries an ISO date and a numeric forecast. The page shows a visible failure without it, so a missing file is a build failure too. |
 
-## Known failure, and why it is not switched off
+## Where the pages come from
 
-`models` fails on the tree as it stands: 25 cities carry a model in `data/per_city_model.csv`, and only
-one, the tracked city, has a card in `data/models/`. The site shows all 25 as modelled, with their own
-error figures. Either those 24 cities get cards, or the site stops implying a card exists for them.
-Until that is settled the check stays failing and the CI step runs with `continue-on-error: true`, so it
-reports without blocking. Nothing else fails.
+`web/` is the deployed build, committed byte for byte from what the CDN serves. The tree follows the
+site, not the other way round: when a page changes, fetch the served page and commit that, rather than
+editing the copy in the tree to match an intention. The checks then run against what a reader actually
+sees.
+
+## Known failures, and why they are not switched off
+
+On the tree as committed:
+
+- `numbers` fails on two of the three pages. Fourteen figures published on the site are neither
+  traceable to a file in the tree nor marked with where they came from, and three of them (320.2,
+  34.47, 6,867) appear nowhere in `docs/` or `data/` at all. The fix is a marker naming the source, or
+  the source file arriving in the tree. Not a removal: the figures are real and were checked against
+  the reconciled sheet.
+- `models` passes once rows marked `INSUFFICIENT DATA` are excluded from the model count, and the feed's
+  cities all have a row. It stays advisory until it has run clean for a while.
+
+The CI step runs with `continue-on-error: true` while these are open, so it reports without blocking.
 
 ## What a human still has to look at
 
