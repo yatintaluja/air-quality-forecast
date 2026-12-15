@@ -43,13 +43,14 @@ points in the United States. It does not transfer, which is why it is not shippe
 
 This is a different problem, not a harder one.
 
-In the United States, skill tracks monitor density: the denser the network, the better a dense-network
-model does, and on a dense network like New York that box model beats the repository blend by 22.0%
-(MAE 2.64 against 3.07). In north India the relation breaks. Eight stations sit inside 200 km, skill is
-uncorrelated with density (r = -0.32), and the same box model loses 17.0% (MAE 19.31 against 16.18),
-with a retention coefficient that is not physical there (a = 4.05). The figures are
-[MODEL_DIGEST.md](MODEL_DIGEST.md) row 4 (box model, region holdout) and row 7 (network ceiling), and
-section 6 of [PAPER.md](PAPER.md).
+In the United States, skill tracks monitor density: the denser the network, the better a
+dense-network model does, and on a dense network like New York that box model beats persistence by
+22.0% (MAE 2.64 against 3.38) and the repository blend by 14.0% (against 3.07). In north India the
+relation breaks. Eight stations sit inside 200 km, skill is uncorrelated with density (r = -0.32),
+and the same box model loses 19.3% against the repository blend (MAE 19.31 against 16.18), and 17.0%
+against persistence (16.50), with a retention coefficient that is not physical there (a = 4.05). The
+figures are [MODEL_DIGEST.md](MODEL_DIGEST.md) row 4 (box model, region holdout) and row 7 (network
+ceiling), and section 6 of [PAPER.md](PAPER.md).
 
 The movement in this region is driven by secondary aerosol and biomass burning, which together are
 roughly half the winter mass, and neither is an input this model has. The source apportionment
