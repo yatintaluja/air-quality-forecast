@@ -32,8 +32,10 @@
   "live_record": {
     "window": "2026-11-11 to 2026-11-25",
     "days": 15,
-    "mae": 34.7,
-    "category_accuracy": "right band on 10 of the 14 scored days"
+    "mae": 34.73,
+    "bias": 14.2,
+    "category_accuracy": "right band on 10 of the 14 scored days",
+    "source": "the daily validation log, held outside this repository"
   },
   "validation_log": "data/validation_log.csv",
   "notes": "See MODEL_CARD.md for the full validation, weekly live-review log, the 2026-11-29 error-reduction study (10 walk-forward candidates, none beat v3.1 beyond noise), and the 2026-11-29 multi-city study. v4 (fixed walk-forward-validated blends for the 7 other receptor cities, see data/per_city_model.csv and daily_forecast_v4.py) shipped 2026-11-29; Karnal stays v3.1 unchanged."
