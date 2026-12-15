@@ -114,6 +114,8 @@
   .layers button:hover{border-color:var(--accent)}
   .layers button[aria-pressed="true"]{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--accent-ink)}
   .satnote{margin:.6rem 0 0;font-size:.85rem;color:var(--muted)}
+  .firesnote{margin:.5rem 0 0;font-size:.85rem;line-height:1.45;color:var(--muted);max-width:64ch}
+  .firesnote b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
   #map{height:clamp(280px,44vh,420px);border:1px solid var(--line);border-radius:4px;background:var(--mapbg);z-index:1}
   .mapfallback{padding:1rem;font-size:.9rem;color:var(--muted);border:1px dashed var(--line);border-radius:4px;display:none}
   .searchbar{position:absolute;top:.6rem;left:.6rem;right:.6rem;z-index:600;display:flex;gap:.5rem;align-items:flex-start;pointer-events:none}
@@ -243,7 +245,8 @@
   @media (max-width:39.99rem){
     .layerslabel{display:none}
     .layers{gap:.4rem}
-    .layers button{flex:1 1 0;padding:.4rem .5rem;font-size:.9rem}
+    .layers button{flex:1 1 calc(50% - .4rem);padding:.4rem .5rem;font-size:.9rem}
+    .firesnote{font-size:.82rem}
     .hero2{display:block}
     .hero2 .num{display:inline-block;margin-right:.5rem}
     .hero2 .meta{padding-top:.35rem}
@@ -294,6 +297,7 @@
       <button type="button" data-layer="clean" aria-pressed="true">Map</button>
       <button type="button" data-layer="colour" aria-pressed="false">Satellite photo</button>
       <button type="button" data-layer="aerosol" aria-pressed="false">Smoke and haze</button>
+      <button type="button" data-layer="fires" aria-pressed="false">Active fires</button>
     </div>
     <div class="mobnow" id="mobnow" hidden aria-live="polite">
       <div class="mobnow-num" id="mobnow-num">—</div>
@@ -315,6 +319,7 @@
       <div id="map" role="application" aria-label="Air quality map. Use the search box for a specific place."></div>
       <div class="legend" id="legend" aria-hidden="true"></div>
       <p class="satnote" id="satnote" hidden></p>
+      <p class="firesnote" id="firesnote" hidden aria-live="polite"></p>
     </div>
     <div class="mapfallback" id="mapfallback">This browser cannot draw the map (WebGL is off). Search above, or pick a city from the strip, and everything else still works.</div>
   </section>
@@ -393,6 +398,7 @@
     <li>City list: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> cities15000, CC BY 4.0, plus the project's own tracked-city registry.</li>
     <li>Map: <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a> (free, no key) with the Positron style, © OpenMapTiles, data © OpenStreetMap contributors (ODbL). MapLibre GL JS, BSD-3.</li>
     <li>Satellite layers: <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">NASA GIBS</a> (VIIRS NOAA-21 true colour and Deep Blue aerosol depth), served as daily imagery. A snapshot, not a measurement.</li>
+    <li>Active fires: <a href="https://firms.modaps.eosdis.nasa.gov/" rel="noopener">NASA FIRMS</a>, VIIRS 375 m active fire detections from NOAA-20 and NOAA-21, nominal and high confidence, last 24 hours. A detection is a hot pixel, not a measured fire size, and the feed is near-real-time and unverified. Read as context: it shows where fires were burning, not what the air is breathing.</li>
     <li>Station networks, when connected: <a href="https://openaq.org/" rel="noopener">OpenAQ</a>, shown with each station's own licence and owner.</li>
     <li>The same-day forecast model is built from aqi.in daily station history; see <a href="how-it-works.html">how the forecast works</a> for what that means.</li>
   </ul>
@@ -508,6 +514,10 @@ let satCurrent = 'clean';
 function satApply(name) {
   if (!map) return true;
   try {
+    if (name !== 'fires') {
+      ['fires-dot', 'fires-glow'].forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
+      if (map.getSource('fires')) map.removeSource('fires');
+    }
     Object.keys(SAT_LAYERS).forEach(k => {
       const s = SAT_LAYERS[k];
       if (k !== name) { if (map.getLayer(s.layer)) map.removeLayer(s.layer); return; }
@@ -527,10 +537,13 @@ function setSatellite(name) {
   satCurrent = name;
   document.querySelectorAll('#layers button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === name)));
   const note = $('satnote');
+  const fnote = $('firesnote');
+  if (fnote) { fnote.hidden = true; fnote.textContent = ''; }
   if (note) {
-    if (name === 'clean') { note.hidden = true; note.textContent = ''; }
+    if (name === 'clean' || name === 'fires') { note.hidden = true; note.textContent = ''; }
     else { note.hidden = false; note.textContent = SAT_LAYERS[name].note; }
   }
+  if (name === 'fires') { loadFires(); return; }
   if (!map) return;
   let tries = 0;
   (function tick() {
@@ -540,6 +553,134 @@ function setSatellite(name) {
   })();
 }
 document.querySelectorAll('#layers button').forEach(b => b.addEventListener('click', () => setSatellite(b.dataset.layer)));
+
+/* ---------- active fires (NASA FIRMS, VIIRS 375 m, cached snapshot) ----------
+   The page never calls FIRMS. It reads a small JSON snapshot that a scheduled
+   job commits to the repository; the raw GitHub URL is the live copy, and the
+   copy that shipped with this deploy is the fallback, so a refresh needs only a
+   commit and no deploy. Fetched the first time the layer is picked, never on
+   page load, so a phone that never opens the layer downloads nothing. */
+const FIRES_SOURCES = [
+  'https://raw.githubusercontent.com/yatintaluja/air-quality-forecast/main/data/fires-viirs375.json',
+  'data/fires-viirs375.json',
+  '../data/fires-viirs375.json',
+  '/data/fires-viirs375.json'
+];
+const FIRES_STALE_H = 36;
+let firesData = null, firesState = 'idle';
+
+function firesWhen(t) {
+  try {
+    return new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST';
+  } catch (e) { return ''; }
+}
+function firesNoteText(d) {
+  const n = (typeof d.count === 'number' ? d.count : (d.fires || []).length).toLocaleString('en-IN');
+  const to = d.window && d.window.to ? d.window.to : d.generated;
+  let stale = '';
+  try {
+    if (d.generated && (Date.now() - new Date(d.generated).getTime()) > FIRES_STALE_H * 3600e3) {
+      stale = ' Snapshot from ' + firesWhen(d.generated) + ', not refreshed since.';
+    }
+  } catch (e) { }
+  return '<b>' + n + '</b> active fires detected in the last 24 hours'
+    + (to ? ', to ' + firesWhen(to) : '') + ' (NASA FIRMS, VIIRS 375 m). '
+    + 'Fire is one contributor among several to the air here; this map does not attribute today\u2019s air quality to them.' + stale;
+}
+function firesGeoJson(d) {
+  const feats = new Array(d.fires.length);
+  for (let i = 0; i < d.fires.length; i++) {
+    const f = d.fires[i];
+    feats[i] = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [f[1], f[0]] },
+      properties: { frp: f[2] || 0, dn: f[3] || 0, t: f[4] || 0 }
+    };
+  }
+  return { type: 'FeatureCollection', features: feats };
+}
+function firesEnsureLayer() {
+  if (!map || !firesData) return false;
+  try {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (!map.getSource('fires')) map.addSource('fires', { type: 'geojson', data: firesGeoJson(firesData) });
+    if (!map.getLayer('fires-glow')) {
+      map.addLayer({
+        id: 'fires-glow', type: 'circle', source: 'fires',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'frp'], 0, 3, 20, 10, 100, 20],
+          'circle-color': '#ff6a1f', 'circle-blur': 1,
+          'circle-opacity': dark ? 0.24 : 0.15
+        }
+      });
+    }
+    if (!map.getLayer('fires-dot')) {
+      map.addLayer({
+        id: 'fires-dot', type: 'circle', source: 'fires',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'frp'], 0, 1.5, 20, 3.5, 100, 6.5],
+          'circle-color': dark ? '#ff9d5c' : '#b23c15',
+          'circle-stroke-color': dark ? '#2a0f06' : '#fff4e2',
+          'circle-stroke-width': 0.6, 'circle-opacity': 0.95
+        }
+      });
+    }
+    return true;
+  } catch (e) { return false; }
+}
+function firesRender() {
+  let tries = 0;
+  (function tick() {
+    if (satCurrent !== 'fires') return;
+    if (firesEnsureLayer()) return;
+    if (tries++ > 40) {
+      const n = $('firesnote');
+      if (n) { n.hidden = false; n.textContent = 'The fire layer could not be drawn here. The map still works.'; }
+      return;
+    }
+    setTimeout(tick, 250);
+  })();
+}
+function firesFetch(i) {
+  if (i >= FIRES_SOURCES.length) return Promise.reject(new Error('no source answered'));
+  return fetch(FIRES_SOURCES[i], { cache: 'default' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => {
+      if (!d || !Array.isArray(d.fires)) throw new Error('unexpected file');
+      return d;
+    })
+    .catch(() => firesFetch(i + 1));
+}
+function loadFires() {
+  const note = $('firesnote');
+  if (!map) {
+    if (note) { note.hidden = false; note.textContent = 'The fire layer needs the map, which this browser cannot draw.'; }
+    return;
+  }
+  if (firesState === 'ready') {
+    if (note) { note.innerHTML = firesNoteText(firesData); note.hidden = false; }
+    firesRender();
+    return;
+  }
+  if (firesState === 'loading') {
+    if (note) { note.hidden = false; note.textContent = 'Loading NASA FIRMS detections \u2026'; }
+    return;
+  }
+  firesState = 'loading';
+  if (note) { note.hidden = false; note.textContent = 'Loading NASA FIRMS detections \u2026'; }
+  firesFetch(0)
+    .then(d => {
+      firesData = d; firesState = 'ready';
+      if (satCurrent !== 'fires') return;
+      if (note) { note.innerHTML = firesNoteText(d); note.hidden = false; }
+      firesRender();
+    })
+    .catch(e => {
+      firesState = 'failed';
+      if (satCurrent === 'fires' && note) { note.hidden = false; note.textContent = 'The fire layer could not load right now. The map still works.'; }
+      console.warn('fires layer failed', e && e.message);
+    });
+}
 
 /* ---------- colour theme: switching ---------- */
 function syncMapTheme(eff) {
@@ -574,7 +715,7 @@ const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 if (darkQuery.addEventListener) darkQuery.addEventListener('change', () => { if (themePref() === 'auto') applyTheme(); });
 applyTheme();
 
-const satParam = /sat=(colour|aerosol)/.exec(location.search);
+const satParam = /sat=(colour|aerosol|fires)/.exec(location.search);
 if (satParam) setTimeout(() => setSatellite(satParam[1]), 1500);
 
 
@@ -1186,7 +1327,7 @@ function renderNext24(place, aq, name) {
       aria-label="Hours from now" aria-valuetext="now">
     <div class="ticks"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div>
     ${model ? `<div class="modeltoday"><span class="tag">our model</span><span>${model.forecast} for ${esc(model.date ? niceDate(model.date) : 'today')}${model.model ? ' · ' + esc(model.model) : ''}</span></div>`
-            : '<p class="srcnote">No city model covers this place; the slider above is the CAMS hourly projection, not a forecast from this project.</p>'}`;
+            : `<p class="srcnote">${staleFeedDate() ? 'Today\u2019s forecast has not been published yet; the slider above is the CAMS hourly projection.' : 'No city model covers this place; the slider above is the CAMS hourly projection, not a forecast from this project.'}</p>`}`;
   const slider = $('n24');
   const paint = () => {
     const h = hours[+slider.value], b = bandFor(h.v);
@@ -1202,6 +1343,8 @@ function renderNext24(place, aq, name) {
 
 /* ---------- today's published forecast, served with the site ---------- */
 const LAST_UNSCORED = '29 November 2026';
+const FEED_REMOTE = 'https://raw.githubusercontent.com/yatintaluja/air-quality-forecast/main/data/forecast_today.csv';
+let FEED_DATE = '';
 const SCORED_CITIES = new Set(['karnal']);
 function normCity(s){
   return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -1232,8 +1375,30 @@ function niceDate(s){
   const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 }
+function todayIST(){
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  } catch (e) {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+function staleFeedDate(){
+  return (FEED_DATE && FEED_DATE !== todayIST()) ? FEED_DATE : '';
+}
+async function loadForecast(){
+  let rows = null;
+  try {
+    const r = await fetch(FEED_REMOTE, { cache: 'no-store' });
+    if (r && r.ok) rows = parseCsv(await r.text()).filter(function(x){ return x.length >= 2; });
+  } catch (e) { rows = null; }
+  if (!rows || rows.length < 2){
+    try { rows = await loadCsv('forecast_today.csv', 2); } catch (e) { rows = null; }
+  }
+  loadForecastRows(rows);
+}
 function loadForecastRows(rows){
   FORECAST = new Map();
+  FEED_DATE = '';
   if (!rows || rows.length < 2) return;
   const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
   const at = function(){
@@ -1251,10 +1416,12 @@ function loadForecastRows(rows){
     const k = normCity(r[iCity]);
     const v = +r[iFc];
     if (!k || !isFinite(v) || v <= 0) return;
+    const d = iDate >= 0 ? dayStamp(r[iDate]) : '';
+    if (d && d > FEED_DATE) FEED_DATE = d;
     FORECAST.set(k, {
       city: String(r[iCity] || '').trim(),
       forecast: Math.round(v),
-      date: iDate >= 0 ? dayStamp(r[iDate]) : '',
+      date: d,
       model: iModel >= 0 ? String(r[iModel] || '').trim() : '',
       sameAsYesterday: iSame >= 0 && isFinite(+r[iSame]) && +r[iSame] > 0 ? Math.round(+r[iSame]) : null
     });
@@ -1263,7 +1430,9 @@ function loadForecastRows(rows){
 function forecastFor(name){
   if (!name || !FORECAST.size) return null;
   const row = FORECAST.get(normCity(name));
-  return row || null;
+  if (!row) return null;
+  if (row.date && row.date !== todayIST()) return null;   // never present a previous day's forecast as today's
+  return row;
 }
 
 /* ---------- model panel ---------- */
@@ -1290,7 +1459,7 @@ async function loadModel() {
   const rows = await loadCsv('per_city_model.csv', 7);
   PER_CITY = rows ? rows.slice(1).map(r => ({ city: r[0], role: r[1], model: r[2], mae: r[4], persistence: r[5], beats: r[6], notes: r[7] || '' })).filter(c => c.city) : [];
   CITY_INDEX = cityIndex();
-  try { loadForecastRows(await loadCsv('forecast_today.csv', 2)); } catch (e) { FORECAST = new Map(); }
+  try { await loadForecast(); } catch (e) { FORECAST = new Map(); FEED_DATE = ''; }
   renderModel(current ? current.name : null);
   if (lastName) renderNext24(lastPlace, lastAQ, lastName);
 }
@@ -1322,6 +1491,9 @@ function renderModel(name){
       html += `<p class="small muted" style="margin:8px 0 0">This blend has not been scored since ${esc(LAST_UNSCORED)}, so no error figure is shown as current.</p>`;
     }
     if (sel && sel.notes && !/^no tracked neighbo|^(shipped|live model since)/i.test(sel.notes.trim())) html += `<p class="small muted" style="margin:6px 0 0">${esc(sel.notes)}</p>`;
+  } else if (staleFeedDate()){
+    html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The forecast for today has not been published yet.</p>';
+    html += `<p style="margin:6px 0 0">The last one published was for ${esc(niceDate(staleFeedDate()))}. Rather than show yesterday’s number as today’s, there is no forecast here until today’s is out. The reading above is the CAMS grid for this point.</p>`;
   } else {
     html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">No city model covers this place.</p>';
     html += '<p style="margin:6px 0 0">The reading above is the CAMS grid for this point. The slider below is the CAMS hourly projection, not a forecast from this project.</p>';
