@@ -66,6 +66,12 @@ Fitted weight: in-sample MAE-optimal w = 0.85 pooled (India 0.925, US 0.78, dens
 The repository baseline, pinned and frozen. This is NOT the production model; production is prod-3.1 (three-term blend, section 1 note). Numbers in `baseline/v0.1.json`, dataset in `data/scored_dataset.csv` (69,831 site-days, 73 sites, 2023-01-02 to 2026-02-01, sha256 214559b8...).
 Reproduce with one command: `python3 reproduce_v0_1.py` (no network, no /tmp dependency; exits 0 on exact match).
 
+**Reading the numbers.** Lower is better for every error score (MAE, RMSE, bias magnitude);
+higher is better for skill, coverage and correlation. Skill is always a ratio against persistence,
+because raw error is not comparable across regions.
+
+*Direction: lower is better for error scores; higher is better for skill, coverage and correlation.*
+
 | Region | n | MAE | RMSE | persistence MAE | skill vs persistence |
 |---|---|---|---|---|---|
 | north-india | 4,305 | 16.1759 | 111.0950 | 16.4993 | +2.0% |
@@ -103,6 +109,8 @@ Genuinely provisional, and this is the complete list: the Delhi NCR result (five
 
 Test applied to every row: static variables barely change day to day, so they set the level of a city rather than the movement of it, and that level is already absorbed by the city's own recent history in persistence. A variable only earns a place if it varies daily, or if it can be reduced to a barrier or flow modifier between two stations (his placement decision).
 
+*Direction: lower is better for error scores; higher is better for skill, coverage and correlation.*
+
 | Dataset | Public data at station level or within a few km? | Adds skill on top of yesterday's reading? | Reduces to barrier / flow modifier? | Note |
 |---|---|---|---|---|
 | Terrain (elevation) | Yes. Copernicus DEM 30 m global; station elevations already pulled and used | No as a daily feature (static). Measured: weather block as regressors gave no gain | Yes, and it is the cleanest case: elevation difference between stations. Measured: 28 pairs within 300 km, max difference 103 m, median 18 m, so it is a no-op on this network | Only static input that survives the placement test |
@@ -122,6 +130,8 @@ Sources for the datasets named above: GHSL Data Package 2023 (human-settlement.e
 
 Scope of part 1: the persistence/climatology baseline question, and the boundary layer / ventilation literature. Part 2 (transport and source apportionment, seasonal and ENSO predictability, ML papers with large claimed gains) is not written yet. Every entry below was read in this project; where only the abstract was read, it says so.
 
+*Direction: lower is better for error scores; higher is better for skill, coverage and correlation.*
+
 | Source | Region, timescale | Method | Reported skill | Baseline stated? | Maps to our results as |
 |---|---|---|---|---|---|
 | US EPA, Guidelines for Developing an Air Quality (Ozone and PM2.5) Forecasting Program, EPA-456/R-03-002 (airnow.gov) | US, next-day operational | Guidance document | States that persistence is "perhaps the easiest and quickest of all air quality forecasting techniques, yet its accuracy is the poorest", that it should be used "as a reference (or baseline) against which to compare forecasts generated from other methods", that it "does not correctly predict the beginning or end of an episode", and that a site needs at least four years of data to characterise it | Yes - persistence is the named baseline | Confirms our framing. Also confirms our failure mode: our months worse than persistence are the episode-onset months (Sep, Jan), which is exactly where the guidance says persistence breaks |
@@ -131,6 +141,8 @@ Scope of part 1: the persistence/climatology baseline question, and the boundary
 | Vertical meteorological factors, Bangkok (Atmosphere 14(3):589, 2023) | Bangkok, 1-7 day | MLR vs MLP on met at 5 heights | r 0.69-0.86 (MLR), 0.64-0.82 (MLP) at 1-3 days | No persistence baseline reported | Cannot be compared with our numbers. This is the common case, not the exception |
 | WRF + BP neural network, Yangtze River Delta (AAQR 2019, doi 10.4209/aaqr.2019.05.0275) | East China, 25 cities, 72 h | WRF met drivers + BP net | Index of agreement 74-77%, RMSE 15.2-33.0 ug/m3; heavy-haze-specific model improves RMSE 44.1% | No persistence baseline | Their RMSE range brackets our north India numbers, but with no baseline it says nothing about skill over persistence |
 | WRF-Chem with MODIS AOD assimilation, Delhi burning season (UCAR OpenSky PDF) | Delhi, Oct-Nov 2017, 72 h | Chemical data assimilation | Mean bias reduced 70-86%, RMSE reduced 20-36%; aerosol-radiation feedback contributes ~21-25% of the bias reduction | Yes, against its own unassimilated run, not against persistence | Confirms the mechanism our box model encodes (shallower BLH concentrates the same emissions) and shows the value of an emission constraint we do not have |
+*Direction: lower is better for error scores; higher is better for skill, coverage and correlation.*
+
 | Sao Paulo BLH, VC, inversions, AOD vs PM2.5 (Atmospheric Pollution Research, 2024, doi 10.1016/j.apr.2024.102179) | Sao Paulo, long term | Observational analysis | Abstract only read; no forecast skill reported | No | Identified, not yet read in full |
 
 One-line conclusion from part 1: the operational literature treats persistence as the reference baseline (EPA says so explicitly), while most published PM2.5 forecasting papers report fit statistics or RMSE with no persistence baseline at all, which makes their numbers incomparable with ours. Our decision to report skill against persistence, and to report the months where we lose to it, is the stricter standard, not the looser one.
@@ -146,6 +158,8 @@ One-line conclusion from part 1: the operational literature treats persistence a
 | XGBoost PM2.5 from satellite AOD, northeastern USA (PMC7591135) | 13 US states, 2000-2015, daily 1 km | XGBoost with spatial vs random cross-validation | RMSE 2.10 random CV, 2.63 site-wise CV, 3.12 spatial CV; r2 0.87 / 0.79 / 0.70 | Quantifies how much a random split inflates skill. Our dense-network numbers are in the same range as their spatial CV, not their random CV |
 | Random forest PM2.5, 157 stations in northern China (Environmental Research Letters, doi 10.1088/1748-9326/aea2af) | Northern China, daily | RF under random, spatial and temporal CV | Spatial CV r2 0.85 vs temporal CV 0.37, with opposing optimal hyperparameters; a diagnostic model built from date and coordinates alone, with no physical predictors, reached spatial CV r2 0.95 | The strongest single warning in the set: a model can score well by learning where and when it is, not what the air is doing. Our region-blind requirement is the right response |
 | AI and explainable AI in air-quality analysis: six pitfalls (2026, doi 10.1093/inteam/vjaf189) | Methodological | Review of pitfalls | Random CV distributes correlated observations across train and test and produces inflated metrics | Confirms the same point independently |
+*Direction: lower is better for error scores; higher is better for skill, coverage and correlation.*
+
 | Temporal validation practices in PM10 and air quality ML forecasting: systematic audit 2000-2026 (OSF preprint, doi 10.17605/osf.io/53jt2) | Audit of 2,425 papers | Systematic review | 26:1 ratio between multi-step forecasting claims and rigorous temporal validation; 0% of audited studies used rolling-origin validation with train-only preprocessing. PROVISIONAL: preprint, not peer reviewed | If it holds, most published forecasting skill claims are not out-of-sample in any operational sense, which is why we report against persistence with a year-blocked split |
 
 One-line conclusion from part 2: the source apportionment literature says the north India mass is dominated by secondary aerosol and biomass burning, neither observable from our inputs, and the one operational system that scores well there (80% AQI accuracy) does so with a full emission inventory and a chemistry transport model. The ML validation literature says published r2 values are routinely inflated by 0.1 to 0.7 depending on split design, which is why our numbers are quoted against persistence under a year-blocked split and nothing else.
@@ -154,11 +168,15 @@ Still missing from the review: ENSO and seasonal predictability. That is the one
 
 ## 8. Literature, part 3: ENSO and seasonal predictability
 
+*Direction: lower is better for error scores; higher is better for skill, coverage and correlation.*
+
 | Source | Region, timescale | Method | Reported skill | Maps to our results as |
 |---|---|---|---|---|
 | Seasonal predictability of winter PM2.5 severity in India through a pollution-extratropical storm connection (Science Advances, 2026, doi 10.1126/sciadv.aee4549) | Northern India, one season ahead, winters 2015-2024 | Western disturbance tracking plus multiple linear regression on preceding autumn SST anomalies | About 70% of interannual winter PM2.5 variation is explained by western disturbances through ventilation and wet removal; 74% (northern India) and 69% (New Delhi) of detrended interannual variability is explained by WD precipitation; drier winters run about 30 ug/m3 (20%) higher. Seasonal MLR predicts winter PM2.5 a season ahead with r2 = 0.69 (10-fold CV r2 = 0.63) and WD precipitation r2 = 0.52 (CV 0.45); RMSE 5.9 ug/m3 against an interannual SD of 11.3; hit rate 83% for above-normal winters, false alarm ratio 0 | This is predictability of the seasonal mean level, not of day-to-day movement, and it is the cleanest statement of the distinction we work with. It also names the mechanism behind our worst months: dry winters with few strong western disturbances are exactly when persistence and our model both fail |
 | Seasonal prediction of Indian wintertime aerosol pollution using the ocean memory effect (Science Advances, 2019, doi 10.1126/sciadv.aav4157) | Northern India, seasonal | El Nino SST plus Antarctic Oscillation | Interannual variability of winter aerosol pollution regulated mainly by a combination of El Nino and the AAO | Same conclusion by an earlier route: the predictable signal is seasonal-mean, driven by large-scale ocean state |
 | CEEW analysis of El Nino, La Nina and neutral winters, RONI classification, ERA5 and IMD data, 1979-80 to 2024-25 (ceew.in blog) | Indo-Gangetic Plain, January, 15 El Nino / 18 La Nina / 12 neutral winters | Composite difference of meteorological drivers | An El Nino January runs 3-6% lower wind speed, boundary layer height 1-6% lower, rainfall 8-51% lower than neutral depending on state, and 5-19 more hours below 10 C | Quantifies how much of the winter level is set a season ahead by a large-scale mode. The magnitudes are small per day, which is consistent with our finding that weather terms add nothing to a next-day forecast |
+*Direction: lower is better for error scores; higher is better for skill, coverage and correlation.*
+
 | Triple-dip La Nina, unorthodox circulation and unusual spin in air quality of India (PubMed 38367732, 2024) | India, winter 2022-23 | Observation plus chemistry transport model | PM2.5 deviated by up to about +/-30% from earlier years, with worse air in south-west India and cleaner air in the north, traced to large-scale wind patterns | A caution against reading a single winter's skill as a property of the model |
 
 One-line conclusion from part 3: seasonal-mean severity in northern India is genuinely predictable a season ahead (r2 around 0.6 to 0.7) through large-scale ocean state and western disturbances, but that is a different quantity from a next-day forecast. It does not rescue the day-to-day problem, and the mechanism it names - dry winters with weak western disturbances - is exactly where our model loses to persistence. If a seasonal prior is ever wanted, it belongs as a level adjustment on top of the daily model, not as a daily feature.
