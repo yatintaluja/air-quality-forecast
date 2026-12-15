@@ -241,7 +241,8 @@ test('a model reading that stopped updating says so, in a colour you can read', 
   state.camsTime = stampAgo(6);
   await open(page);
 
-  const stale = page.locator('#sources-body .srcmeta.stale');
+  // the CAMS row is the first source row; station rows carry their own timestamps
+  const stale = page.locator('#sources-body .src').first().locator('.srcmeta.stale');
   await expect(stale).toHaveCount(1);
   await expect(stale).toContainText('last reported at');
   await expect(stale).toContainText('not reporting since');
