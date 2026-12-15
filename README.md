@@ -34,7 +34,8 @@ nothing that survived out-of-sample testing, and the transport term is a propert
 ## Accuracy (honest)
 
 Two regions, 24 sites, 21,415 site-days. Skill is the improvement in mean absolute error over
-persistence (forecast = yesterday's value), in ug/m3.
+persistence (forecast = yesterday's value), in ug/m3. Lower is better for both error columns
+(persistence MAE, model MAE); higher is better for skill.
 
 | region | sites | days | persistence MAE | model MAE | skill |
 | --- | --- | --- | --- | --- | --- |
