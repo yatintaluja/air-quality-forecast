@@ -67,7 +67,8 @@
   .box{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow);padding:1rem 1.15rem;margin:1rem 0}
   .box h3{margin-top:0}
   .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;line-height:1.9;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:.9rem 1rem;overflow-x:auto;white-space:pre}
-  table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem}
+  table.acc td:last-child,table.acc th:last-child{padding-left:1rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem}
   th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;color:var(--rust);font-weight:700;padding:0 .5rem .45rem 0;border-bottom:1px solid var(--line)}
   td{padding:.5rem .5rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:top}
   td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -80,12 +81,20 @@
   .tag{font-size:.75rem;font-weight:700;padding:.1rem .5rem;border-radius:1000px;background:var(--ochre);color:#292316}
   footer{border-top:1px solid var(--line);margin-top:1.5rem;padding:1rem 0 2rem;color:var(--muted);font-size:.875rem;width:min(46rem,calc(100% - 2rem));margin-inline:auto}
   @media (max-width:40rem){ h1{font-size:1.6rem} h2{font-size:1.15rem} }
+@media (max-width:620px){
+  table{table-layout:fixed}
+  th,td,td.n,th.n,.bands td:first-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+  .formula,.formula.fit{white-space:pre-wrap;overflow-wrap:anywhere}
+  .cmp th{letter-spacing:0;font-size:.68rem}
+  .cmp th,.cmp td{padding-left:.3rem;padding-right:.3rem}
+}
 </style>
 </head>
 <body>
 <header class="top">
   <div class="inner">
     <a class="back" href="index.html">← Back to the map</a>
+    <a class="back" href="what-we-tested.html">What we tested</a>
     <span class="title">Air Quality Map</span>
     <span class="themepick" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span>
   </div>
@@ -117,8 +126,8 @@
     <tr><td><strong>Forecast</strong> (model card)</td><td>aqi.in daily station history for the city and its upwind neighbours, plus Open-Meteo wind fields</td><td class="n">once a morning</td></tr>
   </tbody>
 </table>
-<p>In Indian cities the two read differently. The aqi.in network runs low-cost sensors and reads roughly 1.3 times the CPCB reference station on daily averages, CAMS reads low in cities because it smooths over local sources. So a CAMS reading of 120 and a station reading of 200 can describe the same air. The forecast is the number to compare with what a station app shows.</p>
-<p class="note">Every accuracy figure below is in the aqi.in frame. Read them as how well this tracks a station app such as aqi.in, not as a claim about absolute pollution.</p>
+<p>In Indian cities the two read differently. Over 29 days in one city, the aqi.in series averaged 320.2 on the CPCB NAQI scale against 161.6 from the CPCB bulletin for the same days, a gap of 159 points, with a correlation of 0.64 between the two (higher is better). Take the scale difference out, and the offset with it, and they still differ by about 41 points. CAMS reads low in cities because it smooths over local sources. So a CAMS reading of 120 and a station reading of 200 can describe the same air. The forecast is the number to compare with what a station app shows.</p>
+<p class="note">Every accuracy figure below is in the aqi.in frame. Read them as how well this tracks a station app such as aqi.in, not as a claim about absolute pollution. Lower is better for every error figure here; higher is better for accuracy and correlation.</p>
 <p>The live number is an index, not the concentration you see beside it. Because particulate matter is averaged over the previous 24 hours, the index can sit well above or below the PM2.5 for the current hour: on a clearing evening the index still carries the night before. The card prints the 24-hour average next to the current PM2.5 so the two can be read together.</p>
 
 <h2 id="forecast">3. How the same-day forecast is built</h2>
@@ -133,42 +142,35 @@
 <div class="formula">forecast = 0.7 × city_24h
          + 0.3 × min(upwind_24h, city_24h + 100)
          + 0.2 × (upwind_today − upwind_yesterday)</div>
-<p>Three terms, no black box. The cap in the second line is a safety valve added on 27 November 2026: it exists because late-season days can arrive with the upwind cities far above the receptor city, and the uncapped blend over-predicts on them. The cap never binds on any historical day, so validated skill is untouched, and it cuts the error on the days it was built for.</p>
-<p>Lower is better for every error score on this page (MAE, and the points of a miss); higher is
-better for skill and coverage. Where a table shows both, the direction is stated in its caption.</p>
+<p>Three terms, no black box. The cap in the second line is a safety valve added on 27 November 2026, after a late-season stretch with no precedent in five seasons of history. The cap never binds on any historical day, so validated skill is untouched, and it cuts the error on the days it was built for.</p>
+<p>The hand-set weights were independently checked: a pooled ridge fit across the 8 receptor cities, about 17,000 days, converged to 0.74 / 0.26 / 0.17. Close enough to 0.7 / 0.3 / 0.2 that the simple version was kept.</p>
 <h3>Context that informs the words, not the number</h3>
-<p>72-hour wind back-trajectories (how much of the arriving air crossed Punjab), boundary-layer ventilation, and NASA FIRMS fire counts are computed each morning and used to describe the day's trend. They are not in the formula: each one was tested and none added skill beyond noise.</p>
+<p>72-hour wind back-trajectories (how much of the arriving air crossed Punjab), boundary-layer ventilation, and NASA FIRMS fire counts are computed each morning and used to describe the day's trend. They are not in the formula: each one was tested and none added skill beyond noise. Fire counts in particular correlate at about zero with the next day's AQI in the live log.</p>
 
 <h2 id="city-models">4. Which cities get a forecast, and which do not</h2>
 <p>The blend only works where it is physically plausible. Every city in the registry was tested walk-forward across the stubble seasons: does the upwind blend beat "same as yesterday" out of sample? For cities downwind of the farmland belt it does. For the source cities themselves, the Chandigarh tricity, the hill cities and the far metros it does not, and those cities are labelled as persistence rather than given a model that would be theatre.</p>
 <div id="models" class="small muted">Loading the per-city model table …</div>
 
 <h2 id="accuracy">5. How accurate it has been</h2>
-<p>In every table on this page, lower is better for the error scores (mean error, and the points of a
-miss) and higher is better for skill and coverage. The last three rows split the same 258 stubble-season days by how far the forecast landed from the
-observed value: stable is an error of 30 points or less, turn-down is the observation 30 or more below
-the forecast, and a surge is the observation 30 or more above it. The live row is the published forecast record, 15 forecast days with a bias of +14.2; the daily log it
-comes from is held outside this repository, so that row is documented in data/models/karnal.json
-rather than recomputable from the tree. What the error means in practice: a stable-day miss
-of about 13 AQI points keeps a reader in the same band, while a surge-day miss of about 76 can move
-them two bands. A raw error is also not comparable across regions, because 25 points is a small share
-of a high-pollution city's range and most of a clean city's, which is why the cross-region comparison
-uses a ratio rather than the raw number.</p>
-<table>
+<p>Every number in this table is error in AQI points, and lower is better: 12.8 is a better result than 34.7.</p>
+<table class="acc">
   <thead><tr><th>Test</th><th class="n">Mean error</th><th>Notes</th></tr></thead>
   <tbody>
     <tr><td>Backtest, 258 stubble-season days, 2021–2026, leave-one-year-out</td><td class="n">~25</td><td>vs ~28 for "tomorrow = yesterday"</td></tr>
-    <tr><td>Live, 11–25 Nov 2026, forecast each morning before the day</td><td class="n">34.73</td><td>15 forecast days; right band on 10 of the 14 scored days</td></tr>
-    <tr><td>Stable days (71% of the 258 season days)</td><td class="n">12.8</td><td>near the practical floor for morning-only data</td></tr>
+    <tr><td>Live, 11–25 Nov 2026, forecast each morning before the day</td><td class="n">34.7</td><td>over 15 forecast days, right band on 10 of the 14 scored</td></tr>
+    <tr><td>Stable days (about 71% of days)</td><td class="n">12.8</td><td>near the practical floor for morning-only data</td></tr>
     <tr><td>Days that turn down</td><td class="n">40.7</td><td>mostly over-prediction</td></tr>
     <tr><td>Days that surge</td><td class="n">76.3</td><td>the honest weak spot</td></tr>
   </tbody>
 </table>
-<p>The error is not spread evenly: the turn-down and surge rows above carry most of it, and surges are driven by same-day afternoon and evening emissions that no 8 AM reading can see. Morning features do not separate surge days from stable days: in the surge sample the upwind gap and the momentum term looked no different from quiet days.</p>
-<p>An error-reduction study in late November 2026 tested ten candidate improvements walk-forward: ridge variants, ventilation, boundary-layer height, weather predictors, inversion, 850 hPa wind (a standard pressure level), CAMS ensembles, seasonal bias correction, calm-day blending. None beat the three-term blend beyond noise. The conclusion was that this is close to the floor for what can be known at 8 AM, and further gains need same-day emission data or a full chemistry transport model, not another regression.</p>
+<p class="small muted">The stable, turn-down and surge rows split days by how far the observed value sat from the forecast: turn-down is more than 30 points below the forecast, surge more than 30 above, and stable the days in between. The observed values behind the live row are not stored in the repository, so that row cannot be recomputed from it.</p>
+<p>Two rows are what a reader feels. On a stable day, about 71% of days, the miss is about 13 AQI points, which usually leaves a reading in the band it started in. On a surge day it is about 77, which can move a reading two bands. So the forecast is worth trusting on an ordinary day, and only directionally right on a spike day: it says which way the air is going, not how far.</p>
+<p>Raw error also does not travel between regions. Twenty-five points is a small share of the range in a high-pollution city and most of the range in a clean one, so comparing regions on raw error flatters the clean one, which is why a comparison across regions uses a ratio rather than a difference in points.</p>
+<p>The error is not spread evenly. About two-thirds of it comes from days that turn, and surges are driven by same-day afternoon and evening emissions that no 8 AM reading can see. Morning features do not separate surge days from stable days: in the surge sample the upwind gap and the momentum term looked no different from quiet days.</p>
+<p>An error-reduction study in late November 2026 tested ten candidate improvements walk-forward: ridge variants, ventilation, boundary-layer height, weather predictors, inversion, 850 hPa wind, CAMS ensembles, seasonal bias correction, calm-day blending. None beat the three-term blend beyond noise. The conclusion was that this is close to the floor for what can be known at 8 AM, and further gains need same-day emission data or a full chemistry transport model, not another regression.</p>
 <h2 id="fires">6. Why the air stays bad when the fires are low</h2>
-<p>2026 was not a heavy stubble-burning year by the historical record, and the region stayed Poor to Very Poor anyway.</p>
-<p>The apportionment for 27 November, external reporting rather than our own measurement, put vehicles at 32% of Delhi's PM2.5, biomass burning at 22.8%, waste burning at 10.7% and industry at 4.2%, with secondary aerosols the largest remaining share. The meteorological part matters as much: the ventilation index sat at 1,300–1,500 when roughly 6,000 is needed to disperse the same load, with a mixing depth near 1,100 m.</p>
+<p>2026 was not a heavy stubble-burning year by the historical record: Punjab's season fires were about 30% above 2025 by mid-November but roughly 92% below 2020, and down 94% from their peak by 27 November. The region stayed Poor to Very Poor anyway.</p>
+<p>The apportionment for 27 November put vehicles at 32% of Delhi's PM2.5, biomass burning at 22.8%, waste burning at 10.7% and industry at 4.2%, with secondary aerosols the largest remaining share. The meteorological part matters as much: the ventilation index sat at 1,300–1,500 when roughly 6,000 is needed to disperse the same load, with a mixing depth near 1,100 m.</p>
 <p>So the late season is not smoke transport. It is the region's baseline urban and industrial emissions, trapped under stagnant winter air. Fires swing the extreme days; the floor is local. That is also why a model built on upwind transport does well on the swing days and cannot fix the calm ones.</p>
 
 <h2 id="live-map">7. What the live map does</h2>
@@ -177,19 +179,19 @@ uses a ratio rather than the raw number.</p>
   <li><strong>Readings</strong> are the CAMS hourly US AQI from Open-Meteo, fetched for the whole country's city list in one request, and for a single point when you search or tap the map.</li>
   <li><strong>Sources</strong> sit side by side with their own timestamps. When a source has stopped reporting it says "last reported at ...", not reporting since, instead of showing a stale number as if it were current.</li>
   <li><strong>The station row</strong> shows that station's own published index, on the scale aqicn publishes it (the US EPA scale, the same yardstick as the headline number), and which pollutant is driving it, with the distance from the point you picked. Nothing is re-scored: the number is printed as published, so it differs from the headline only because it is a station measurement rather than a model estimate. The feed carries the station's index, not its raw concentrations, so the row shows no microgram figure.</li>
-  <li><strong>The 24-hour slider</strong> steps through the CAMS hourly projection from now to +24 hours. Where the project's own model has a number for the day, it appears under the slider tagged "our model".</li>
+  <li><strong>The 24-hour slider</strong> steps through the CAMS hourly projection from now to +24 hours. The same-day blend gives one number for the whole day, and it sits under the slider tagged "same-day blend", with the formula that produced it.</li>
   <li><strong>Cleanest hour</strong> is read off the same CAMS curve for the next 24 hours. The diurnal shape is reliable (afternoons are cleanest in winter, because the boundary layer is deepest); the exact hour wanders by an hour or two, and rain or a western disturbance breaks it.</li>
   <li><strong>Naming a tapped point</strong> uses BigDataCloud reverse geocoding; search uses Open-Meteo geocoding. Both are free services and occasionally wrong about small places.</li>
 
-  <li><strong>The satellite layers</strong> draw NASA imagery under the map. "True colour" is the daily VIIRS pass, which shows what the ground and cloud looked like from space; "Aerosol" is the VIIRS Deep Blue aerosol depth, which shows how much haze and smoke sits in the whole air column. Both are pictures of a moment, not a measurement of the air you breathe, and both are switched off until you ask for them.</li>
+  <li><strong>The satellite layers</strong> draw NASA imagery under the map. "Satellite photo" is the daily VIIRS pass, which shows what the ground and cloud looked like from space; "Smoke and haze" is the VIIRS Deep Blue aerosol depth, which shows how much haze and smoke sits in the whole air column. Both are pictures of a moment, not a measurement of the air you breathe, and both are switched off until you ask for them.</li>
 
-  <p>Satellite imagery is the honest picture of what a model cannot show: a stubble fire plume crossing a district, or a bank of haze sitting over a whole plain. It is also a poor instrument for a single point. A VIIRS pixel is about 375 m across for fires and 750 m for true colour, which is the standard instrument resolution, the pass is once or twice a day, clouds hide the ground, and aerosol depth measures the column from the ground to space rather than the air at nose height. Read the satellite layer as context for the numbers, never as a substitute for them. Imagery comes from NASA's Global Imagery Browse Services, which serves the same layers NASA Worldview uses.</p>
+  <p>Satellite imagery is the honest picture of what a model cannot show: a stubble fire plume crossing a district, or a bank of haze sitting over a whole plain. It is also a poor instrument for a single point. A VIIRS pixel is about 375 m across for fires and 750 m for true colour, the pass is once or twice a day, clouds hide the ground, and aerosol depth measures the column from the ground to space rather than the air at nose height. Read the satellite layer as context for the numbers, never as a substitute for them. Imagery comes from NASA's Global Imagery Browse Services, which serves the same layers NASA Worldview uses.</p>
 </ul>
 
 <h2 id="bands">8. Reading the bands</h2>
 <p>The numbers are on the US AQI scale. aqi.in prints the same scale under Indian category names, and the two category systems are built on different breakpoints, so treat the second column as a translation rather than a definition.</p>
 <table class="bands">
-  <thead><tr><th>US AQI (standard)</th><th>US category</th><th>aqi.in shows</th><th>What it means outdoors</th></tr></thead>
+  <thead><tr><th>US AQI</th><th>US category</th><th>aqi.in shows</th><th>What it means outdoors</th></tr></thead>
   <tbody>
     <tr><td><span class="chip" style="background:var(--good)"></span>0–50</td><td>Good</td><td>Good</td><td>Fine for everyone.</td></tr>
     <tr><td><span class="chip" style="background:var(--moderate)"></span>51–100</td><td>Moderate</td><td>Satisfactory</td><td>Fine for most; very sensitive people may notice it.</td></tr>
@@ -223,7 +225,7 @@ uses a ratio rather than the raw number.</p>
 <ul>
   <li><strong>Two or more station networks side by side, out of the box.</strong> Only the CAMS model is keyless. WAQI needs a free token (the page takes one, or reads it from a config file), OpenAQ needs a free key, and CPCB's own feed needs a key plus a proxy. Until one is connected the sources panel says so rather than inventing a second number.</li>
   <li><strong>A true worldwide top 10 for every country.</strong> The strip ranks the largest cities we track in the chosen country (about twelve per country, thirty-five in India). That is not every station on earth; a real global ranking needs a global station feed.</li>
-  <li><strong>A 12 or 24-hour forecast from this project's model.</strong> The model predicts one number a day for eight cities. The 24-hour slider is the CAMS hourly projection and is labelled as such; where the model has a number it sits under the slider, tagged "our model".</li>
+  <li><strong>A 12 or 24-hour forecast from this project's model.</strong> The model predicts one number a day for eight cities. The 24-hour slider is the CAMS hourly projection and is labelled as such; the same-day blend for the day sits under it, tagged "same-day blend".</li>
   <li><strong>Station-grade accuracy anywhere.</strong> CAMS is a grid model. If a station reading matters, use a station app or the CPCB portal.</li>
 </ul>
 
@@ -251,7 +253,6 @@ uses a ratio rather than the raw number.</p>
 
 <footer>
   <p>A personal project, not an official monitoring service. The forecast is published each morning; the map refreshes hourly. <a href="index.html">Back to the map</a>.</p>
-  <!-- Repository link: hidden until the project is open-sourced. Set the href and remove the hidden attribute. -->
   <p><a id="repo-link" href="https://github.com/yatintaluja/air-quality-forecast" rel="noopener">Source code on GitHub (MIT)</a></p>
 </footer>
 
@@ -300,7 +301,7 @@ function label(m) {
     + list.map(c => `<tr><td>${esc(c.city)}</td><td>${label(c.model)}</td>`
       + `<td class="n">${c.mae && c.mae !== '-' ? esc(c.mae) : '—'}</td>`
       + `<td class="n">${c.pers && c.pers !== '-' ? esc(c.pers) : '—'}</td></tr>`).join('')
-    + '</tbody></table><p class="small muted">Mean absolute error in AQI points, walk-forward over the stubble seasons. Where the two columns match, the city is on persistence by design.</p>';
+    + '</tbody></table><p class="small muted">Mean absolute error in AQI points, lower is better, walk-forward over the stubble seasons. Where the two columns match, the city is on persistence by design.</p>';
 })();
 </script>
 <script>
