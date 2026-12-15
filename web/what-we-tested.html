@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What we tested · Air Quality Map</title>
+<meta name="description" content="Every test run against the air quality forecast, with the number it produced: what failed, the one construction that earned its place, and where to distrust the forecast.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e8761f'/%3E%3C/svg%3E">
+<meta property="og:type" content="article">
+<meta property="og:title" content="What we tested · Air Quality Map">
+<meta property="og:description" content="Every test run against the forecast, with numbers. Most of them failed.">
+<meta name="theme-color" content="#f1ebdd">
+<script>
+(function(){try{
+  var p=localStorage.getItem('aqi-theme')||'auto';
+  var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
+  var r=document.documentElement;
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
+  r.style.colorScheme=dark?'dark':'light';
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f1ebdd');
+}catch(e){}})();
+</script>
+<style>
+  :root{
+    --paper:#f1ebdd; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
+    --forest:#193b2e; --cream:#fff9e9; --rust:#853b24; --line:#cfc5ad; --ochre:#eec27e;
+    --good:#2f6b46; --moderate:#8a6b1f; --usg:#a8562a; --bad:#8f3220; --verybad:#5f2a45; --haz:#3a1f24;
+    --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow:3px 4px 0 #b29a6f28;
+    --panel:#193b2e; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
+    --accent:#193b2e; --accent-strong:#193b2e; --accent-ink:#fff9e9;
+    --tint:#f6f0df; --rules:#8b795c12; --mapbg:#e7e3d6; --chip-edge:#0000002e;
+  }
+  [data-theme="dark"]{
+    --paper:#12160f; --card:#1b2119; --ink:#e9e3d3; --muted:#a6b09d; --line:#3a4433;
+    --forest:#1c2b21; --cream:#fff9e9; --rust:#d78f68; --ochre:#eec27e;
+    --panel:#1c2b21; --panel-ink:#eae4d4; --panel-line:#ffffff2b; --panel-shadow:#00000055;
+    --accent:#a9c9a1; --accent-strong:#cfe3c6; --accent-ink:#14200f;
+    --tint:#232b20; --rules:#ffffff09; --mapbg:#1a2018; --chip-edge:#ffffff38;
+    --shadow:3px 4px 0 #00000059;
+  }
+
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper) repeating-linear-gradient(0deg,transparent 0 31px,var(--rules) 31px 32px);color:var(--ink);font:1rem/1.65 var(--sans)}
+  a{color:var(--accent);font-weight:600;text-underline-offset:.2em}
+  h1,h2,h3{letter-spacing:-.01em;font-weight:700;line-height:1.25}
+  header.top{background:var(--panel);color:var(--panel-ink);padding:1rem 0;margin-bottom:1.4rem;border-bottom:1px solid var(--panel)}
+  header.top .inner{width:min(68rem,calc(100% - 2rem));margin-inline:auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  header.top .back{color:var(--ochre);text-decoration:none;font-size:.95rem}
+  .themepick{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--panel-line);border-radius:1000px}
+  .themepick button{font:inherit;font-size:.8rem;font-weight:600;min-height:34px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--panel-ink);cursor:pointer}
+  .themepick button:hover{background:#fff9e91f}
+  .themepick button[aria-pressed="true"]{background:var(--panel-ink);color:var(--panel)}
+  header.top .title{font-size:.95rem;color:var(--panel-ink);opacity:.9}
+  main{width:min(46rem,calc(100% - 2rem));margin-inline:auto;padding:0 0 3rem}
+  h1{font-size:clamp(1.7rem,4.5vw,2.2rem);margin:0 0 .5rem}
+  .lede{font-size:1.05rem;color:var(--muted);margin:0 0 1.4rem}
+  h2{font-size:1.3rem;margin:2.2rem 0 .5rem;padding-top:.4rem;scroll-margin-top:1rem}
+  h3{font-size:.78rem;margin:1.4rem 0 .4rem;text-transform:uppercase;letter-spacing:.13em;color:var(--rust)}
+  p{margin:0 0 .8rem}
+  ul,ol{margin:0 0 .9rem;padding-left:1.2rem}
+  li{margin:0 0 .4rem}
+  .toc{display:flex;flex-wrap:wrap;gap:.4rem 1rem;font-size:.9rem;margin:0 0 1.4rem;padding:.8rem 1rem;background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow)}
+  .toc a{text-decoration:none;color:var(--muted)}
+  .toc a:hover{color:var(--accent)}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow);padding:1rem 1.15rem;margin:1rem 0}
+  .box h3{margin-top:0}
+  .formula{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.9rem;line-height:1.9;background:var(--card);border:1px solid var(--line);border-radius:3px;padding:.9rem 1rem;overflow-x:auto;white-space:pre}
+  table.acc td:last-child,table.acc th:last-child{padding-left:1rem}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem}
+  th{text-align:left;font-size:.78rem;text-transform:uppercase;letter-spacing:.13em;color:var(--rust);font-weight:700;padding:0 .5rem .45rem 0;border-bottom:1px solid var(--line)}
+  td{padding:.5rem .5rem .5rem 0;border-bottom:1px solid var(--line);vertical-align:top}
+  td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  td.n{padding-left:1rem}
+  .bands td:first-child{white-space:nowrap}
+  .chip{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:.4rem;vertical-align:middle}
+  .muted{color:var(--muted)}
+  .small{font-size:.9rem}
+  .note{font-size:.9rem;color:var(--muted);border-left:3px solid var(--line);padding-left:.8rem;margin:.9rem 0}
+  .tag{font-size:.75rem;font-weight:700;padding:.1rem .5rem;border-radius:1000px;background:var(--ochre);color:#292316}
+  footer{border-top:1px solid var(--line);margin-top:1.5rem;padding:1rem 0 2rem;color:var(--muted);font-size:.875rem;width:min(46rem,calc(100% - 2rem));margin-inline:auto}
+  @media (max-width:40rem){ h1{font-size:1.6rem} h2{font-size:1.15rem} }
+@media (max-width:620px){
+  table{table-layout:fixed}
+  th,td,td.n,th.n,.bands td:first-child{white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+  .formula,.formula.fit{white-space:pre-wrap;overflow-wrap:anywhere}
+  .cmp th{letter-spacing:0;font-size:.68rem}
+  .cmp th,.cmp td{padding-left:.3rem;padding-right:.3rem}
+}
+</style>
+
+<style>
+  .verdict{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:.15rem .55rem;border-radius:1000px;margin:0 0 .35rem;background:var(--tint);color:var(--rust);border:1px solid var(--line)}
+  .verdict.won{background:var(--accent);color:var(--accent-ink);border-color:transparent}
+  .test{border-top:1px solid var(--line);padding-top:.9rem;margin-top:1.2rem}
+  .test h3{margin-top:0}
+  .num{font-variant-numeric:tabular-nums}
+  figure.chartbox{margin:1.2rem 0 1.4rem;padding:1rem 1rem .7rem;background:var(--card);border:1px solid var(--line);border-radius:3px;box-shadow:var(--shadow)}
+  .formula.fit{font-size:.76rem;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+  figure.chartbox svg{display:block;width:100%;height:auto;max-width:34rem;margin-inline:auto}
+  figure.chartbox figcaption{font-size:.88rem;color:var(--muted);margin-top:.5rem}
+  .chartlabel{font-size:12px;fill:var(--muted)}
+  .chartval{font-size:19px;font-weight:700;fill:var(--ink)}
+  .chartaxis{font-size:11px;fill:var(--muted);letter-spacing:.04em}
+  .spread{font-size:13px;font-weight:700;fill:var(--rust)}
+  table.prov td:first-child{width:32%}
+  table.gaps td:first-child{width:26%}
+  table.cmp td:first-child{width:34%}
+  table.cmp th.n,table.cmp td.n{text-align:right}
+</style>
+
+
+<body>
+<header class="top">
+  <div class="inner">
+    <a class="back" href="index.html">&larr; Back to the map</a>
+    <a class="back" href="how-it-works.html">How the forecast works</a>
+    <span class="themepick" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span>
+  </div>
+</header>
+
+<main>
+<h1>What we tested</h1>
+<p class="lede">Every test run against the forecast, with the number it produced. Most of them failed. One thing came out of it that is worth shipping: a confidence signal that says when to distrust the forecast. In the median city the forecast is 2.18 times worse on the third of days where the two models disagree most.</p>
+
+<div class="box">
+  <h3>The short version</h3>
+  <p>The confidence signal is the one validated output of this work. Two models run on the same day, and the gap between them tracks the error: in the median city the forecast is 2.18 times worse on the third of days where they disagree most than on the third where they agree most. A higher ratio is a stronger signal. Sixty-six of 73 cities carry enough signal to publish it. Seven do not, and publish nothing rather than a weak number.</p>
+  <p>Under it sits the comparison it comes from. Two dense networks give opposite outcomes: the box model wins in dense New York by 11% and loses in Delhi NCR by 60%, so concentration separates the two models and monitor density does not. The 11% is an in-region fit, and it does not survive being carried to a region the box was not fitted on.</p>
+  <p>The rest of the season was mostly failure. The neighbour-observation transport term was rejected, seasonality made every year worse, six weather terms added as corrections did not beat the model in the repository, and a rebuild on open data did not beat it either. One construction did earn its place, on dense networks only: the box model's inflow and ventilation structure. It is not the same thing as the neighbour kernel, and it does not help in north India either.</p>
+</div>
+<p class="note">Two versions are in play on this page. <strong>Model 0.1.0</strong> is the baseline the repository ships, and its numbers are frozen and reproducible. Everything else here is <strong>0.2.0 research</strong>, which has not shipped.</p>
+
+<nav class="toc" aria-label="Contents">
+  <a href="#band">Where to distrust the forecast</a><a href="#compare">The two models side by side</a><a href="#how-to-read">How to read the numbers</a><a href="#failed">What did not work</a><a href="#earned">The one that earned its place</a><a href="#rolling">The rolling check</a><a href="#couldnt">What we could not test</a><a href="#source">One source check</a><a href="#provenance">Where the numbers come from</a>
+</nav>
+
+<h2 id="band">Where to distrust the forecast</h2>
+<p>The forecast publishes one number per city. This section is about the number that should sit beside it: how much less reliable the forecast is expected to be on that day, estimated from how far apart the two models sit on that day. It says nothing about whether the forecast is high or low, and it is not a probability.</p>
+<p>Pooled over the weather-complete subset, 59,982 site-days across 73 cities (8 in north India, 16 in the United States, 49 around New York), the gap between the two models tracks the error with a correlation of 0.67, and the mapping from gap to expected error has a slope of 1.17. City by city it holds as well: median correlation 0.54. Higher is better on both: the correlation says how tightly the gap tracks the error, and the slope says how fast the error grows as the two models separate.</p>
+<p>The size of the effect in the median city: split each city's days into thirds by how far apart the two models were, and the forecast is 2.18 times worse on the third of days where they disagreed most than on the third where they agreed most.</p>
+
+<figure class="chartbox">
+  <svg viewBox="0 0 640 265" role="img" aria-label="Mean absolute error when the two models agree most is 2.11; when they disagree most it is 14.70, about seven times higher.">
+    <text class="chartaxis" x="24" y="20">Error, MAE in &micro;g/m&sup3; (lower is better)</text>
+    <line x1="24" y1="192" x2="616" y2="192" stroke="currentColor" stroke-opacity="0.28" stroke-width="1"/>
+    <rect x="64" y="169" width="104" height="23" rx="2" fill="var(--muted)"/>
+    <text class="chartval" x="64" y="157">2.11</text>
+    <text class="chartlabel" x="64" y="212">Bottom tenth</text>
+    <text class="chartlabel" x="64" y="229">models agree most</text>
+    <rect x="400" y="35" width="104" height="157" rx="2" fill="var(--rust)"/>
+    <text class="chartval" x="400" y="23">14.70</text>
+    <text class="chartlabel" x="400" y="212">Top tenth</text>
+    <text class="chartlabel" x="400" y="229">models disagree most</text>
+    <path d="M168 166 L196 166 L196 38 L224 38" fill="none" stroke="var(--rust)" stroke-width="1.3"/>
+    <text class="spread" x="236" y="70">7&times; the error</text>
+    <text class="chartlabel" x="236" y="88">ten groups,</text>
+    <text class="chartlabel" x="236" y="104">no reversal</text>
+  </svg>
+  <figcaption>Every site-day in ten equal groups by how far apart the two models were. The groups rise in order, correlation 0.67. Dense network, same test: 2.11 at the bottom tenth and 15.51 at the top.</figcaption>
+</figure>
+
+<p>Bottom group, where the models agree most: 2.11. Top group, where they disagree most: 14.70. Across all ten groups the error rises without a single reversal, and the correlation is 0.67. The dense set repeats it, 2.11 to 15.51.</p>
+<p>What that means when you are looking at a number: if the two models are close, the forecast is about as good as this data allows. If they are far apart, the number on the map is a guess between two stories, and the station reading beside it is the thing to check.</p>
+<p>Not every city can carry this. A city publishes a confidence only if it clears two thresholds, both set before the table was built: a correlation of at least 0.30, and a top-to-bottom tercile ratio of at least 1.30. Both are read the same way, higher is better, so a city has to clear them from below. Sixty-six of 73 cities clear both. Seven do not: six with correlations between 0.175 and 0.28 and ratios as low as 1.04, and one dense New York station with two days of history that cannot be fitted at all. Three of the seven are in north India and four are elsewhere. Those seven publish no confidence rather than a weak one.</p>
+<p>One limit matters for how you read this. The confidence was fitted on the repository model's error, and the map will not serve that model everywhere. Of the 66 cities that publish a confidence, 61 are outside north India and will run the repository model, so their confidence describes the model serving them. The other 5 are north India cities that will run the regional model, and for those it is a hypothesis about the regional model rather than a validated statement about it, until the replay lands.</p>
+<p class="note">Not on the map yet. Shipping it means running the box model for every modelled city each morning beside the repository model, publishing the gap with the forecast, and applying the per-city mapping where the thresholds pass. Today the map publishes one number per city, from the regional blend.</p>
+
+<h2 id="compare">The two models, scored side by side</h2>
+<p>This is the evidence under the confidence: both models scored on the same rows, per region, with the winner and the margin. The margin is the box model's error relative to the repository model on the same rows.</p>
+<table class="cmp">
+  <thead><tr><th>Region</th><th class="n">Repository model 0.1.0</th><th class="n">Box model</th><th class="n">Box vs 0.1.0</th></tr></thead>
+  <tbody>
+    <tr><td>Dense New York</td><td class="n">2.67</td><td class="n">2.39</td><td class="n">11% lower</td></tr>
+    <tr><td>Sparse US</td><td class="n">2.66</td><td class="n">2.75</td><td class="n">3.6% higher</td></tr>
+    <tr><td>North India</td><td class="n">16.51</td><td class="n">19.08</td><td class="n">16% higher</td></tr>
+    <tr><td>Delhi NCR</td><td class="n">21.57</td><td class="n">34.47</td><td class="n">60% higher</td></tr>
+  </tbody>
+</table>
+<p class="small muted">MAE in &micro;g/m&sup3;, lower is better. The three regional rows are the weather-complete subset, expanding folds, both models on the same rows. Delhi NCR is scored on its own basis: five city aggregates, 6,867 city-days.</p>
+<p>The dense New York row is an in-region fit, and that matters more than the row does. The box's length scale is fitted on the same network it is scored on. Fit the length scale on the other regions and carry it into dense New York, and the box goes from 2.39 to 3.99 against 3.07 for the repository model, which is 30% worse. So the 11% is what the box does when its length scale is chosen where it is scored. It is not a result that travels to a region the box has not seen, and it should not be quoted as one.</p>
+<p>The finding is in the first and last rows. Two dense networks give opposite outcomes. Dense New York is dense and comparatively clean, and the box wins by 11%. Delhi NCR is dense and high-concentration, and the box loses by 60%. Density does not decide it. Concentration does.</p>
+<p>Three caveats travel with that, and they belong in the same breath rather than in a footnote. Delhi NCR is five city aggregates, not a station network, so density is not really tested there. Leave-one-region-out validation fails: fit the choice on two regions and apply it to the third, and the mean regret is 9.2%, with the held-out region as bad as 15.6% in north India, where the split picks the box and the box loses, and 12.0% in dense New York, where it picks the repository model and the box would have won. So the split is real in the scores while its boundary is not identified: density and concentration are confounded in the sample we hold.</p>
+<p>The region that would settle it is a dense, high-concentration station network. That is not in what we hold today. The box model itself is described in section 2, and the tests that did not work are in section 1.</p>
+
+<h2 id="how-to-read">How to read the numbers</h2>
+<p>Error is mean absolute error (MAE) in &micro;g/m&sup3; of daily mean PM2.5 for a next-day forecast, except where a row says RMSE. Two baselines are used throughout: <strong>same as yesterday</strong>, and <strong>the model in the repository</strong>, which is 0.90 &times; yesterday plus 0.10 &times; CAMS. Lower is better for every error figure and every RMSE below; correlation, coverage and the tercile ratio go the other way, higher is better. Raw error also does not compare across regions: 25 points is a small share of a high-pollution city’s range and most of a clean city’s, which is why a comparison across regions uses a ratio rather than a difference in points.</p>
+<p>The map runs one model everywhere today: the regional three-term blend described on the <a href="how-it-works.html#forecast">how it works page</a>, a city's own last 24 hours, the upwind cities, and a momentum term. A split is coming, and it is an explicit switch: north India cities to the regional model, every other city to the repository model, 0.90 and 0.10. Every comparison on this page is against the repository model.</p>
+<p>Three sets were scored: <strong>sparse</strong>, 24 stations (8 in north India, 16 in the US, September 2022 to November 2026); <strong>dense</strong>, 49 to 54 stations around New York (January 2023 to May 2026); and a <strong>weather-complete subset</strong> of 73 sites and 59,982 site-days. Sets differ slightly from test to test, and each section names the one it was scored on.</p>
+<p>One more thing before comparing any of this with a paper's numbers. Most published air quality models are scored on random splits, where the model can see days and places adjacent to the ones it is scored on. Every result on this page is scored on held-out years rather than a random split, and one weight serves every region rather than each region being fitted on itself. The fixed 0.90 is the released weight and is not refit; the expanding-window column in the rolling check is the one that refits it, and only on years before the year being scored. The gap this makes against a random split is large. In one air quality estimation study, a model that appeared to reach r&sup2; 0.73 fell to 0.09 once the split accounted for how the data are structured. A paper reporting r&sup2; above 0.7 is not necessarily a better model than this one. It may be a kinder test.</p>
+<p class="small muted">Source: <a href="https://doi.org/10.1088/2515-7620/ad2e44" rel="noopener">Validating spatio-temporal environmental machine learning models: Simpson's paradox and data splits</a>, Environmental Research Communications, 2024.</p>
+<p>Every figure is scored against the aqi.in daily series, so read it as how well the forecast tracks a station app like that, not as a claim about absolute pollution. <a href="#source">One source check</a> at the end shows why that distinction matters.</p>
+
+<h2 id="failed">1. What did not work</h2>
+<p>These were tried, scored and dropped. The numbers are what they scored, not an argument against trying them.</p>
+
+<div class="test">
+<span class="verdict">Rejected</span>
+<h3>The neighbour transport term</h3>
+<p>Carry each city's pollution to its neighbours with a kernel that fades over 75 km, and let that term feed the forecast. It is the first thing anyone tries.</p>
+<p>On the sparse set the repository model moved 5.70 to 5.46, a 4.3% gain. The neighbour term moved it 4.5%, the same as a plain region mean. On the dense network the blend gained 9.4% and the neighbour term 6.1%. Three US sites that have neighbours lost 4.1 to 4.8%.</p>
+<p class="note">Why it failed: the neighbourhood was already in the forecast. Adding the kernel counted the same information twice, and in a tight network that made the answer worse rather than better.</p>
+</div>
+
+<div class="test">
+<span class="verdict">Rejected</span>
+<h3>Seasonality</h3>
+<p>Monthly offsets plus a two-harmonic day-of-year curve, fitted per station with whole years held out, so the fit could not see the year it was scoring.</p>
+<p>India went from 16.51 to 16.53. The US went from 2.64 to 2.66. The dense set went from 2.65 to 2.66. Every year-blocked number came out worse, and a random 70/30 split, which is kinder to a seasonal fit, gave no gain either. The harmonics were unstable on the Indian series.</p>
+</div>
+
+<div class="test">
+<span class="verdict">No gain</span>
+<h3>Weather as extra inputs</h3>
+<p>Add six weather terms to the model in the repository as corrections: log mixing height, precipitation, shortwave radiation, relative humidity, dewpoint depression and wind. Each one alone, all six together, and each one dropped in turn, every configuration fitted with whole years held out.</p>
+<p>Nothing beat the blend. In north India the best single term was relative humidity at half a percent, and wind cost 1.8%. All six together came in at 16.99 against 16.87 for the blend. On the dense network the best single term was mixing height at 0.6%, wind cost 1.6%, and all six came in at 2.74 against 2.67. Those baselines belong to this run's own weather-complete subset, so they are not the figures in the seasonality test above and should not be read against them.</p>
+<p>Mixing height was the most informative of the six. Dropping it cost 4.5% on the dense set and 0.4% in the US. Wind was the least useful of the six.</p>
+<p class="note">This is the test that makes the box model worth reading. Same weather files, two constructions, opposite results. As extra inputs on top of the blend, weather adds nothing. Inside the box's ventilation term, where it multiplies yesterday's concentration as a loss factor, the same weather is part of the construction that earned its place on the dense network. The difference is not the data. It is where the data sits.</p>
+</div>
+
+<div class="test">
+<span class="verdict">Kept as a direction, not a result</span>
+<h3>One weight for every city</h3>
+<p>The model in the repository puts a single weight on yesterday's reading, everywhere.</p>
+<p>On the sparse set, one global weight of 0.90 gives a 4.3% gain pooled. North India gets 2.0% on that set and the US gets 7.5%. The US on its own would pick 0.80 and gain 10.4%; India on its own would pick 0.90. The worst single site, S05, loses 3.3%. Every figure in this block is on the sparse set.</p>
+<p class="note">So the single weight is a compromise between regions, and in north India it is barely ahead. That is the reason the Indian result is thin, not a bug in the blend.</p>
+</div>
+
+<div class="test">
+<span class="verdict">Do not switch</span>
+<h3>A rebuild on open data only</h3>
+<p>Drop every paid or private input and rebuild the model on open sources alone, so the whole thing could be published and rerun by anyone.</p>
+<p>Every open-data variant scored worse than the shipped model, or the same, on every set. There is no number here that would justify switching, so the shipped model stays.</p>
+</div>
+
+<div class="test">
+<span class="verdict">It loses here</span>
+<h3>The box model in north India</h3>
+<p>The construction described in the next section, scored on the same data as everything else. It does not work everywhere.</p>
+<p>On the sparse set: same as yesterday 16.50, repository model 16.18, box model 19.31, which is 17% worse than same as yesterday. With retention fixed at 1 it is 20.52. In north India its fitted coefficients are not physical, with retention coming out at 4.05. That is the honest way of saying the box does not describe the place.</p>
+<p class="small muted">These are the ablation rows, scored on the sparse set. The side-by-side table above puts both models on the weather-complete subset, which is why its numbers differ slightly.</p>
+</div>
+
+<div class="test">
+<span class="verdict">Rejected by the fit</span>
+<h3>The over-ventilation hypothesis</h3>
+<p>The non-physical retention in north India, 4.05, pointed at an explanation: the box over-ventilates in dirty air, and the fit inflates retention to compensate. So let the ventilation loss fall as concentration rises, with one exponent to fit, and see whether retention comes back near one and the box stops losing in dirty air. Both had to move together for it to be a mechanism rather than a fitted artefact.</p>
+<p>One parameterisation, 5 exponent values by 6 length scales per fit, with the other three coefficients solved inside each cell. The exponent went to zero in every region and every fold, which recovers the original box exactly. Year-blocked: north India 18.94 against 16.87 for the repository model, the US 2.75 against 2.66, dense New York 2.39 against 2.67. Nothing moved, in either direction.</p>
+<p class="note">So the over-ventilation explanation is not supported by this parameterisation, and the non-physical retention in north India stays an unexplained symptom rather than the start of an explanation. Carried to a held-out region the box is worse still: 3.99 against 3.07 in dense New York.</p>
+</div>
+
+<div class="test">
+<span class="verdict">Not a like-for-like comparison</span>
+<h3>What a full emission inventory buys</h3>
+<p>Why north India fails is easier to see against the best system that works there. The GMD Decision Support System for Delhi runs WRF-Chem, a fully coupled chemistry transport model, fed by a gridded emission inventory of anthropogenic sources. For the post-monsoon and winter seasons of 2021 and 2022 it reports AQI accuracy up to 80% from day 1 to day 5 of the forecast, with a false alarm ratio around 20%, and best where the AQI is above 300.</p>
+<p>This model holds about 2% skill in north India. That gap is not a puzzle about method. The DSS starts from an inventory of every source sector in the city, which is the input this model does not have and cannot build from station readings. It is a different class of model on a different class of input, and nothing here suggests this approach could reach it.</p>
+<p class="small muted">Source: <a href="https://gmd.copernicus.org/articles/17/2617/2024/gmd-17-2617-2024.html" rel="noopener">Decision Support System version 1.0 (DSS v1.0) for air quality management in Delhi, India</a>, Geoscientific Model Development, 2024.</p>
+</div>
+
+<div class="test">
+<span class="verdict">Partial answer</span>
+<h3>More monitors as the explanation</h3>
+<p>If error simply tracked how many monitors a city has, then adding stations would fix the model, and the failure would be a data problem rather than a modelling one.</p>
+<p>Pooled across 73 sites, skill does track coverage: correlation +0.62 with monitors within 100 km, +0.66 within 300 km, and &minus;0.21 with distance to the nearest monitor. Higher is better throughout here, so the negative figure against distance means the error falls as the nearest monitor gets closer. In the US it holds up (+0.51 with monitors within 100 km, +0.65 with neighbourhood coverage). Within the dense New York network the same two correlations are +0.29 and &minus;0.45. In north India it does not: 8 sites, correlation &minus;0.32, and the model still holds about 2% skill with 8 stations inside 200 km.</p>
+<p class="note">So coverage explains the US result and does not explain the Indian one. Adding stations there would not close the gap on its own.</p>
+</div>
+
+<div class="test">
+<span class="verdict">Where it breaks</span>
+<h3>North India is a different problem, not a harder one</h3>
+<p>In the United States, skill tracks monitor density: the more monitors a city has within 100 km, the better its forecast, at a correlation of +0.51, and +0.65 with neighbourhood coverage, where higher is better in both cases. That is also where the box model's one good result comes from. On the dense New York network it beats same as yesterday by 22%, with the length scale fitted on the same network it is scored on, which is the condition the comparison section states in full.</p>
+<p>In north India the relation breaks. Eight stations sit inside 200 km and skill is uncorrelated with density, at &minus;0.32. The same box model loses 17% there against same as yesterday, and its fitted retention coefficient comes out at 4.05, which is not physical: the box is being asked to describe something it does not contain.</p>
+<p>The movement is not the same movement. An apportionment for 27 November put vehicles at 32% of Delhi's PM2.5, biomass burning at 22.8%, waste burning at 10.7% and industry at 4.2%, with secondary aerosols the largest remaining share. Nothing in the model separates secondary formation from primary smoke: it sees yesterday's concentration, the CAMS forecast and weather.</p>
+<p>So a model tuned on dense Western networks does not transfer here. The next real gain in north India is emissions data, not another regression.</p>
+</div>
+
+<h2 id="earned">2. The one thing that earned its place</h2>
+<p>Put a box around a city. Yesterday's concentration decays as clean air is mixed in and blown through. The region's background air flows into the box at the same rate it flushes. Local emissions add a share that dilutes with the depth of the mixed layer. One line, five terms, and a fit on the rest.</p>
+<div class="formula fit">C(t+1) = a &middot; C(t) &middot; exp(&minus;86400 &middot; (Vd/H + u/L)) + E &middot; (500/H) + d &middot; (u/L) &middot; Cin &middot; 86400</div>
+<p>On the dense network it beat both baselines: same as yesterday 3.38, repository model 3.07, box model 2.64. That is 22% better than same as yesterday, and better than the blend. That number comes with a condition attached, and it belongs here rather than in a footnote: the box's length scale is fitted on the same dense network it is scored on. Fit the length scale on the other regions and carry it into dense New York, and the box is 3.99 against 3.07 for the repository model, 30% worse. The dense win is an in-region fit and it does not travel. On the sparse US set it is 2.82, against 3.02 for same as yesterday and 2.79 for the repository model, so it is ahead of same as yesterday and a hair behind the blend. In north India it loses, as the test above shows.</p>
+<p class="small muted">These are the ablation rows on the sparse and dense sets. The side-by-side table at the top of the page scores both models on the weather-complete subset, which is why its numbers differ.</p>
+<p>The dense win does not rest on a free coefficient. Fix retention at 1, so the physics carries it with nothing fitted, and the dense network still gains 16.6% (2.82), the US loses 2.0% (3.08) and India loses 24.4% (20.52).</p>
+<p>Why it works is the structure rather than the inputs. The weather block above shows the same six terms adding nothing as corrections on the blend. Put them inside the ventilation term, where they multiply yesterday's concentration as a loss factor, and the same weather is part of the construction that beats both baselines on a dense network.</p>
+<p>The inflow term is what carries it. Remove the advection term and RMSE goes from 4.91 to 6.42 on the US set, 5.34 to 6.54 on the dense set, and 85.57 to 87.32 in India. The emission term adds almost nothing: remove it and RMSE moves 4.91 to 5.14 on the US set, 5.34 to 5.38 on the dense set, and 85.57 to 86.35 in India. Once yesterday's reading is in the model, the emission scaling is not doing work.</p>
+<div class="box">
+  <h3>Where it stands, and what it is not</h3>
+  <p>It is kept as a comparator, not published as the forecast. The map still shows the regional blend, not this one.</p>
+  <p>This is <strong>not</strong> the neighbour term rejected above. That one moves pollution between cities with a distance kernel, and it failed. This one pulls the regional background into a single city at the rate the box flushes, and it earned its place on dense networks only, not in north India. The two are different constructions and should not be read as one result.</p>
+</div>
+
+<h2 id="rolling">3. The rolling check</h2>
+<p>Month by month, with the weight refitted only on years before the month being tested, so every number is out of sample. The three numeric columns are MAE in &micro;g/m&sup3;, lower is better.</p>
+<table>
+  <thead><tr><th>Region</th><th class="n">Same as yesterday</th><th class="n">Fixed 0.90</th><th class="n">Expanding window</th><th>Months worse than yesterday</th></tr></thead>
+  <tbody>
+    <tr><td>North India</td><td class="n">16.82</td><td class="n">16.51</td><td class="n">16.58</td><td>8 of 22. Worst: Sep 2025, 15.9% worse; Aug 2025, 14.3%; Jan 2026, 8.4%</td></tr>
+    <tr><td>United States</td><td class="n">2.87</td><td class="n">2.66</td><td class="n">2.58</td><td>1 of 24</td></tr>
+    <tr><td>Dense New York</td><td class="n">2.97</td><td class="n">2.67</td><td class="n">2.62</td><td>1 of 24, Sep 2024 at 6.4%</td></tr>
+    <tr><td>All pooled</td><td class="n">4.20</td><td class="n">3.91</td><td class="n">3.89</td><td>18 of 112 rows: 10 region rows (8 India, 1 US, 1 dense) and 8 of the 42 pooled rows</td></tr>
+  </tbody>
+</table>
+<p>In north India the model is worse than same as yesterday in 8 of 22 region-months. In the US and the dense network it is worse in 1 month of 24. That asymmetry is the whole story of this model in one table.</p>
+<p>On the weight itself: the in-sample optimum is 0.85 pooled, 0.925 in India, 0.78 in the US and 0.83 on the dense set. Shipping 0.90 costs 0.03 MAE pooled, 3.944 against 3.911, which is 0.8%. Chosen year by year on the years before it, the weight comes out 0.84, 0.82, 0.83 and 0.84, and the published figure is that expanding-window one, 3.89. It is effectively identical to a fixed 0.90, so nothing on the page depends on the in-sample fit.</p>
+<p class="note">One trap worth naming: fit the weight by least squares instead of by MAE and it comes out 0.21 in India, which is wrong and wrecks the error. Fit on the measure you are judged by.</p>
+
+<h2 id="couldnt">4. What we could not test, and why</h2>
+<p>These are open questions. Each one is here because it is the kind of gap a reader should know about.</p>
+
+<div class="test">
+<span class="verdict">No-op on this network</span>
+<h3>Terrain-damped transport</h3>
+<p>Damp the neighbour transport where a ridge sits between two stations, using the elevation difference as a proxy for the barrier, with a land and sea mask. A ridge should slow the exchange of air between two places.</p>
+<p>It cannot be tested on the stations we hold. Only 28 station pairs sit within 300 km in the sparse set, the largest elevation difference between any two of them is 103 m with a median of 18 m, and the two genuinely high stations have no neighbour within 300 km at all. Damping at 200, 500 and 1,000 m scales scores identically to the undamped term, to four decimal places.</p>
+<p class="note">There is no ridge between any two stations, so there is nothing to damp. This is a limit of the network, not a verdict on the mechanism. On a network with real ridges it is still an open question.</p>
+</div>
+
+<table class="gaps">
+  <thead><tr><th>Item</th><th>Where it stands</th></tr></thead>
+  <tbody>
+    <tr><td>A five-year seasonal claim</td><td>On the US side, pulling EPA AQS 2016 to 2020 for our 16 US stations gives six at essentially complete daily coverage, two near complete, six with five years at a one-in-three-day cadence, and two that do not clear five years. So the US seasonal test can run on 14 stations over five years, with that sampling caveat. India cannot run yet: the longest continuous run there is 80 to 274 days across a 4.2-year span, and the gap may be the source itself.</td></tr>
+    <tr><td>The CPCB licence position</td><td>No open licence was found for CPCB direct. OpenAQ's terms require upstream compliance and give no assurance. data.gov.in's GODL covers NDSAP datasets, and CPCB's real-time AQI is published there (catalogue dated 2016, updated 2025). Whether a station-level series with history sits under it has not been established.</td></tr>
+    <tr><td>Static data, and the one live candidate</td><td>Only elevation difference and a land and sea mask reduce to something that modifies flow between stations, and on this network elevation is a measured no-op. Forest cover, construction, transit, urban extent, population and vehicle counts are either static and already absorbed by a city's own history, or have no public station-scale dataset. The one live candidate is active fire from VIIRS at 375 m daily: it varies day to day, and it is the input that could carry the episode-to-episode swings the model misses. It has not been tested yet, and it is not dismissed.</td></tr>
+  </tbody>
+</table>
+
+<h2 id="source">5. One source check that changed how we read the data</h2>
+<p>aqi.in against the CPCB bulletin, over 29 days: aqi.in runs 159 NAQI above the bulletin on average, and its daily series has 8 days above 500, with a maximum of 690. That is not an official-scale number for a daily mean.</p>
+<p>So nothing on this site labels that series official, and the forecast is scored in that frame rather than presented as a CPCB number. Every accuracy figure on this page, and on the <a href="how-it-works.html#accuracy">how it works page</a>, is how well the forecast tracks that station app, not absolute pollution.</p>
+
+<h2 id="provenance">6. Where the numbers come from</h2>
+<table class="prov">
+  <thead><tr><th>What</th><th>Where</th></tr></thead>
+  <tbody>
+    <tr><td>The confidence signal</td><td>Per-city confidence table, 73 cities, thresholds 0.30 correlation and 1.30 ratio, both higher is better, set before the table was built</td></tr>
+    <tr><td>The side-by-side comparison and the region holdout</td><td>Both models on the same rows, weather-complete subset, expanding folds; Delhi NCR scored on five city aggregates</td></tr>
+    <tr><td>The transport, box, ceiling, weight and season tests</td><td>Station history for 78 sites, scored on the sparse, dense and pooled sets</td></tr>
+    <tr><td>The monthly series and the expanding window</td><td>Monthly error series, with the weight refitted year by year</td></tr>
+    <tr><td>The open-data retrain</td><td>Open-data retrain study, 15 December 2026</td></tr>
+    <tr><td>The source check</td><td>aqi.in dashboard against CPCB bulletin PDFs, 29-day comparison, 15 December 2026</td></tr>
+    <tr><td>The coverage numbers</td><td>Per-site audit of the longest continuous run in each record</td></tr>
+    <tr><td>The published comparisons</td><td><a href="https://gmd.copernicus.org/articles/17/2617/2024/gmd-17-2617-2024.html" rel="noopener">Decision Support System v1.0 for air quality management in Delhi</a>, Geoscientific Model Development, 2024. <a href="https://doi.org/10.1088/2515-7620/ad2e44" rel="noopener">Validating spatio-temporal environmental machine learning models: Simpson's paradox and data splits</a>, Environmental Research Communications, 2024.</td></tr>
+    <tr><td>The length-scale transfer and the over-ventilation test</td><td>Length scale fitted on the other regions and applied to the held-out region; concentration-dependent ventilation with one fitted exponent, 5 exponents by 6 length scales, year-blocked and leave-one-region-out</td></tr>
+    <tr><td>The weather block table</td><td>Weather block run over the same station sets</td></tr>
+    <tr><td>Weather inputs</td><td>Open-Meteo archive for boundary layer height, precipitation, shortwave, temperature, dewpoint, relative humidity and 10 m wind, checked against the station table by latitude and longitude before use.</td></tr>
+    <tr><td>Licences</td><td>open-meteo.com/en/license (CC BY 4.0), EPA AQS (public domain), data.gov.in GODL gazette of 10 February 2017, OpenAQ terms</td></tr>
+  </tbody>
+</table>
+<p class="small muted">Everything on this page is offline scoring on stored data.</p>
+
+<footer>
+  <p>A personal project, not an official monitoring service. <a href="index.html">Back to the map</a>, or read <a href="how-it-works.html">how the forecast works</a>.</p>
+  <p><a id="repo-link" href="https://github.com/yatintaluja/air-quality-forecast" rel="noopener">Source code on GitHub (MIT)</a></p>
+</footer>
+</main>
+<script>
+(function(){
+  var KEY='aqi-theme';
+  function pref(){try{return localStorage.getItem(KEY)||'auto';}catch(e){return 'auto';}}
+  function eff(p){p=p||pref();return p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;}
+  function apply(){
+    var p=pref(),e=eff(p),r=document.documentElement;
+    r.setAttribute('data-theme',e);r.setAttribute('data-theme-pref',p);r.style.colorScheme=e;
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#12160f':'#f1ebdd');
+    document.querySelectorAll('#theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===p));});
+  }
+  document.querySelectorAll('#theme button').forEach(function(b){
+    b.addEventListener('click',function(){try{localStorage.setItem(KEY,b.dataset.theme);}catch(e){}apply();});
+  });
+  var q=matchMedia('(prefers-color-scheme: dark)');
+  if(q.addEventListener)q.addEventListener('change',function(){if(pref()==='auto')apply();});
+  apply();
+})();
+</script>
+</body>
+</html>
