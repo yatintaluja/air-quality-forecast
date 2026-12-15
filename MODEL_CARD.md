@@ -33,7 +33,8 @@ found nothing that survived out-of-sample testing.
 ## Validation
 
 Two regions, 24 sites, 21,415 site-days. Skill is the percentage improvement in mean absolute error
-over persistence (forecast = yesterday's value).
+over persistence (forecast = yesterday's value). Lower is better for the error figures; higher is
+better for skill.
 
 | region | sites | days | persistence MAE | model MAE | skill |
 | --- | --- | --- | --- | --- | --- |
