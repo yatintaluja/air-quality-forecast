@@ -1,5 +1,12 @@
 # Publishing
 
+**What actually happened, on 2026-12-15.** The public repository was created from this one with
+GitHub's "use this template" flow rather than the git steps in section 3, because no push credential
+was available and authorizing one needed the owner's second factor. The template flow copies the tree
+at the default branch into a new repository as a single commit with no history, which is the outcome
+section 3 aims at. The repository was renamed first, exactly as section 2 says. Both routes are kept
+below: the template route is the one to use when there is no token, and the git route when there is.
+
 The public repository is published from a fresh history whose first commit is the tree at v1.0.0. This
 repository, `yatintaluja/air-quality-forecast`, stays private and remains the archive of record: it
 keeps the whole history, including the initial import, so nothing is discarded.
