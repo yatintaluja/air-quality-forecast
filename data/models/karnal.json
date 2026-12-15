@@ -4,12 +4,37 @@
   "adopted": "2026-11-27",
   "frame": "aqi.in US AQI scale (reads ~1.3x the CPCB reference station)",
   "formula": "pred = 0.7 * k_lag + 0.3 * min(upwind_lag, k_lag + U_CAP) + 0.2 * (upwind_eff - upwind_eff_prev_day)",
-  "weights": { "k_lag": 0.7, "upwind_lag": 0.3, "upwind_momentum": 0.2 },
+  "weights": {
+    "k_lag": 0.7,
+    "upwind_lag": 0.3,
+    "upwind_momentum": 0.2
+  },
   "U_CAP": 100,
-  "upwind_cities": ["Ludhiana", "Amritsar", "Jalandhar", "Patiala"],
-  "context_features": ["frac_punjab", "vent", "night_blh", "firms_fire_counts"],
-  "backtest": { "dataset": "data/dataset_v3.csv", "seasons": "Oct 15 - Nov 30, 2021-2026", "days": 258, "mae": 25.62, "spike_day_mae": 63.5 },
-  "live_record": { "window": "2026-11-11 to 2026-11-25", "days": 15, "mae": 35, "category_accuracy": "10-11 of 15" },
+  "upwind_cities": [
+    "Ludhiana",
+    "Amritsar",
+    "Jalandhar",
+    "Patiala"
+  ],
+  "context_features": [
+    "frac_punjab",
+    "vent",
+    "night_blh",
+    "firms_fire_counts"
+  ],
+  "backtest": {
+    "dataset": "data/dataset_v3.csv",
+    "seasons": "Oct 15 - Nov 30, 2021-2026",
+    "days": 258,
+    "mae": 25.62,
+    "spike_day_mae": 63.5
+  },
+  "live_record": {
+    "window": "2026-11-11 to 2026-11-25",
+    "days": 15,
+    "mae": 34.7,
+    "category_accuracy": "right band on 10 of the 14 scored days"
+  },
   "validation_log": "data/validation_log.csv",
   "notes": "See MODEL_CARD.md for the full validation, weekly live-review log, the 2026-11-29 error-reduction study (10 walk-forward candidates, none beat v3.1 beyond noise), and the 2026-11-29 multi-city study. v4 (fixed walk-forward-validated blends for the 7 other receptor cities, see data/per_city_model.csv and daily_forecast_v4.py) shipped 2026-11-29; Karnal stays v3.1 unchanged."
 }
