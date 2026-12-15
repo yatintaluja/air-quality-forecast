@@ -1,2 +1,2 @@
 # Development and CI only. The project itself has no runtime dependencies.
-ruff==0.8.6
+ruff==0.17.7
