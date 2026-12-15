@@ -1,0 +1,62 @@
+{
+  "city": "Karnal",
+  "about": "Every figure the site publishes for this city, with the window it was measured on and the definition of the metric. Reproducible from the files named; where the source is a log that is not published, the entry says so.",
+  "entries": [
+    {
+      "figure": "backtest model MAE",
+      "value": 25.62,
+      "unit": "AQI points",
+      "window": "258 stubble-season days, Oct 15 - Nov 30, 2021-2026",
+      "definition": "mean absolute error of the v3.1 formula against the same day's reading",
+      "reproduce": "python3 evaluate.py data/dataset_v3.csv",
+      "direction": "lower is better"
+    },
+    {
+      "figure": "backtest persistence MAE",
+      "value": 28.43,
+      "unit": "AQI points",
+      "window": "same 258 days",
+      "definition": "mean absolute error of yesterday's reading as the forecast",
+      "reproduce": "same command, persistence line",
+      "direction": "lower is better"
+    },
+    {
+      "figure": "stable days",
+      "value": 12.8,
+      "unit": "AQI points",
+      "n": 183,
+      "share_of_days": 0.709,
+      "window": "same 258 days",
+      "definition": "days where |observed - forecast| is 30 AQI points or less; MAE within that class",
+      "reproduce": "same command, error decomposition",
+      "direction": "lower is better"
+    },
+    {
+      "figure": "turn-down days",
+      "value": 40.7,
+      "unit": "AQI points",
+      "n": 41,
+      "window": "same 258 days",
+      "definition": "days where the observed value is 30 or more below the forecast; MAE within that class",
+      "direction": "lower is better"
+    },
+    {
+      "figure": "surge days",
+      "value": 76.3,
+      "unit": "AQI points",
+      "n": 34,
+      "window": "same 258 days",
+      "definition": "days where the observed value is 30 or more above the forecast; MAE within that class",
+      "direction": "lower is better"
+    },
+    {
+      "figure": "live record",
+      "value": 34.7,
+      "unit": "AQI points",
+      "window": "2026-11-11 to 2026-11-25, 15 forecast days",
+      "definition": "mean absolute error of the forecast published each morning against the same day's reading; right band on 10 of the 14 scored days",
+      "source": "data/models/karnal.json live_record; the daily log is not stored in the repository, so this row is documented rather than recomputable",
+      "direction": "lower is better"
+    }
+  ]
+}
