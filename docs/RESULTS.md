@@ -15,7 +15,8 @@ One weight, fitted on every site together: **w = 0.90**.
 | United States | 16 | 17,110 | 2.98 | 2.76 | +7.5% |
 | overall | 24 | 21,415 | 5.70 | 5.46 | +4.3% |
 
-Units: ug/m3. Skill = (persistence MAE - model MAE) / persistence MAE.
+Units: ug/m3. Lower is better for both error columns (persistence MAE, model MAE); higher is better
+for skill. Skill = (persistence MAE - model MAE) / persistence MAE.
 
 CAMS alone is far worse than persistence: 34.66 vs 16.50 in North India, 4.60 vs 2.98 in the United
 States. The global model earns only a small weight. That is the honest shape of this model: a
@@ -37,6 +38,29 @@ and costs nothing measurable in the Indian region.
 Adding a region-specific neighbour term is documented in CASE_STUDY_transport.md. Short version: it
 adds about one point pooled in the Indian region, rescues one site from negative skill, and costs 1.4
 points in the United States. It does not transfer, which is why it is not shipped.
+
+## How north India differs from the global case
+
+This is a different problem, not a harder one.
+
+In the United States, skill tracks monitor density: the denser the network, the better a dense-network
+model does, and on a dense network like New York that box model beats the repository blend by 22.0%
+(MAE 2.64 against 3.07). In north India the relation breaks. Eight stations sit inside 200 km, skill is
+uncorrelated with density (r = -0.32), and the same box model loses 17.0% (MAE 19.31 against 16.18),
+with a retention coefficient that is not physical there (a = 4.05). The figures are
+[MODEL_DIGEST.md](MODEL_DIGEST.md) row 4 (box model, region holdout) and row 7 (network ceiling), and
+section 6 of [PAPER.md](PAPER.md).
+
+The movement in this region is driven by secondary aerosol and biomass burning, which together are
+roughly half the winter mass, and neither is an input this model has. The source apportionment
+literature and the one operational system that scores well in the region both point the same way.
+
+So a model tuned on dense Western networks does not transfer to this regime, and the next real gain
+here is emissions data rather than another regression.
+
+Direction, as everywhere in these docs: lower is better for error, higher is better for skill. Raw
+error is not comparable across regions either, which is why the cross-region comparison above uses a
+ratio: 25 points is a small share of a high-pollution city's range and most of a clean city's.
 
 ## Caveats
 
