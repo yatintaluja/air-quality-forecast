@@ -8,7 +8,7 @@
       "unit": "AQI points",
       "window": "258 stubble-season days, Oct 15 - Nov 30, 2021-2026",
       "definition": "mean absolute error of the v3.1 formula against the same day's reading",
-      "reproduce": "python3 evaluate.py data/dataset_v3.csv",
+      "reproduce": "python3 evaluate.py data/dataset_v3.csv (258 days, 15 Oct to 30 Nov, 2021-2026)",
       "direction": "lower is better"
     },
     {
@@ -29,7 +29,8 @@
       "window": "same 258 days",
       "definition": "days where |observed - forecast| is 30 AQI points or less; MAE within that class",
       "reproduce": "same command, error decomposition",
-      "direction": "lower is better"
+      "direction": "lower is better",
+      "bias": -4.7
     },
     {
       "figure": "turn-down days",
@@ -38,7 +39,8 @@
       "n": 41,
       "window": "same 258 days",
       "definition": "days where the observed value is 30 or more below the forecast; MAE within that class",
-      "direction": "lower is better"
+      "direction": "lower is better",
+      "bias": 38.2
     },
     {
       "figure": "surge days",
@@ -47,16 +49,19 @@
       "n": 34,
       "window": "same 258 days",
       "definition": "days where the observed value is 30 or more above the forecast; MAE within that class",
-      "direction": "lower is better"
+      "direction": "lower is better",
+      "bias": -76.3
     },
     {
       "figure": "live record",
-      "value": 34.7,
+      "value": 34.73,
       "unit": "AQI points",
       "window": "2026-11-11 to 2026-11-25, 15 forecast days",
-      "definition": "mean absolute error of the forecast published each morning against the same day's reading; right band on 10 of the 14 scored days",
-      "source": "data/models/karnal.json live_record; the daily log is not stored in the repository, so this row is documented rather than recomputable",
-      "direction": "lower is better"
+      "definition": "mean absolute error of the forecast published each morning against the same day's reading; bias is the mean of forecast minus observed; right band on 10 of the 14 scored days",
+      "source": "data/models/karnal.json live_record; the daily log is held outside this repository, so this row is documented rather than recomputable from the tree",
+      "direction": "lower is better",
+      "bias": 14.2,
+      "n": 15
     }
   ]
 }
