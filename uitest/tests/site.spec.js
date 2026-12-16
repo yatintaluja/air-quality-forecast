@@ -67,18 +67,27 @@ test('theme switch holds across a reload and auto follows the system', async ({ 
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
-test('each satellite layer draws', async ({ page }) => {
+test('each satellite layer draws, on the newest day NASA has published', async ({ page }) => {
   const log = await open(page);
+  const today = new Date().toISOString().slice(0, 10);
+  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const niceYesterday = new Date(yesterday + 'T00:00:00Z')
+    .toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
   await page.locator('#layers button[data-layer="colour"]').click();
   await expect(page.locator('#layers button[data-layer="colour"]')).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => log.gibs.filter((u) => u.includes('TrueColor')).length).toBeGreaterThan(0);
   await expect(page.locator('#satnote')).toBeVisible();
   await expect(page.locator('#satnote')).toContainText('true colour');
+  // the fixture has nothing published for today, so the layer steps back a day and names that day
+  await expect.poll(() => log.gibs.filter((u) => u.includes('TrueColor') && u.includes(today)).length).toBeGreaterThan(0);
+  await expect(page.locator('#satnote')).toContainText(niceYesterday);
+  await expect.poll(() => log.gibs.filter((u) => u.includes('TrueColor') && u.includes(yesterday) && /\d+\/\d+\/\d+\.jpeg$/.test(u)).length).toBeGreaterThan(0);
 
   await page.locator('#layers button[data-layer="aerosol"]').click();
   await expect.poll(() => log.gibs.filter((u) => u.includes('AOD_Deep_Blue')).length).toBeGreaterThan(0);
   await expect(page.locator('#satnote')).toContainText('aerosol');
+  await expect(page.locator('#satnote')).toContainText(niceYesterday);
 
   await page.locator('#layers button[data-layer="clean"]').click();
   await expect(page.locator('#layers button[data-layer="clean"]')).toHaveAttribute('aria-pressed', 'true');
