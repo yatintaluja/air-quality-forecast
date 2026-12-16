@@ -8,6 +8,16 @@ Entries before 1.0.0 are written from the project record, not from tags: the rep
 pushed on 2026-11-29, so the work before that arrives in its initial import. From 1.0.0 on, each
 release is tagged and this file is written as the work lands.
 
+## 1.0.4 - 2026-12-17
+
+- The active-fires layer now says what it is: a fixed snapshot, with the date it was generated, rather
+  than a note that reads like a live feed. The FIRMS window wording stays, so the note still says which
+  24 hours the detections cover. The snapshot is refreshed by hand, so the note no longer waits for an
+  age threshold before admitting it.
+- The sources card no longer draws an empty API-key box for a source that is not connected. OpenAQ is
+  not connected on the public page, so its row is not rendered; what OpenAQ is stays in the sources
+  list and in how-it-works. The same applies to the station row if the WAQI token is ever missing.
+
 ## 1.0.3 - 2026-12-16
 
 - The satellite and smoke-and-haze layers no longer ask for a date NASA has not published yet. GIBS
