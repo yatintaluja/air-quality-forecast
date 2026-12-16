@@ -155,14 +155,14 @@ table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem
 <table class="acc">
   <thead><tr><th>Test</th><th class="n">Mean error</th><th>Notes</th></tr></thead>
   <tbody>
-    <tr><td>Backtest, 258 stubble-season days, 2021–2026, leave-one-year-out</td><td class="n">~25</td><td>vs ~28 for "today = yesterday"</td></tr>
+    <tr><td>Backtest, 258 stubble-season days, 2021–2026, leave-one-year-out</td><td class="n">~26</td><td>vs ~28 for "today = yesterday"</td></tr>
     <tr><td>Live, 11–25 Nov 2026, forecast each morning before the day</td><td class="n">34.7</td><td>over 15 forecast days, right band on 10 of the 14 scored</td></tr>
     <tr><td>Stable days (about 71% of days)</td><td class="n">12.8</td><td>near the practical floor for morning-only data</td></tr>
     <tr><td>Days that turn down</td><td class="n">40.7</td><td>mostly over-prediction</td></tr>
     <tr><td>Days that surge</td><td class="n">76.3</td><td>the honest weak spot</td></tr>
   </tbody>
 </table>
-<p class="small muted">The stable, turn-down and surge rows split days by how far the observed value sat from the forecast: turn-down is more than 30 points below the forecast, surge more than 30 above, and stable the days in between. The observed values behind the live row are not stored in the repository, so that row cannot be recomputed from it.</p>
+<p class="small muted">The stable, turn-down and surge rows split days by how far the observed value moved from yesterday's: turn-down is more than 30 points below yesterday, surge more than 30 above, and stable the days in between. The observed values behind the live row are not stored in the repository, so that row cannot be recomputed from it.</p>
 <p>Two rows are what a reader feels. On a stable day, about 71% of days, the miss is about 13 AQI points, which usually leaves a reading in the band it started in. On a surge day it is about 77, which can move a reading two bands. So the forecast is worth trusting on an ordinary day, and only directionally right on a spike day: it says which way the air is going, not how far.</p>
 <p>Raw error also does not travel between regions. Twenty-five points is a small share of the range in a high-pollution city and most of the range in a clean one, so comparing regions on raw error flatters the clean one, which is why a comparison across regions uses a ratio rather than a difference in points.</p>
 <p>Morning features do not separate surge days from stable days: in the surge sample the upwind gap and the momentum term looked no different from quiet days.</p>
