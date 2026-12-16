@@ -156,14 +156,18 @@ test('edge states: no reading, no record, a single day of record', async ({ page
 
   state.current = 92;
   state.historyMode = 'none';
+  // let the first load's history request finish before clearing: it writes the cache on arrival,
+  // so a clear that races it leaves a full record behind and the reload renders that instead
+  await page.waitForLoadState('networkidle');
   await page.evaluate(() => sessionStorage.clear()); // the record is cached per session
-  await page.reload();
+  await page.reload({ waitUntil: 'load' });
   await page.locator('#history').scrollIntoViewIfNeeded();
   await expect(page.locator('#hist-answer')).toContainText('No daily record');
 
   state.historyMode = 'oneDay';
+  await page.waitForLoadState('networkidle');
   await page.evaluate(() => sessionStorage.clear());
-  await page.reload();
+  await page.reload({ waitUntil: 'load' });
   await page.locator('#history').scrollIntoViewIfNeeded();
   await expect(page.locator('#hist-answer')).toContainText('not enough to call a worst year');
 });
