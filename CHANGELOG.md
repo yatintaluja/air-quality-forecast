@@ -8,6 +8,20 @@ Entries before 1.0.0 are written from the project record, not from tags: the rep
 pushed on 2026-11-29, so the work before that arrives in its initial import. From 1.0.0 on, each
 release is tagged and this file is written as the work lands.
 
+## 1.0.3 - 2026-12-16
+
+- The satellite and smoke-and-haze layers no longer ask for a date NASA has not published yet. GIBS
+  answers an unpublished date with a valid tile that has nothing in it, so both layers drew empty for
+  most of the day while the note called it today's imagery. Each layer now asks for the newest date
+  that actually has pixels, steps back at most five days, and names the date it is showing; when
+  today's pass is not out yet the note says so. If no day in that window has imagery the layer is not
+  drawn at all, so nothing can render blank under a current date.
+- The aerosol layer keeps the tile path its own catalogue entry declares: Deep Blue AOD publishes on
+  `GoogleMapsCompatible_Level6` only, as PNG. A request for it on `GoogleMapsCompatible_Level9` as
+  JPEG answers HTTP 400.
+- The UI test fixture now answers an unpublished date with an empty tile, so the fallback and the
+  date in the note are covered by the suite rather than by eye.
+
 ## 1.0.2 - 2026-12-15
 
 - Every score now states its direction where it first appears: lower is better for error scores (MAE,
