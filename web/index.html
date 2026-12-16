@@ -654,7 +654,6 @@ const FIRES_SOURCES = [
   '../data/fires-viirs375.json',
   '/data/fires-viirs375.json'
 ];
-const FIRES_STALE_H = 36;
 let firesData = null, firesState = 'idle';
 
 function firesWhen(t) {
@@ -665,15 +664,11 @@ function firesWhen(t) {
 function firesNoteText(d) {
   const n = (typeof d.count === 'number' ? d.count : (d.fires || []).length).toLocaleString('en-IN');
   const to = d.window && d.window.to ? d.window.to : d.generated;
-  let stale = '';
-  try {
-    if (d.generated && (Date.now() - new Date(d.generated).getTime()) > FIRES_STALE_H * 3600e3) {
-      stale = ' Snapshot from ' + firesWhen(d.generated) + ', not refreshed since.';
-    }
-  } catch (e) { }
+  // refreshed by hand, not live: the note says so rather than looking current
+  const snap = d.generated ? ' This is a fixed snapshot from ' + firesWhen(d.generated) + ', not a live feed.' : '';
   return '<b>' + n + '</b> active fires detected in the last 24 hours'
-    + (to ? ', to ' + firesWhen(to) : '') + ' (NASA FIRMS, VIIRS 375 m). '
-    + 'Fire is one contributor among several to the air here; this map does not attribute today\u2019s air quality to them.' + stale;
+    + (to ? ', to ' + firesWhen(to) : '') + ' (NASA FIRMS, VIIRS 375 m).' + snap + ' '
+    + 'Fire is one contributor among several to the air here; this map does not attribute today\u2019s air quality to them.';
 }
 function firesGeoJson(d) {
   const feats = new Array(d.fires.length);
@@ -1241,13 +1236,8 @@ async function loadWaqi(place) {
   const head = '<div class="srcrow"><span class="srcname">WAQI stations</span>';
   const key = waqiKey();
   if (!key) {
-    row.className = 'src off';
-    row.innerHTML = head + '<span class="val muted">\u2014</span></div>'
-      + '<div class="srcmeta">Not connected. The nearest official monitor needs a free WAQI token, which stays in this browser.</div>'
-      + '<div class="keyrow"><input id="waqi-key" type="password" placeholder="WAQI token" aria-label="WAQI API token" autocomplete="off">'
-      + '<button class="btn" id="waqi-save" type="button">Connect</button></div>';
-    const btn = $('waqi-save');
-    if (btn) btn.addEventListener('click', () => { const v = $('waqi-key').value.trim(); if (v) { waqiSave(v); loadWaqi(place); } });
+    row.innerHTML = '';
+    row.hidden = true;
     return;
   }
   row.className = 'src';
@@ -1331,12 +1321,9 @@ async function loadOpenAQ(place) {
   if (!row) return;
   const key = getKey();
   if (!key) {
-    row.className = 'src off';
-    row.innerHTML = `<div class="srcrow"><span class="srcname">OpenAQ stations</span><span class="val muted">—</span></div>
-      <div class="srcmeta">Not connected. Station readings need a free OpenAQ API key; the key stays in this browser.</div>
-      <div class="keyrow"><input id="oaq-key" type="password" placeholder="OpenAQ API key" aria-label="OpenAQ API key" autocomplete="off">
-      <button class="btn" id="oaq-save" type="button">Connect</button></div>`;
-    $('oaq-save').addEventListener('click', () => { const v = $('oaq-key').value.trim(); if (v) { setKey(v); loadOpenAQ(place); } });
+    // nothing to show without a key, and an empty key box on a public page reads as unfinished
+    row.innerHTML = '';
+    row.hidden = true;
     return;
   }
   row.className = 'src';
