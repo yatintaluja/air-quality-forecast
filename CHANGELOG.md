@@ -27,8 +27,9 @@ release is tagged and this file is written as the work lands.
 - Unsupported figures came off the site rather than being explained: the spike-morning multiplier, the
   eight-day upwind gap, the pooled ridge fit, the fire-correlation claim, the "two-thirds of the error"
   sentence, the IQAir comparisons and the Punjab fire percentages. The accuracy table's live row now
-  carries the model file's values (35, 15 days, 10-11 of 15) and its stable / turn-down / surge rows
-  carry the reproducible season-file figures (12.43, 40.22, 72.85 at 69.4% stable).
+  carries the model file's values (34.73, 15 forecast days, right band on 10 of the 14 scored days) and
+  its stable / turn-down / surge rows carry what `evaluate.py` prints from the season file (12.8 on 183
+  stable days, 40.7 on 41 turn-down days, 76.3 on 34 surge days, about 71% of days stable).
 - `docs/RESULTS.md` gains a section on how north India differs from the global case: skill tracks
   monitor density in the United States and is uncorrelated with it in north India, the movement there
   is secondary aerosol and biomass burning (about half the winter mass, neither an input), so a model
