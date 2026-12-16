@@ -398,7 +398,7 @@
     <li>Place search: Open-Meteo geocoding. Naming a tapped point: <a href="https://www.bigdatacloud.com/" rel="noopener">BigDataCloud</a> reverse geocoding.</li>
     <li>City list: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> cities15000, CC BY 4.0, plus the project's own tracked-city registry.</li>
     <li>Map: <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a> (free, no key) with the Positron style, © OpenMapTiles, data © OpenStreetMap contributors (ODbL). MapLibre GL JS, BSD-3.</li>
-    <li>Satellite layers: <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">NASA GIBS</a> (VIIRS NOAA-21 true colour and Deep Blue aerosol depth), served as daily imagery. A snapshot, not a measurement.</li>
+    <li>Satellite layers: <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">NASA GIBS</a> (VIIRS NOAA-21 true colour and Deep Blue aerosol depth), served as daily imagery. Each layer shows the newest day NASA has published and names that date on the map. A snapshot, not a measurement.</li>
     <li>Active fires: <a href="https://firms.modaps.eosdis.nasa.gov/" rel="noopener">NASA FIRMS</a>, VIIRS 375 m active fire detections from NOAA-20 and NOAA-21, nominal and high confidence, last 24 hours. A detection is a hot pixel, not a measured fire size, and the feed is near-real-time and unverified. Read as context: it shows where fires were burning, not what the air is breathing.</li>
     <li>Station networks, when connected: <a href="https://openaq.org/" rel="noopener">OpenAQ</a>, shown with each station's own licence and owner.</li>
     <li>The same-day forecast model is built from aqi.in daily station history; see <a href="how-it-works.html">how the forecast works</a> for what that means.</li>
@@ -493,26 +493,98 @@ try {
 
 $('legend').innerHTML = BANDS.map(b => `<span><i style="background:${b.color}"></i>${b.short}</span>`).join('');
 
-/* ---------- satellite layers (NASA GIBS, no key, no animation) ---------- */
-const SAT_DAY = new Date().toISOString().slice(0, 10);
+/* ---------- satellite layers (NASA GIBS, no key, no animation) ----------
+   GIBS publishes a day's imagery hours after the pass, so a request for today
+   comes back as a valid tile with nothing in it. Each layer asks for the newest
+   date that actually has pixels, stepping back a bounded number of days, and
+   the note names the date on screen. No blank layer labelled as today. */
+const SAT_LOOKBACK = 5;
+const SAT_PROBE = { lat: 28.6, lon: 77.2, zoom: 4 };
 const SAT_LAYERS = {
   colour: {
     src: 'sat-colour', layer: 'sat-colour-layer',
-    tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_CorrectedReflectance_TrueColor/default/'
-      + SAT_DAY + '/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpeg',
+    base: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_CorrectedReflectance_TrueColor/default/',
+    tms: 'GoogleMapsCompatible_Level9', ext: '.jpeg',
     maxzoom: 9, opacity: 0.95, paint: { 'raster-opacity': 0.95, 'raster-saturation': 0.12, 'raster-contrast': 0.08 },
-    note: 'Satellite photo: VIIRS true colour, NOAA-21, ' + SAT_DAY + ' UTC. One pass a day, so clouds and night hide the ground.'
+    title: 'Satellite photo: VIIRS true colour, NOAA-21',
+    tail: 'One pass a day, so clouds and night hide the ground.'
   },
   aerosol: {
     src: 'sat-aerosol', layer: 'sat-aerosol-layer',
-    tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_AOD_Deep_Blue_Land_Ocean/default/'
-      + SAT_DAY + '/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',
+    base: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_AOD_Deep_Blue_Land_Ocean/default/',
+    tms: 'GoogleMapsCompatible_Level6', ext: '.png',
     maxzoom: 6, opacity: 0.45, darkFactor: 0.7,
-    note: 'Smoke and haze: VIIRS Deep Blue aerosol depth, NOAA-21, ' + SAT_DAY + ' UTC. Lighter is clearer air, deeper red is thicker haze in the whole air column, not at the ground. Grey means no reading there.'
+    title: 'Smoke and haze: VIIRS Deep Blue aerosol depth, NOAA-21',
+    tail: 'Lighter is clearer air, deeper red is thicker haze in the whole air column, not at the ground. Grey means no reading there.'
   }
 };
+const SAT_CACHE = {};
+function satDayAgo(off) { return new Date(Date.now() - off * 864e5).toISOString().slice(0, 10); }
+function satProbeTile() {
+  const n = Math.pow(2, SAT_PROBE.zoom);
+  const r = SAT_PROBE.lat * Math.PI / 180;
+  return {
+    z: SAT_PROBE.zoom,
+    x: Math.floor((SAT_PROBE.lon + 180) / 360 * n),
+    y: Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)
+  };
+}
+function satTilesUrl(key, day) {
+  const s = SAT_LAYERS[key];
+  return s.base + day + '/' + s.tms + '/{z}/{y}/{x}' + s.ext;
+}
+function satProbeUrl(key, day) {
+  const s = SAT_LAYERS[key], t = satProbeTile();
+  return s.base + day + '/' + s.tms + '/' + t.z + '/' + t.y + '/' + t.x + s.ext;
+}
+function satInk(blob) {
+  return new Promise(function (resolve) {
+    const score = function (img) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.width || 256; c.height = img.height || 256;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const d = ctx.getImageData(0, 0, c.width, c.height).data;
+        let ink = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 10 && (d[i] + d[i + 1] + d[i + 2]) > 12) ink++;
+        resolve(ink / (d.length / 4));
+      } catch (e) { resolve(0); }
+    };
+    if (window.createImageBitmap) { createImageBitmap(blob).then(score, function () { resolve(0); }); return; }
+    const img = new Image(), url = URL.createObjectURL(blob);
+    img.onload = function () { score(img); URL.revokeObjectURL(url); };
+    img.onerror = function () { resolve(0); URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+}
+async function satDayHasImagery(key, day) {
+  try {
+    const r = await fetch(satProbeUrl(key, day), { cache: 'no-store' });
+    if (!r || !r.ok) return false;
+    const blob = await r.blob();
+    if (blob.size < 500) return false;      // a tile with nothing published in it is about 1 KB
+    return (await satInk(blob)) > 0.02;     // real imagery covers a real share of the tile
+  } catch (e) { return false; }
+}
+async function satNewestDay(key) {
+  const hit = SAT_CACHE[key];
+  if (hit && Date.now() - hit.at < 6e5) return hit;
+  for (let off = 0; off <= SAT_LOOKBACK; off++) {
+    const day = satDayAgo(off);
+    if (await satDayHasImagery(key, day)) { SAT_CACHE[key] = { day: day, off: off, at: Date.now() }; return SAT_CACHE[key]; }
+  }
+  SAT_CACHE[key] = { day: '', off: -1, at: Date.now() };
+  return SAT_CACHE[key];
+}
+function satNoteText(key, pick) {
+  const s = SAT_LAYERS[key];
+  if (!pick.day) return s.title + ': NASA has published no imagery for the last ' + (SAT_LOOKBACK + 1) + ' days, so this layer is not shown. The map still works.';
+  const late = pick.off ? ' NASA has not published the ' + niceDate(satDayAgo(0)) + ' pass yet, so this is the newest day that has imagery.' : '';
+  return s.title + ', ' + niceDate(pick.day) + ' UTC.' + late + ' ' + s.tail;
+}
 let satCurrent = 'clean';
-function satApply(name) {
+function satApply(name, day) {
   if (!map) return true;
   try {
     if (name !== 'fires') {
@@ -521,9 +593,19 @@ function satApply(name) {
     }
     Object.keys(SAT_LAYERS).forEach(k => {
       const s = SAT_LAYERS[k];
-      if (k !== name) { if (map.getLayer(s.layer)) map.removeLayer(s.layer); return; }
+      if (k !== name) {
+        if (map.getLayer(s.layer)) map.removeLayer(s.layer);
+        if (map.getSource(s.src)) map.removeSource(s.src);
+        return;
+      }
+      const tiles = satTilesUrl(k, day);
+      const have = map.getSource(s.src);
+      if (have && have.tiles && have.tiles[0] && have.tiles[0] !== tiles) {
+        if (map.getLayer(s.layer)) map.removeLayer(s.layer);
+        map.removeSource(s.src);
+      }
       if (!map.getSource(s.src)) {
-        map.addSource(s.src, { type: 'raster', tiles: [s.tiles], tileSize: 256, maxzoom: s.maxzoom, attribution: 'Imagery \u00a9 NASA GIBS' });
+        map.addSource(s.src, { type: 'raster', tiles: [tiles], tileSize: 256, maxzoom: s.maxzoom, attribution: 'Imagery \u00a9 NASA GIBS' });
       }
       if (!map.getLayer(s.layer)) {
         const dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -534,24 +616,29 @@ function satApply(name) {
     return true;
   } catch (e) { console.warn('satellite layer failed', e && e.message); return false; }
 }
-function setSatellite(name) {
+function satDraw(name, day) {
+  let tries = 0;
+  (function tick() {
+    if (satApply(name, day)) return;
+    if (tries++ > 40) { const n = $('satnote'); if (n) n.textContent = 'The satellite layer could not load here. The map still works.'; return; }
+    setTimeout(tick, 250);
+  })();
+}
+async function setSatellite(name) {
   satCurrent = name;
   document.querySelectorAll('#layers button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === name)));
   const note = $('satnote');
   const fnote = $('firesnote');
   if (fnote) { fnote.hidden = true; fnote.textContent = ''; }
-  if (note) {
-    if (name === 'clean' || name === 'fires') { note.hidden = true; note.textContent = ''; }
-    else { note.hidden = false; note.textContent = SAT_LAYERS[name].note; }
-  }
-  if (name === 'fires') { loadFires(); return; }
+  if (name === 'fires') { if (note) { note.hidden = true; note.textContent = ''; } loadFires(); return; }
   if (!map) return;
-  let tries = 0;
-  (function tick() {
-    if (satApply(name)) return;
-    if (tries++ > 40) { if (note) note.textContent = 'The satellite layer could not load here. The map still works.'; return; }
-    setTimeout(tick, 250);
-  })();
+  if (name === 'clean') { if (note) { note.hidden = true; note.textContent = ''; } satApply('clean', ''); return; }
+  if (note) { note.hidden = false; note.textContent = 'Checking which day NASA has published \u2026'; }
+  const pick = await satNewestDay(name);
+  if (satCurrent !== name) return;        // the reader picked another layer while we looked
+  if (note) note.textContent = satNoteText(name, pick);
+  if (!pick.day) return;
+  satDraw(name, pick.day);
 }
 document.querySelectorAll('#layers button').forEach(b => b.addEventListener('click', () => setSatellite(b.dataset.layer)));
 
