@@ -26,24 +26,46 @@ install step, no network.
 
 ## Where the pages come from
 
-`web/` is the deployed build, committed byte for byte from what the CDN serves. The tree follows the
-site, not the other way round: when a page changes, fetch the served page and commit that, rather than
-editing the copy in the tree to match an intention. The checks then run against what a reader actually
-sees.
+`web/` holds the pages the site serves. An edit is made in the tree and deployed from it, so between an
+edit and its deploy the tree is ahead of the CDN by exactly that change. The checks read the tree,
+which means they cover what is about to be served as well as what is live now.
 
-## Known failures, and why they are not switched off
+## What the build does
 
-On the tree as committed:
+`ci.yml` runs four jobs on every push to `main` and on every pull request: the Python matrix (lint,
+byte-compile, unit tests, the validation tables where the dataset is present, the synthetic-sample
+smoke test), the references job, the site parse job, and the Playwright suite.
 
-- `numbers` fails on two of the three pages. Fourteen figures published on the site are neither
-  traceable to a file in the tree nor marked with where they came from, and three of them (320.2,
-  34.47, 6,867) appear nowhere in `docs/` or `data/` at all. The fix is a marker naming the source, or
-  the source file arriving in the tree. Not a removal: the figures are real and were checked against
-  the reconciled sheet.
-- `models` passes once rows marked `INSUFFICIENT DATA` are excluded from the model count, and the feed's
-  cities all have a row. It stays advisory until it has run clean for a while.
+Nothing in the workflow carries `continue-on-error`, and no step is skipped on failure, so a failed step
+fails its job and the run. Two conditionals exist and neither of them tolerates a failure: the
+Playwright report upload runs `if: always()` so the report survives a red run, and the
+validation-tables step checks whether the dataset is present first, because the station data is not
+redistributed, and says so where it is absent.
 
-The CI step runs with `continue-on-error: true` while these are open, so it reports without blocking.
+The claims check is a step of the references job and it exits non-zero on any failure. It blocks: a
+change that breaks the rule fails the build.
+
+## Current state
+
+Run against the tree as committed, with a clean checkout, all ten checks pass and the script exits 0:
+
+```
+PASS  numbers: web/index.html
+PASS  numbers: web/how-it-works.html
+PASS  numbers: web/what-we-tested.html
+PASS  direction: every scoring table says which way is better
+PASS  placeholders: no lorem, TODO or hidden prose
+PASS  links: internal files and anchors resolve
+PASS  personal: no email or phone outside the citation files
+PASS  models: every modelled city has a usable row
+PASS  feed: data/forecast_today.csv is present, dated and shaped
+PASS  fires: data/fires-viirs375.json is present, parseable and dated
+```
+
+There is no known failing check and nothing in the workflow is set to tolerate one. The `models` check
+blocks like the rest and carries no advisory flag. If this section ever disagrees with a run of the
+script, the run is right: the document describes the workflow and the checks, never the other way
+round.
 
 ## What a human still has to look at
 
