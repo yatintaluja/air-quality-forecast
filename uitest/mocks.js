@@ -38,6 +38,7 @@ const KNOWN_HOSTS = [
   'tiles.openfreemap.org',
   'gibs.earthdata.nasa.gov',
   'unpkg.com',
+  'raw.githubusercontent.com',
 ];
 
 function pad(n) { return String(n).padStart(2, '0'); }
@@ -244,6 +245,19 @@ async function attach(page) {
     }
     if (host === 'api.openaq.org') {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ results: [] }) });
+    }
+    if (host === 'raw.githubusercontent.com') {
+      // The page prefers the copy published at the repository's raw URL for the fire snapshot and
+      // the daily feed, and falls back to the copy shipped beside the page. Serve the repository's
+      // own data files so the suite exercises the same path a reader's browser takes, without
+      // reaching the network.
+      const file = (url.pathname.split('/data/')[1] || '').replace(/\.\./g, '');
+      const local = path.join(__dirname, '..', 'data', file);
+      if (file && fs.existsSync(local)) {
+        const type = file.endsWith('.csv') ? 'text/csv; charset=utf-8' : 'application/json; charset=utf-8';
+        return route.fulfill({ status: 200, contentType: type, body: fs.readFileSync(local) });
+      }
+      return route.fulfill({ status: 404, contentType: 'text/plain', body: 'not found' });
     }
 
     log.aborted.push(url.href);
