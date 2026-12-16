@@ -1,19 +1,51 @@
-# Region-blind daily PM2.5 forecast
+# Air quality forecast: a same-day forecast for north Indian cities
 
 [![CI](https://github.com/yatintaluja/air-quality-forecast/actions/workflows/ci.yml/badge.svg)](https://github.com/yatintaluja/air-quality-forecast/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/yatintaluja/air-quality-forecast/actions/workflows/codeql.yml/badge.svg)](https://github.com/yatintaluja/air-quality-forecast/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-One model, any city. Point it at coordinates and a daily PM2.5 series; it forecasts tomorrow.
+What runs in production is not a region-blind model. For the cities downwind of the Punjab stubble
+belt, the forecast is made around 8 AM for that calendar day from three things knowable at 8 AM: the
+city's own trailing 24 hours, the same average upwind, and whether that upwind average is rising or
+falling.
 
-Nothing in the model is specific to a place. There are no regional features, no city coefficients, and no
-tuned constants beyond a single blend weight fitted on all sites together. The region is a config file,
-not a constant.
+```
+forecast = 0.7 * city_24h
+         + 0.3 * min(upwind_24h, city_24h + 100)
+         + 0.2 * (upwind_today - upwind_yesterday)
+```
 
-**Live site: [aqi.yatintaluja.com](https://aqi.yatintaluja.com)** - the map this project came out of, and
+Every constant in that line is in [data/models/karnal.json](data/models/karnal.json), with the four
+upwind cities it reads, the cap added on 27 November 2026, and the reason for each. The cap never
+binds on a historical day, so it does not touch the backtest below.
+
+Coverage, from [data/per_city_model.csv](data/per_city_model.csv): 25 cities are scored. Eight carry a
+shipped model and all eight beat persistence in the season backtest. Sixteen are labelled persistence,
+each with its reason in the table (source city, hills, coastal, no tracked neighbour). One has too
+little history and is marked insufficient data. Today's feed,
+[data/forecast_today.csv](data/forecast_today.csv), carries the eight.
+
+Accuracy of the shipped model, in AQI points, where lower is better:
+
+- Backtest, 258 stubble-season days from 2021 to 2026, leave-one-year-out: **25.62** against 28.43 for
+  persistence (`python3 evaluate.py` on the season file; the run is recorded in
+  `data/models/karnal.json` under `backtest`).
+- Live, 11 to 25 November 2026: **34.73** over 15 forecast days, the right AQI band on 10 of the 14
+  scored days, bias +14.2 (`live_record` in the same file). Those come from the daily log, which is
+  not in this repository, so they are recorded rather than recomputable from the tree.
+  [docs/MODEL_OUTPUTS_PROVENANCE.md](docs/MODEL_OUTPUTS_PROVENANCE.md) row 5 says the same.
+
+**Live site: [aqi.yatintaluja.com](https://aqi.yatintaluja.com)** - the map this came out of, and
 [how it works](https://aqi.yatintaluja.com/how-it-works).
 
-## The model
+## The region-blind study
+
+The rest of this README is the research track: one model, any city, no regional features. It is here
+because it is where the limits of the shipped model were measured, and it is the reason the shipped
+model is regional rather than generic. As a product it lost: its benchmark beats persistence by 2% in
+north India and 7.5% in the United States, which is not enough to run.
+
+### The benchmark model
 
 ```
 forecast(day) = w * station_pm25(day - 1) + (1 - w) * cams_pm25(day)
@@ -31,7 +63,7 @@ work on weather predictors (boundary layer, wind, humidity, temperature, inversi
 nothing that survived out-of-sample testing, and the transport term is a property of one region; see
 [docs/CASE_STUDY_transport.md](docs/CASE_STUDY_transport.md).
 
-## Accuracy (honest)
+### Accuracy of the benchmark
 
 Two regions, 24 sites, 21,415 site-days. Skill is the improvement in mean absolute error over
 persistence (forecast = yesterday's value), in ug/m3. Lower is better for both error columns
@@ -124,9 +156,9 @@ uitest/                  Playwright suite for the map: offline fixtures, accessi
 tests/                   regression tests, stdlib unittest
 ```
 
-`web/` and the `daily_forecast*.py` scripts with their `data/` files are the earlier region-specific
-AQI model that still powers the live site. The generic model above supersedes it and is what the
-documentation describes.
+`web/` and the `daily_forecast*.py` scripts with their `data/` files are what runs: the shipped
+three-term model, the per-city table and the daily feed. The region-blind benchmark above is the
+research track, kept because it is where the limits were measured.
 
 ## Checks
 
