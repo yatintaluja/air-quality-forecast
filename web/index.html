@@ -1736,8 +1736,8 @@ function renderAnswers(name, aq, wx, aqi){
     const worst = hist.years.reduce((a, y) => y.mean > a.mean ? y : a);
     const thisY = hist.years.find(y => y.year === new Date().getFullYear());
     usual += worst.year === new Date().getFullYear()
-      ? ' This year so far is the worst in the record here, averaging ' + worst.mean + '.'
-      : ' ' + worst.year + ' was the worst year on record here at ' + worst.mean + (thisY && thisY.year !== worst.year ? '; this year so far averages ' + thisY.mean + '.' : '.');
+      ? ' This year so far averages ' + worst.mean + ', higher than any other year here.'
+      : ' The highest year here is ' + worst.year + ', at ' + worst.mean + (thisY && thisY.year !== worst.year ? '; this year so far averages ' + thisY.mean + '.' : '.');
   }
   cards.push(qaCard('Is this worse than usual?', usual, hist && hist.years.length ? 'Year averages are in the past-readings card below, with the day-by-day calendar.' : 'The year-by-year record for this place is in the past-readings card below.'));
 
