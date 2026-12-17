@@ -1930,7 +1930,10 @@ function renderHistory(place, name){
         + '<span class="yrbar"><i style="width:' + w + '%;background:' + bandFor(y.mean).color + '"></i></span>'
         + '<span class="yrval">' + y.mean + '</span></div>';
     }).join('') + '</div>';
-    html += '<p class="srcnote">Each year is the mean of daily US AQI computed from PM2.5 with the US EPA breakpoints; the highlighted year is the highest. ' + (cur ? cur.year + ' covers ' + cur.days + ' days to ' + dayLabel(h.end) + '. ' : '') + 'The first year starts in August, so it counts fewer days.</p>';
+    html += '<p class="srcnote" id="hist-method">These figures are US AQI computed from hourly PM2.5 in the Open-Meteo archive, using the published EPA breakpoints. '
+      + 'Each day is the mean of that day\'s hourly index values, counted only when the day has at least 18 hours of data, and each year is the mean of its daily values. '
+      + 'The grid point requested is 29.69 north, 76.99 east, and that matters, because Open-Meteo serves different data for the rounded pair 29.7 and 77.0 even though both report the same cell. '
+      + 'The window runs from 1 August 2022 to the latest complete day, so the first year counts fewer days. The highlighted year is the highest. ' + (cur ? cur.year + ' covers ' + cur.days + ' days to ' + dayLabel(h.end) + '.' : '') + '</p>';
     const months = Object.keys(h.days).sort().map(k => k.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i);
     const latest = months[months.length - 1];
     if (!latest){ host.innerHTML = html + '<p class="srcnote">No day-by-day record for this place.</p>'; return; }
@@ -1941,7 +1944,7 @@ function renderHistory(place, name){
       + '<div class="cal" id="cal-grid" role="list" aria-label="Daily readings for the month"></div>'
       + '<div class="callegend">' + BANDS.map(b => '<span><i style="background:' + b.color + '"></i>' + b.short + '</span>').join('') + '</div>';
     html += '<p class="srcnote" id="hist-station" hidden></p>';
-    html += '<p class="srcnote">Each day is the mean of hourly US AQI computed from PM2.5 with the published US EPA breakpoints: every hour is converted, then averaged over the day. The series comes from the CAMS model through Open-Meteo, which begins on 1 August 2022 for most places. A day needs 18 hours of data to be counted, so early months have gaps. This is a modelled grid cell rather than a monitor on your street, so it will not match a station down the road. Today is not in it: today is the live card above.</p>';
+    html += '<p class="srcnote">This is a modelled grid cell rather than a monitor on your street, so it will not match a station down the road. Early months have gaps. Today is not in it: today is the live card above.</p>';
     html += '<details class="srcnote" id="hist-what"><summary style="cursor:pointer">What changed on this page, and why</summary>'
       + '<p style="margin:.4rem 0 0">Earlier versions showed a multi-pollutant US AQI taken from the CAMS model archive. That field contains readings that cannot exist on the US AQI scale, which ends at 500: it reaches more than 2,700 in a single hour on 11 April 2026, and its monthly means reach 1,040 in May 2025 and 1,373 in May 2026. The cause is the archive\'s PM10 in the Karnal grid cell, which reports daily means up to 2,546 \u00b5g/m\u00b3 with a PM10 to PM2.5 ratio near 10, against 62 to 199 \u00b5g/m\u00b3 annual mean at the neighbouring grid squares. Days affected there: none in 2022 or 2023, 11 in 2024, 87 in 2025 and 111 in 2026 to 15 December. Those days are not dropped or capped, because they are the worst days of each year and dropping them would bias the average low. The page reports PM2.5 instead: it is the pollutant that drives the health risk here, the archive carries it without the break, and the same archive is the source for every year on this chart. The numbers here are computed from that archive\'s PM2.5 series, hour by hour, with the EPA table. The archive also publishes its own PM2.5 sub-index, which does not match a breakpoint conversion of the same series and reads higher; this page does not use it.</p></details>';
     host.innerHTML = html;
