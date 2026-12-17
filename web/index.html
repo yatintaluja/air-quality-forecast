@@ -1747,13 +1747,13 @@ function renderAnswers(name, aq, wx, aqi){
 /* ---------- past readings: daily means of US AQI computed from PM2.5 ---------- */
 const HIST_START = '2022-08-01';
 const HIST_KEY_V = 'aqi-hist:v3:';   // v3: the series is PM2.5-derived, so a v2 cache must never be read
-/* US EPA PM2.5 breakpoints (24-hour table, ug/m3 -> AQI). The index is truncated to an integer,
+/* Current US EPA PM2.5 breakpoints (the table in force since 2013, ug/m3 -> AQI). The index is truncated to an integer,
    which is how the table is used, and concentrations are truncated to one decimal first. */
-const PM25_BP = [[0.0,12.0,0,50],[12.1,35.4,51,100],[35.5,55.4,101,150],[55.5,150.4,151,200],[150.5,250.4,201,300],[250.5,500.4,301,500]];
+const PM25_BP = [[0.0,9.0,0,50],[9.1,35.4,51,100],[35.5,55.4,101,150],[55.5,125.4,151,200],[125.5,225.4,201,300],[225.5,325.4,301,500]];
 function pm25ToAqi(c){
   if (typeof c !== 'number' || !isFinite(c)) return null;
   if (c <= 0) return 0;
-  if (c > 500.4) return 500;   // the table ends at 500.4 ug/m3; above that the index is capped at 500, not extrapolated
+  if (c > 325.4) return 500;   // the table ends at 325.4 ug/m3; above that the index is capped at 500, not extrapolated
   const v = Math.floor(c * 10) / 10;
   for (let i = 0; i < PM25_BP.length; i++){
     const b = PM25_BP[i];
@@ -1930,7 +1930,7 @@ function renderHistory(place, name){
         + '<span class="yrbar"><i style="width:' + w + '%;background:' + bandFor(y.mean).color + '"></i></span>'
         + '<span class="yrval">' + y.mean + '</span></div>';
     }).join('') + '</div>';
-    html += '<p class="srcnote" id="hist-method">These figures are US AQI computed from hourly PM2.5 in the Open-Meteo archive, using the published EPA breakpoints. '
+    html += '<p class="srcnote" id="hist-method">These figures are US AQI computed from hourly PM2.5 in the Open-Meteo archive, using the current US EPA breakpoints for PM2.5, the table in force since 2013. '
       + 'Each day is the mean of that day\'s hourly index values, counted only when the day has at least 18 hours of data, and each year is the mean of its daily values. '
       + 'The grid point requested is 29.69 north, 76.99 east, and that matters, because Open-Meteo serves different data for the rounded pair 29.7 and 77.0 even though both report the same cell. '
       + 'The window runs from 1 August 2022 to the latest complete day, so the first year counts fewer days. The highlighted year is the highest. ' + (cur ? cur.year + ' covers ' + cur.days + ' days to ' + dayLabel(h.end) + '.' : '') + '</p>';
