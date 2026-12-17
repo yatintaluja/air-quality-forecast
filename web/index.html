@@ -1420,6 +1420,7 @@ function renderNext24(place, aq, name) {
 const LAST_UNSCORED = '29 November 2026';
 const FEED_REMOTE = 'https://raw.githubusercontent.com/yatintaluja/air-quality-forecast/main/data/forecast_today.csv';
 let FEED_DATE = '';
+let FEED_ERROR = '';
 const SCORED_CITIES = new Set(['karnal']);
 function normCity(s){
   return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -1462,12 +1463,27 @@ function staleFeedDate(){
 }
 async function loadForecast(){
   let rows = null;
+  FEED_ERROR = '';
   try {
-    const r = await fetch(FEED_REMOTE, { cache: 'no-store' });
-    if (r && r.ok) rows = parseCsv(await r.text()).filter(function(x){ return x.length >= 2; });
-  } catch (e) { rows = null; }
+    // The CDN in front of raw.githubusercontent keeps a copy for minutes after a commit.
+    // Carrying the day in the query string makes each day's first load a different URL,
+    // so the new feed is never served from yesterday's cached copy.
+    const r = await fetch(FEED_REMOTE + '?day=' + todayIST(), { cache: 'no-store' });
+    if (!r || !r.ok){
+      FEED_ERROR = 'the feed request failed' + (r ? ' with status ' + r.status : '');
+    } else {
+      const txt = await r.text();
+      // A feed is CSV. Anything else is an error page or the site's catch-all, and must not
+      // be parsed as data: say it is unavailable instead of showing a blank forecast.
+      if (/^\s*city\s*,/i.test(txt)) rows = parseCsv(txt).filter(function(x){ return x.length >= 2; });
+      else FEED_ERROR = 'the feed request returned a page instead of the data file';
+    }
+  } catch (e) {
+    rows = null;
+    FEED_ERROR = 'the feed request could not be made';
+  }
   if (!rows || rows.length < 2){
-    try { rows = await loadCsv('forecast_today.csv', 2); } catch (e) { rows = null; }
+    rows = null; // no silent fallback: this site answers any unknown path with its own HTML
   }
   loadForecastRows(rows);
 }
@@ -1569,6 +1585,10 @@ function renderModel(name){
   } else if (staleFeedDate()){
     html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The forecast for today has not been published yet.</p>';
     html += `<p style="margin:6px 0 0">The last one published was for ${esc(niceDate(staleFeedDate()))}. Rather than show yesterday’s number as today’s, there is no forecast here until today’s is out. The reading above is the CAMS grid for this point.</p>`;
+    if (FEED_ERROR) html += `<p class="small muted" style="margin:6px 0 0">Today’s feed is not available: ${esc(FEED_ERROR)}.</p>`;
+  } else if (FEED_ERROR){
+    html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">Today’s forecast is not available.</p>';
+    html += `<p style="margin:6px 0 0">The feed could not be loaded: ${esc(FEED_ERROR)}. No forecast is shown rather than an old one presented as today’s. The reading above is the CAMS grid for this point.</p>`;
   } else {
     html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">No city model covers this place.</p>';
     html += '<p style="margin:6px 0 0">The reading above is the CAMS grid for this point. The slider below is the CAMS hourly projection, not a forecast from this project.</p>';
@@ -1940,4 +1960,4 @@ function fromHash() {
 })();
 </script>
 </body>
-    </html>
+                                               </html>
