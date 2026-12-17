@@ -1,0 +1,3 @@
+# Paths the site serves that are deliberately not in the repository.
+# waqi-config.js holds a third-party API key and is generated at deploy time.
+/data/waqi-config.js
