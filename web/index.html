@@ -75,7 +75,11 @@
   .themepick button{font:inherit;font-size:.8rem;font-weight:600;min-height:40px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--panel-ink);cursor:pointer}
   .themepick button:hover{background:#fff9e91f}
   .themepick button[aria-pressed="true"]{background:var(--panel-ink);color:var(--panel)}
-  .freshness{display:inline-flex;align-items:center;gap:.4rem;color:var(--panel-ink);opacity:.92}
+  /* The freshness line wraps to two lines on a phone. Centring the status dot on the
+     whole block left it floating beside the second line like a stray bullet, so the
+     dot sits on the first line's baseline instead. */
+  .freshness{display:inline-flex;align-items:flex-start;gap:.4rem;color:var(--panel-ink);opacity:.92}
+  .freshness .dot{margin-top:.45em;flex:0 0 auto}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--ochre);display:inline-block}
 
   /* cards */
