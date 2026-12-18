@@ -351,6 +351,7 @@
           <div id="now-band" class="small muted">Pick a place to start</div>
           <div class="place" id="now-place">Search, tap the map, or pick a city above</div>
           <div class="asof" id="now-asof"></div>
+          <div class="asof" id="now-station" hidden></div>
           <div class="meaning" id="meaning"></div>
         </div>
       </div>
@@ -457,7 +458,7 @@ async function loadCsv(name, minCols) {
   return null;
 }
 
-let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map();
+let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map(), STATION = new Map();
 let ranked = new Map();
 let current = null;
 let lastName = '', lastAQ = null, lastWX = null, lastAqi = null, lastPlace = null;
@@ -1088,6 +1089,25 @@ function renderNow(name, place, aq, wx) {
   const meaningEl = $('meaning');
   if (meaningEl) meaningEl.textContent = b.meaning || '';
   $('now-asof').textContent = 'CAMS model · ' + (cur.time ? cur.time.slice(11, 16) + ' local' : 'no timestamp');
+  const stEl = $('now-station');
+  if (stEl){
+    const st = STATION.get(normCity(name));
+    if (st && st.aqi){
+      const hm = (st.observed || '').slice(11, 16);
+      let age = '';
+      const t0 = Date.parse(st.observed);
+      if (isFinite(t0)){
+        const h = Math.floor((Date.now() - t0) / 36e5);
+        if (h >= 3) age = ' · ' + h + ' h old';
+      }
+      stEl.textContent = 'Station ' + st.aqi + ' · ' + st.source + (hm ? ', ' + hm + ' IST' : '') + age
+        + (st.scale ? ' · their ' + st.scale + ' scale' : '');
+      stEl.hidden = false;
+    } else {
+      stEl.textContent = 'No station reading for this city on the page yet.';
+      stEl.hidden = false;
+    }
+  }
 
   const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
   const key = (cur.time || '').slice(0, 13);
@@ -1160,7 +1180,11 @@ function renderNow(name, place, aq, wx) {
   }
   html += '<p class="small muted" style="margin:12px 0 0">Actual is the CAMS daily high for that day; forecasts are this project\u2019s model. Station networks usually read higher in Indian cities. A past forecast is the number this project had on record before that day began; where there is none, the cell says not on record.</p>';
   const rec = PLACES.find(c => c.city === name);
-  if (rec) html += `<p class="small" style="margin:6px 0 0"><a href="https://www.aqi.in/dashboard/india" target="_blank" rel="noopener">Compare with a station app</a> <span class="muted">aqi.in, usually higher</span></p>`;
+  if (rec){
+    const st = STATION.get(normCity(name));
+    const href = (st && st.url) ? st.url : 'https://www.aqi.in/dashboard/india';
+    html += `<p class="small" style="margin:6px 0 0"><a href="${esc(href)}" target="_blank" rel="noopener">Open this city on aqi.in</a> <span class="muted">the station number above is theirs</span></p>`;
+  }
   $('now-body').innerHTML = html;
   lastName = name; lastAQ = aq; lastWX = wx; lastAqi = aqi;
   renderAnswers(name, aq, wx, aqi);
@@ -1530,6 +1554,7 @@ async function loadForecast(){
   }
   loadForecastRows(rows);
   try { await loadForecastLog(); } catch (e) { FLOG = new Map(); }
+  try { await loadStations(); } catch (e) { STATION = new Map(); }
 }
 function loadForecastRows(rows){
   FORECAST = new Map();
@@ -1559,6 +1584,33 @@ function loadForecastRows(rows){
       date: d,
       model: iModel >= 0 ? String(r[iModel] || '').trim() : '',
       sameAsYesterday: iSame >= 0 && isFinite(+r[iSame]) && +r[iSame] > 0 ? Math.round(+r[iSame]) : null
+    });
+  });
+}
+async function loadStations(){
+  STATION = new Map();
+  const rows = await loadCsv('station_latest.csv', 4);
+  if (!rows || rows.length < 2) return;
+  const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  const at = function(){
+    for (let i = 0; i < arguments.length; i++){
+      const j = head.indexOf(arguments[i]);
+      if (j >= 0) return j;
+    }
+    return -1;
+  };
+  const iC = at('city'), iA = at('aqi'), iO = at('observed_at'), iS = at('source'), iSc = at('scale'), iU = at('dashboard_url');
+  if (iC < 0 || iA < 0 || iO < 0) return;
+  rows.slice(1).forEach(function(r){
+    const k = normCity(r[iC]);
+    const v = +r[iA];
+    if (!k || !isFinite(v) || v <= 0) return;
+    STATION.set(k, {
+      aqi: Math.round(v),
+      observed: String(r[iO] || '').trim(),
+      source: iS >= 0 ? String(r[iS] || '').trim() : 'aqi.in',
+      scale: iSc >= 0 ? String(r[iSc] || '').trim() : '',
+      url: iU >= 0 ? String(r[iU] || '').trim() : ''
     });
   });
 }
@@ -2089,4 +2141,4 @@ function fromHash() {
 })();
 </script>
 </body>
-      </html>
+            </html>
