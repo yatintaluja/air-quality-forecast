@@ -75,6 +75,10 @@ function hourValue(iso, hour, start) {
   return Math.max(3, Math.round(base + 18 * Math.sin((2 * Math.PI * (hour - 6)) / 24)));
 }
 
+// The archive fixture carries both columns the page has ever read: us_aqi and the
+// PM2.5 the page converts itself now. One mapping, so the two stay consistent.
+function pm25FromAqi(usAqi) { return usAqi.map((v) => (v == null ? null : v * 0.45)); }
+
 function historySeries(startIso, endIso, mode) {
   const time = [], us_aqi = [];
   let day = startIso;
@@ -114,10 +118,14 @@ function aqResponse(url) {
   const tz = url.searchParams.get('timezone') || 'auto';
   if (start && end && start < addDays(state.today, -3)) {
     const s = historySeries(start, end, state.historyMode);
+    // The page computes its past readings from the archive's hourly PM2.5 (it reads
+    // hourly.pm2_5 and converts with the EPA table), so the archive fixture answers
+    // with that field as well. Leaving it out makes the history look empty to the page.
     return {
       latitude: 26.9, longitude: 75.8, elevation: 430, timezone: 'Asia/Kolkata',
-      utc_offset_seconds: 19800, hourly_units: { time: 'iso8601', us_aqi: 'USAQI' },
-      hourly: { time: s.time, us_aqi: s.us_aqi },
+      utc_offset_seconds: 19800,
+      hourly_units: { time: 'iso8601', us_aqi: 'USAQI', pm2_5: 'ug/m3' },
+      hourly: { time: s.time, us_aqi: s.us_aqi, pm2_5: pm25FromAqi(s.us_aqi) },
     };
   }
   // live window: five days back, five ahead, hourly
@@ -138,7 +146,7 @@ function aqResponse(url) {
       nitrogen_dioxide: 34, sulphur_dioxide: 17, ozone: 80,
     },
     hourly_units: { time: 'iso8601', us_aqi: 'USAQI', pm2_5: 'ug/m3' },
-    hourly: { time: s.time, us_aqi: s.us_aqi, pm2_5: s.us_aqi.map(v => (v == null ? null : v * 0.45)) },
+    hourly: { time: s.time, us_aqi: s.us_aqi, pm2_5: pm25FromAqi(s.us_aqi) },
   };
 }
 
