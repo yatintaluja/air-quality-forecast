@@ -1585,10 +1585,17 @@ async function loadForecastLog(){
     const ts = Date.parse(String(r[iG]).trim());
     if (!isFinite(ts)) return;
     const cutoff = Date.parse(t + 'T00:00:00+05:30');
-    if (!(ts < cutoff)) return;
+    const dayEnd = cutoff + 86400000;
+    let kind = '';
+    if (ts < cutoff) kind = 'pre';
+    else if (ts < dayEnd) kind = 'day';
+    else return;
     const k = city + '|' + t;
     const prev = FLOG.get(k);
-    if (!prev || ts > prev.ts) FLOG.set(k, { forecast: Math.round(v), ts: ts, model: String(r[iM] || '').trim() });
+    const better = !prev
+      || (kind === 'pre' && (prev.kind !== 'pre' || ts > prev.ts))
+      || (kind === 'day' && prev.kind === 'day' && ts < prev.ts);
+    if (better) FLOG.set(k, { forecast: Math.round(v), ts: ts, kind: kind, model: String(r[iM] || '').trim() });
   });
 }
 function forecastFor(name){
@@ -2082,4 +2089,4 @@ function fromHash() {
 })();
 </script>
 </body>
-  </html>
+      </html>
