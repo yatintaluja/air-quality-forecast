@@ -1089,25 +1089,7 @@ function renderNow(name, place, aq, wx) {
   const meaningEl = $('meaning');
   if (meaningEl) meaningEl.textContent = b.meaning || '';
   $('now-asof').textContent = 'CAMS model · ' + (cur.time ? cur.time.slice(11, 16) + ' local' : 'no timestamp');
-  const stEl = $('now-station');
-  if (stEl){
-    const st = STATION.get(normCity(name));
-    if (st && st.aqi){
-      const hm = (st.observed || '').slice(11, 16);
-      let age = '';
-      const t0 = Date.parse(st.observed);
-      if (isFinite(t0)){
-        const h = Math.floor((Date.now() - t0) / 36e5);
-        if (h >= 3) age = ' · ' + h + ' h old';
-      }
-      stEl.textContent = 'Station ' + st.aqi + ' · ' + st.source + (hm ? ', ' + hm + ' IST' : '') + age
-        + (st.scale ? ' · their ' + st.scale + ' scale' : '');
-      stEl.hidden = false;
-    } else {
-      stEl.textContent = 'No station reading for this city on the page yet.';
-      stEl.hidden = false;
-    }
-  }
+  renderStationLine(name);
 
   const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
   const key = (cur.time || '').slice(0, 13);
@@ -1684,7 +1666,26 @@ async function loadModel() {
   CITY_INDEX = cityIndex();
   try { await loadForecast(); } catch (e) { FORECAST = new Map(); FEED_DATE = ''; }
   renderModel(current ? current.name : null);
-  if (lastName) renderNext24(lastPlace, lastAQ, lastName);
+  if (lastName) { renderNext24(lastPlace, lastAQ, lastName); renderStationLine(lastName); }
+}
+function renderStationLine(name){
+  const stEl = $('now-station');
+  if (!stEl) return;
+  const st = name ? STATION.get(normCity(name)) : null;
+  if (st && st.aqi){
+    const hm = (st.observed || '').slice(11, 16);
+    let age = '';
+    const t0 = Date.parse(st.observed);
+    if (isFinite(t0)){
+      const h = Math.floor((Date.now() - t0) / 36e5);
+      if (h >= 3) age = ' · ' + h + ' h old';
+    }
+    stEl.textContent = 'Station ' + st.aqi + ' · ' + st.source + (hm ? ', ' + hm + ' IST' : '') + age
+      + (st.scale ? ' · their ' + st.scale + ' scale' : '');
+  } else {
+    stEl.textContent = 'No station reading for this city on the page yet.';
+  }
+  stEl.hidden = false;
 }
 function renderModel(name){
   const host = $('model-body');
@@ -2141,4 +2142,4 @@ function fromHash() {
 })();
 </script>
 </body>
-            </html>
+                                                   </html>
