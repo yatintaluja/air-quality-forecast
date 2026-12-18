@@ -8,6 +8,21 @@ Entries before 1.0.0 are written from the project record, not from tags: the rep
 pushed on 2026-11-29, so the work before that arrives in its initial import. From 1.0.0 on, each
 release is tagged and this file is written as the work lands.
 
+## Unreleased
+
+- `RUNBOOK.md`: the operational page for running a day yourself. What to install, the four network
+  dependencies and what breaks when each is down, the one command that does a full run, how to
+  re-run a day without duplicating rows, the ranges a good run sits in, what to do when a source
+  changes shape, which file the page reads and what has to be true before a push, and which parts
+  are load-bearing rather than cosmetic.
+- `run_daily.py`: preflight, inputs, both models, the feed and the checks, in one command. It does
+  not commit or push; it prints the command that does.
+- `fetch_inputs.py`: reads the aqi.in dashboards the model needs, either through a browser or from
+  pages saved by hand, and fails loudly on a partial set instead of forecasting from what it has.
+- `make_feed.py`: writes `data/forecast_today.csv` and `data/forecast_log.csv` from the run logs, one
+  row per city per day, so a re-run replaces the day's forecast rather than adding a second one.
+- No change to the model, its weights, or any published number.
+
 ## 1.0.4 - 2026-12-17
 
 - The active-fires layer now says what it is: a fixed snapshot, with the date it was generated, rather

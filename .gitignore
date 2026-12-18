@@ -8,6 +8,8 @@ data/firms_*_7d.csv
 
 # Daily run output: personal logs, not part of the repository
 data/validation_log.csv
+# aqi.in dashboard reads: an extract of their pages, so not redistributed
+inputs/
 data/v4_log.csv
 data/iqair_log.csv
 # Optional WAQI token (copy data/waqi-config.example.js instead)

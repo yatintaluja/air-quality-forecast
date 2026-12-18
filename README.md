@@ -144,6 +144,7 @@ dataload.py              load your own dataset into the shape validate.py reads 
 MODEL_CARD.md            model card: inputs, validation, where it fails, intended use
 docs/RESULTS.md          the validation tables and caveats
 docs/CASE_STUDY_transport.md  why the neighbour term is not shipped
+RUNBOOK.md               how to run a full day yourself, and what to check
 docs/RUNNING_LOCALLY.md  full local walkthrough
 docs/DATA.md             every data source, its licence, and what may be redistributed
 docs/DECISIONS.md        why each engineering choice was made, and what was rejected
@@ -159,6 +160,19 @@ tests/                   regression tests, stdlib unittest
 `web/` and the `daily_forecast*.py` scripts with their `data/` files are what runs: the shipped
 three-term model, the per-city table and the daily feed. The region-blind benchmark above is the
 research track, kept because it is where the limits were measured.
+
+## Running it yourself
+
+[RUNBOOK.md](RUNBOOK.md) is the operational page: what to install, every network dependency and what
+breaks when it is down, the one command that does a full run, how to re-run a day, which numbers to
+sanity-check, what to do when a source changes shape, and which parts are load-bearing.
+
+```bash
+python3 run_daily.py
+```
+
+It reads the twelve aqi.in dashboards (the one step that needs a browser, see the runbook), runs both
+models, writes the forecast feed, and runs the checks below.
 
 ## Checks
 

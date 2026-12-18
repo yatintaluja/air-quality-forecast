@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, 'data'); os.makedirs(DATA, exist_ok=True)
-DASH = '/tmp/aqi_dash'
+DASH = os.environ.get('AQI_DASH_DIR', '/tmp/aqi_dash')
 CITIES = ['karnal', 'ludhiana', 'amritsar', 'jalandhar', 'patiala']
 SLUGS = {'karnal': 'haryana/karnal', 'ludhiana': 'punjab/ludhiana', 'amritsar': 'punjab/amritsar',
          'jalandhar': 'punjab/jalandhar', 'patiala': 'punjab/patiala'}
