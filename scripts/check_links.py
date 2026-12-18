@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DOC_GLOBS = ["README.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md",
+DOC_GLOBS = ["README.md", "RUNBOOK.md", "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md",
              "MODEL_CARD.md", "CHANGELOG.md", "docs/*.md", "archive/**/*.md"]
 WEB_FILES = ["web/index.html", "web/how-it-works.html"]
 # Files the site loads at runtime that may legitimately be absent from a clone.
