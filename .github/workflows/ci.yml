@@ -120,6 +120,9 @@ jobs:
           PY
 
   ui:
+    # Not a required check on main while it is red. It has been failing on its own suite since before
+    # 2026-12-18, so requiring it would block every pull request, including the data ones. The fix is
+    # its own piece of work; this check goes back into the required list on main when it is green.
     name: UI and accessibility (Playwright)
     runs-on: ubuntu-latest
     defaults:
