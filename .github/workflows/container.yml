@@ -1,0 +1,148 @@
+name: Container
+
+# Builds the image and runs a full day inside it, on every push and on a schedule. This is the only
+# place the container is proven end to end: the machine that wrote it has no container runtime.
+#
+# The job asserts what matters, not that a command exited zero: the feed exists, it carries today's
+# date, every city has a row, and the health endpoint answered 200. It also proves the failure path:
+# a run with no inputs must exit non-zero and leave the feed exactly as it was.
+#
+# aqi.in answers datacenter addresses with a bot check. When it refuses this runner, the job records
+# that and runs the day from the fixture pages instead, so the image and the pipeline are proven
+# either way and the refusal is a recorded limitation rather than a mystery.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Dockerfile"
+      - "compose.yaml"
+      - ".dockerignore"
+      - "docker/**"
+      - "run_daily.py"
+      - "fetch_inputs.py"
+      - "make_feed.py"
+      - "daily_forecast*.py"
+      - ".github/workflows/container.yml"
+  pull_request:
+    paths: ["Dockerfile", "compose.yaml", "docker/**", ".github/workflows/container.yml"]
+  workflow_dispatch:
+  schedule:
+    - cron: "45 2 * * *"      # 08:15 IST
+
+permissions:
+  contents: read
+
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  container:
+    name: Build the image and run a day inside it
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build the image
+        run: docker build -t aqi-forecast:ci .
+
+      - name: Live fetch from this runner (recorded, may be refused)
+        id: live
+        continue-on-error: true
+        run: |
+          set +e
+          docker run --rm --name aqi-live \
+            -e MODE=once -e PUBLISH=0 -e TZ=Asia/Kolkata \
+            aqi-forecast:ci run daily 2>&1 | tee live-fetch.log
+          echo "exit=$?" | tee -a live-fetch.log
+
+      - name: Record whether aqi.in answered this runner
+        if: always()
+        run: |
+          if grep -q "bot check blocked\|bot check did not clear" live-fetch.log; then
+            echo "### aqi.in refused this runner" >> "$GITHUB_STEP_SUMMARY"
+            echo "The known limitation, recorded: datacenter addresses are refused by aqi.in's bot" >> "$GITHUB_STEP_SUMMARY"
+            echo "check. The day below runs from the fixture pages instead. See RUNBOOK.md." >> "$GITHUB_STEP_SUMMARY"
+          elif grep -q "JOB OK" live-fetch.log; then
+            echo "### aqi.in answered this runner, and the day ran on live data" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### the live fetch failed for a reason that is not the bot check" >> "$GITHUB_STEP_SUMMARY"
+            sed -n '1,60p' live-fetch.log >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: A full day from the saved pages
+        run: |
+          mkdir -p ci-out
+          set +e
+          docker run --name aqi-ci \
+            -e MODE=once -e PUBLISH=0 -e TZ=Asia/Kolkata \
+            -e FROM_DIR=/app/docker/fixtures/dashboards \
+            aqi-forecast:ci run daily 2>&1 | tee ci-out/run.log
+          code=${PIPESTATUS[0]}
+          docker cp aqi-ci:/app/data/forecast_today.csv ci-out/forecast_today.csv
+          docker cp aqi-ci:/app/data/forecast_log.csv ci-out/forecast_log.csv
+          docker cp aqi-ci:/state/last_run.json ci-out/last_run.json || true
+          docker rm -f aqi-ci >/dev/null
+          echo "container exit code: $code"
+          exit $code
+
+      - name: Assert the feed
+        run: python3 .github/scripts/assert_feed.py ci-out/forecast_today.csv ci-out/run.log
+
+      - name: The day's summary, as the proof
+        if: always()
+        run: |
+          echo "----- summary from inside the container -----"
+          sed -n '/^summary /,/^$/p' ci-out/run.log || true
+          echo "----- feed the container wrote -----"
+          cat ci-out/forecast_today.csv || true
+          echo "----- run state -----"
+          cat ci-out/last_run.json || true
+          { echo "### The day inside the container"; echo '```'; sed -n '/^summary /,/^$/p' ci-out/run.log; cat ci-out/forecast_today.csv; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Health endpoint reports 200 after a good run
+        run: |
+          docker run -d --name aqi-health \
+            -e MODE=schedule -e PUBLISH=0 -e TZ=Asia/Kolkata \
+            -e RUN_TIMES=00:00:daily -e GRACE_MINUTES=0 \
+            -e FROM_DIR=/app/docker/fixtures/dashboards \
+            -p 8080:8080 aqi-forecast:ci
+          for i in $(seq 1 60); do
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' http://localhost:8080/health || true)
+            echo "attempt $i: /health -> $code"
+            [ "$code" = "200" ] && break
+            sleep 2
+          done
+          echo "----- /health -----"; cat /tmp/health.json; echo
+          echo "----- container log -----"; docker logs aqi-health
+          docker stop aqi-health >/dev/null; docker rm aqi-health >/dev/null
+          [ "$code" = "200" ] || { echo "health did not reach 200"; exit 1; }
+
+      - name: A run with no inputs fails loudly and leaves the feed alone
+        run: |
+          cp data/forecast_today.csv ci-out/before.csv
+          set +e
+          docker run --name aqi-fail \
+            -e MODE=once -e PUBLISH=0 -e TZ=Asia/Kolkata \
+            -e FROM_DIR=/app/docker/fixtures/does-not-exist \
+            aqi-forecast:ci run daily > ci-out/fail.log 2>&1
+          code=$?
+          set -e
+          cat ci-out/fail.log
+          docker cp aqi-fail:/app/data/forecast_today.csv ci-out/after.csv
+          docker cp aqi-fail:/state/last_run.json ci-out/fail_state.json || true
+          docker rm -f aqi-fail >/dev/null
+          echo "exit code: $code (expected non-zero)"
+          [ "$code" -ne 0 ] || { echo "a run with no inputs exited 0"; exit 1; }
+          grep -q "JOB FAILED at inputs" ci-out/fail.log || { echo "the failure did not name the step"; exit 1; }
+          cmp -s ci-out/before.csv ci-out/after.csv || { echo "the failed run changed the feed"; exit 1; }
+          python3 - <<'PY'
+          import json
+          state = json.load(open("ci-out/fail_state.json"))
+          assert state["status"] == "failed", state
+          assert state["step"] == "inputs", state
+          print("state after the failed run:", json.dumps(state))
+          PY
+          echo "the failure was loud, named the step, and left the feed untouched"
