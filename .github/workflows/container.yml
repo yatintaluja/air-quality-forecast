@@ -25,7 +25,11 @@ on:
       - "daily_forecast*.py"
       - ".github/workflows/container.yml"
   pull_request:
-    paths: ["Dockerfile", "compose.yaml", "docker/**", ".github/workflows/container.yml"]
+    # No paths filter on purpose. This job is a required check on main, so it has to report on
+    # every pull request: a check that never runs leaves the pull request waiting forever. A pull
+    # request that only touches data still runs a full day inside the image, which is exactly what
+    # catches a data change breaking the feed. Pushes keep their filter, so an image is only
+    # published when the code that goes into it changes.
   workflow_dispatch:
   schedule:
     - cron: "45 2 * * *"      # 08:15 IST
