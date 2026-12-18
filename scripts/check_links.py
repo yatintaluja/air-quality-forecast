@@ -19,6 +19,10 @@ OPTIONAL = {"data/waqi-config.js"}
 MD_LINK = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 HTML_REF = re.compile(r"""(?:src|href)\s*=\s*["']([^"'#][^"']*)["']""")
 SKIP_PREFIX = ("http://", "https://", "mailto:", "data:", "//", "#", "javascript:")
+# A reference the page builds while it runs, such as ${esc(href)} inside a template literal, is not
+# a path and cannot be resolved by reading the file. Skip it: the page is what has to work, and a
+# checker that reports these would force the page to be written for the checker.
+DYNAMIC_REF = re.compile(r"\$\{|[`+<>\\]")
 
 
 def check(path, pattern, problems):
@@ -28,6 +32,8 @@ def check(path, pattern, problems):
         if not target or target.startswith(SKIP_PREFIX):
             continue
         if target in OPTIONAL:
+            continue
+        if DYNAMIC_REF.search(target):
             continue
         resolved = (ROOT / path).parent / target if not target.startswith("/") else ROOT / target.lstrip("/")
         if not resolved.exists():
