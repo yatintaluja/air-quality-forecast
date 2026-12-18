@@ -1,0 +1,38 @@
+# The daily AQI forecast as a service.
+#
+#   docker compose up -d --build
+#
+# That is the whole install. It builds the image, starts the scheduler, and from then on the
+# container runs the day's job at RUN_TIMES (08:15 IST by default) with nobody watching. The health
+# endpoint on :8080/health answers whether today's run happened.
+#
+# Everything machine-specific is an environment variable, read from the shell or from a .env file
+# beside this one. The defaults run and do not publish. To let the container publish the feed itself,
+# set AQI_PUBLISH=1, AQI_GIT_REPO_URL and AQI_GIT_TOKEN: it keeps its own checkout in the state
+# volume, so it needs no checkout on the host and leaves no root-owned files in one.
+services:
+  forecast:
+    build: .
+    image: air-quality-forecast:local
+    container_name: aqi-forecast
+    restart: unless-stopped
+    environment:
+      TZ: "${AQI_TZ:-Asia/Kolkata}"
+      MODE: schedule
+      RUN_TIMES: "${AQI_RUN_TIMES:-08:15:daily}"
+      GRACE_MINUTES: "${AQI_GRACE_MINUTES:-90}"
+      # 0 runs the job and writes the feed inside the container. 1 commits and pushes it.
+      PUBLISH: "${AQI_PUBLISH:-0}"
+      GIT_REPO_URL: "${AQI_GIT_REPO_URL:-}"
+      GIT_TOKEN: "${AQI_GIT_TOKEN:-}"
+      GIT_BRANCH: "${AQI_GIT_BRANCH:-main}"
+      # Optional: read dashboards saved by hand instead of using the browser. The image ships
+      # invented pages at /app/docker/fixtures/dashboards for the CI run; on a server, leave unset.
+      FROM_DIR: "${AQI_FROM_DIR:-}"
+    ports:
+      - "${AQI_HEALTH_PORT:-8080}:8080"
+    volumes:
+      # The run state, the job logs, the feed backup and the publish checkout.
+      - aqi-state:/state
+volumes:
+  aqi-state:

@@ -311,5 +311,125 @@ site serves with the committed files and prints every difference.
 | `fetch_inputs.py` | reads the twelve aqi.in dashboards, with a browser or from saved pages |
 | `make_feed.py` | writes `data/forecast_today.csv` and `data/forecast_log.csv` |
 | `RUNBOOK.md` | this page |
+| `Dockerfile`, `compose.yaml`, `.dockerignore` | the image and the one command that starts it |
+| `docker/job.sh` | one day's work, with the backup and rollback that stop a partial feed |
+| `docker/serve.py` | the scheduler and the health endpoint |
+| `docker/health.py`, `docker/state.py` | the health verdict and the run record it reads |
+| `docker/publish.sh` | the publish step, from the container's own checkout |
+| `docker/fixtures/` | invented dashboard pages, for proving the container when aqi.in refuses a runner |
+| `.github/workflows/container.yml` | builds the image and runs a day inside it, on every push and daily |
+| `.github/scripts/assert_feed.py` | the assertions that workflow makes about the feed |
 
 The model scripts, the weights and the published numbers are untouched by all four.
+
+## 9. Running it on a server
+
+A laptop run needs someone at the laptop. This is the same job as a container that runs itself.
+
+```bash
+git clone https://github.com/yatintaluja/air-quality-forecast
+cd air-quality-forecast
+docker compose up -d --build
+```
+
+That is the whole install. The image carries Python, `curl` and a headless Chromium, so the aqi.in
+reads work without anything installed on the host. The container starts a scheduler and runs the
+day's job at 08:15 IST; nothing else has to happen. It does not publish until you tell it to.
+
+The same image runs one day and exits, which is what CI uses and what you use to test a change:
+
+```bash
+docker run --rm -e MODE=once -e PUBLISH=0 air-quality-forecast:local run daily
+```
+
+### What each environment variable does
+
+| Variable | Default | What it changes |
+|---|---|---|
+| `RUN_TIMES` | `08:15:daily` | when the scheduler runs, `HH:MM:label`, local time. Comma-separated for more than one |
+| `TZ` | `Asia/Kolkata` | the zone those times and the feed's date are read in. Set it, or 08:15 means something else |
+| `MODE` | `schedule` | `schedule` runs the scheduler and the health endpoint; `once` runs the day's job and exits |
+| `PUBLISH` | `0` | `1` commits and pushes the feed. `0` writes it inside the container and stops there |
+| `GIT_REPO_URL`, `GIT_TOKEN`, `GIT_BRANCH` | none, none, `main` | where a publish goes. The container keeps its own checkout in the state directory, so no checkout on the host is needed |
+| `FROM_DIR` | unset | read dashboards saved by hand from this directory instead of using the browser |
+| `HEALTH_PORT` | `8080` | the port `/health` and `/status` answer on |
+| `GRACE_MINUTES` | `90` | how long after the scheduled time a missing run still counts as healthy |
+| `STATE_DIR` | `/state` | where the run state, the job logs, the feed backup and the publish checkout live. Mount it, or a redeploy forgets everything |
+
+### The health signal
+
+`GET /health` answers the question the rest of this runbook asks a human: did today's run happen?
+
+- `200` when today's run succeeded. Before the scheduled time, a success from yesterday still counts,
+  for `GRACE_MINUTES` after it.
+- `503` with the reason otherwise: no run yet, a run still going, or the last run failed and at which
+  step. The body names the step, for example `failed at step 'inputs'`.
+
+`GET /status` returns the last run's record and the next scheduled time as JSON. Both read the same
+file the job writes, so a monitor does not have to parse logs. Point Prometheus, Uptime Kuma, or a
+`curl -f` in cron at `/health`.
+
+The scheduler also catches up: if the container starts at 10:00 and the day's run has not succeeded,
+it runs immediately rather than waiting for tomorrow. A restart in the middle of the day therefore
+still produces the day's feed.
+
+### What a failure looks like from outside
+
+The container never writes a feed it is not sure of. Before the model runs it backs up
+`data/forecast_today.csv` and `data/forecast_log.csv`; if any later step fails it puts them back and
+records the failing step. So:
+
+- the job exits non-zero, and the log ends with `JOB FAILED at <step>: <reason>`;
+- `/health` answers `503` naming that step;
+- the feed is byte-identical to what it was before the run.
+
+The three steps it can fail at are `inputs` (aqi.in could not be read), `model` (the model, the feed
+or the checks failed) and `publish` (the push failed). A publish failure leaves the feed written and
+unpushed, and says so.
+
+### The honest limitation: aqi.in and datacenter addresses
+
+aqi.in sits behind Cloudflare's bot check. Whether it lets the container read the dashboards depends
+on where the container runs from, and this is the one part of a run that cannot be guaranteed:
+
+- **A home connection or a small VPS with a residential-looking address** is the case the browser path
+  is built for, and is more likely to be allowed. This is the setup to use if you want the live feed
+  to update by itself every day.
+- **A large datacenter range, which is what GitHub's runners and most cloud instances are,** is likely
+  to be refused. The browser gets "Just a moment...", the job stops at the `inputs` step, and it says
+  so: `aqi.in could not be read with the browser from this address`.
+
+When you are refused, three options, in order of how much they cost you:
+
+1. **Run it where it is allowed.** A machine on a home connection, a small VPS with a clean address.
+   Nothing changes but the host.
+2. **Save the twelve pages yourself and feed them in.** Open each dashboard in your own browser, save
+   the page, put them in one directory, and set `FROM_DIR` to it. The container parses them exactly as
+   it would a live read. The feed stays current as long as someone saves the pages once a day, and
+   this is the path the CI job uses when the runner is refused.
+3. **Accept that the feed will be stale.** The site says so itself: the page compares the feed's date
+   with today's and shows a visible staleness banner. A feed a reader can see is dated is better than
+   a plausible one built from a refused read.
+
+The image's fixture pages at `/app/docker/fixtures/dashboards` are invented, not aqi.in data, and
+exist only so CI can prove the container works when the runner is refused. A feed built from them is
+never published: with `PUBLISH=1` and `FROM_DIR` set, the job fails at the `publish` step rather than
+push it.
+
+### How this is proven
+
+`.github/workflows/container.yml` builds the image on every push and on a daily schedule, and runs a
+day inside it. It asserts the things that would matter to a reader, not that a command exited zero:
+
+- the feed exists, carries today's date, and has a row for all eight cities;
+- the run log reports `JOB OK` and the ten docs checks passed;
+- `/health` answers `200` after a good run, and the day's summary is printed into the log;
+- a run with no inputs exits non-zero, names `inputs`, and leaves the feed byte-identical.
+
+It also tries a live fetch first and records whether aqi.in answered that runner. When it is refused,
+the job runs the day from the fixture pages and the refusal goes into the run summary, so the
+limitation is recorded rather than discovered later.
+
+What is not proven by that workflow: nothing about the host it runs on, which is the limitation above.
+What is not proven at all: the image build on the machine that wrote this runbook, which has no
+container runtime. The build, the browser inside the image and the health endpoint are proven by CI.

@@ -10,6 +10,20 @@ release is tagged and this file is written as the work lands.
 
 ## Unreleased
 
+- The forecast runs itself on a server: `Dockerfile`, `compose.yaml` and `docker/` build an image that
+  carries Python, `curl` and a headless Chromium, schedules the day's job, and answers `/health` with
+  whether today's run happened. One command starts it: `docker compose up -d --build`. Every
+  machine-specific setting is an environment variable, and the publish step is off until
+  `PUBLISH=1` and a token are set. A run that fails backs the feed out and names the step it stopped
+  at, so a partial feed is never left behind.
+- `.github/workflows/container.yml` builds the image and runs a day inside it on every push and on a
+  daily schedule, asserting the feed's date, its cities, the run's checks and the health endpoint. It
+  records whether aqi.in answered the runner; when it refuses, the day runs from invented fixture
+  pages instead, so the image is proven either way. `RUNBOOK.md` section 9 says which hosts are
+  likely to be refused and what to do about it.
+- `run_daily.py`'s preflight now reads one byte from each endpoint instead of the whole FIRMS file,
+  so checking that a source is up no longer downloads 35 MB.
+
 - `RUNBOOK.md`: the operational page for running a day yourself. What to install, the four network
   dependencies and what breaks when each is down, the one command that does a full run, how to
   re-run a day without duplicating rows, the ranges a good run sits in, what to do when a source

@@ -73,7 +73,8 @@ def _probe(url):
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"}, method="GET")
     try:
         with urllib.request.urlopen(req, timeout=25) as r:
-            return r.status, ""
+            r.read(1)                      # one byte: the FIRMS file is 35 MB and the probe only
+            return r.status, ""            # needs to know the endpoint answers
     except urllib.error.HTTPError as e:
         return e.code, f"HTTP {e.code}"
     except Exception as e:                                     # noqa: BLE001 - reported
