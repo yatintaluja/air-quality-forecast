@@ -27,6 +27,17 @@ TODAY = datetime.now().strftime('%Y-%m-%d')
 def curl(url, out):
     subprocess.run(['curl', '-s', '-m', '90', url, '-o', out], check=True)
 
+def curl_json(url, out):
+    """Fetch url to out and return the parsed JSON, failing loudly on an HTTP error.
+
+    curl without -f writes the error body and still exits 0, and an error body is a JSON object,
+    so a rejected request used to arrive at the caller as JSON that parsed fine and then blew up
+    further in. This raises instead, and the caller can say what the archive refused.
+    """
+    subprocess.run(['curl', '-s', '-f', '-m', '90', url, '-o', out], check=True)
+    with open(out) as fh:
+        return json.load(fh)
+
 def t24(city):
     vals = []
     try:
@@ -50,10 +61,27 @@ def main():
     start = (datetime.now() - timedelta(days=4)).strftime('%Y-%m-%d')
     end = TODAY
     g = os.path.join(DATA, 'grid_latest.json')
-    curl(f'https://archive-api.open-meteo.com/v1/archive?latitude={lats}&longitude={lons}'
-         f'&start_date={start}&end_date={end}&hourly=wind_speed_100m,wind_direction_100m,boundary_layer_height'
-         f'&wind_speed_unit=ms&timezone=Asia%2FKolkata', g)
-    locs = json.load(open(g))
+    # The historical archive only carries complete days, so end_date=today is rejected until the
+    # day is over: it answers 400 with {"error": true, "reason": ...}. Ask for today first, then
+    # for yesterday, and refuse to carry on with anything that is not a list of grid points.
+    locs = None
+    for back in (0, 1):
+        end = (datetime.now() - timedelta(days=back)).strftime('%Y-%m-%d')
+        try:
+            got = curl_json(f'https://archive-api.open-meteo.com/v1/archive?latitude={lats}&longitude={lons}'
+                            f'&start_date={start}&end_date={end}&hourly=wind_speed_100m,wind_direction_100m,boundary_layer_height'
+                            f'&wind_speed_unit=ms&timezone=Asia%2FKolkata', g)
+        except (subprocess.CalledProcessError, ValueError) as exc:
+            print(f'grid: the archive refused end_date={end} ({exc}); trying the day before')
+            continue
+        if isinstance(got, list) and got and all(isinstance(p, dict) and 'latitude' in p and 'hourly' in p for p in got):
+            locs = got
+            print(f'grid: {len(locs)} points, end_date={end}')
+            break
+        print(f'grid: the archive answered with {type(got).__name__} for end_date={end}, not grid points; trying the day before')
+    if not locs:
+        print('grid: no usable wind grid for today or yesterday; refusing to run the model on nothing')
+        sys.exit(1)
     field = {(round(L['latitude']), round(L['longitude'])): L['hourly'] for L in locs}
     times = locs[0]['hourly']['time']
 
