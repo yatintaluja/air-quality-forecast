@@ -120,16 +120,29 @@ jobs:
             -e RUN_TIMES=00:00:daily -e GRACE_MINUTES=0 \
             -e FROM_DIR=/app/docker/fixtures/dashboards \
             -p 8080:8080 aqi-forecast:ci
-          for i in $(seq 1 60); do
+          # The container runs a whole day before it serves /health, and how long that takes depends
+          # on the runner: 3m30s to 6m have both been seen on this workflow. So poll until it answers,
+          # with a ceiling well past the slowest run, and say what the last attempt got and how long
+          # we waited when it does not.
+          ceiling=900
+          interval=5
+          started=$(date +%s)
+          code=000
+          while :; do
             code=$(curl -s -o /tmp/health.json -w '%{http_code}' http://localhost:8080/health || true)
-            echo "attempt $i: /health -> $code"
+            elapsed=$(( $(date +%s) - started ))
+            echo "after ${elapsed}s: /health -> $code"
             [ "$code" = "200" ] && break
-            sleep 2
+            if [ "$elapsed" -ge "$ceiling" ]; then
+              echo "health did not reach 200 within ${ceiling}s; last response was $code"
+              break
+            fi
+            sleep "$interval"
           done
           echo "----- /health -----"; cat /tmp/health.json; echo
           echo "----- container log -----"; docker logs aqi-health
           docker stop aqi-health >/dev/null; docker rm aqi-health >/dev/null
-          [ "$code" = "200" ] || { echo "health did not reach 200"; exit 1; }
+          [ "$code" = "200" ] || { echo "health did not reach 200 after ${elapsed}s; last response $code"; exit 1; }
 
       - name: A run with no inputs fails loudly and leaves the feed alone
         run: |
