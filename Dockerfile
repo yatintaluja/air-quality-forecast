@@ -13,7 +13,7 @@ FROM mcr.microsoft.com/playwright/python:v1.66.0-noble
 # The model shells out to curl for Open-Meteo and FIRMS, and the scheduler computes the next run in
 # local time, which needs the zone database.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends curl ca-certificates tzdata \
+ && apt-get install -y --no-install-recommends curl ca-certificates tzdata python3-pip \
  && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONUNBUFFERED=1 \
@@ -27,6 +27,13 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 COPY . /app
+
+# The scripts are executed directly, so the image must not depend on the file modes in the checkout.
+RUN chmod +x /app/docker/*.sh
+
+# The base image carries the browsers. Make sure the interpreter this image actually runs can import
+# the client at the same version, and let the build fail here if it cannot.
+RUN python3 -m pip install --no-cache-dir --break-system-packages "playwright==1.66.0"
 
 # Fail the build, not the first run, if the browser is not usable.
 RUN python3 -c "from playwright.sync_api import sync_playwright as s; p=s().start(); b=p.chromium.launch(); b.close(); p.stop(); print('chromium launches')"
