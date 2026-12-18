@@ -1268,11 +1268,6 @@ function tzSeconds(tz) {
   const s = (+m[2]) * 3600 + (+m[3]) * 60;
   return m[1] === '-' ? -s : s;
 }
-function pm25ToAqi(c) {
-  const bp = [[0, 12, 0, 50], [12.1, 35.4, 51, 100], [35.5, 55.4, 101, 150], [55.5, 150.4, 151, 200], [150.5, 250.4, 201, 300], [250.5, 500.4, 301, 500]];
-  for (const b of bp) if (c <= b[1]) return Math.round((b[3] - b[2]) / (b[1] - b[0]) * (c - b[0]) + b[2]);
-  return 500;
-}
 function metres(aLat, aLon, bLat, bLon) {
   const R = 6371000, dLat = (bLat - aLat) * Math.PI / 180, dLon = (bLon - aLon) * Math.PI / 180;
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
@@ -2011,7 +2006,10 @@ function dayLabel(iso){
   const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   return p[2] + ' ' + (months[p[1] - 1] || '');
 }
-function windowMean(days, year, fromMd, toMd){
+/* A mean over a date window of one year's days. Named apart from windowMean(list, size)
+   above, which the answers card uses for the rolling three-hour average: two top-level
+   functions with one name would make the last one win for both callers. */
+function meanInWindow(days, year, fromMd, toMd){
   if (!year) return null;
   let sum = 0, n = 0;
   Object.keys(days).forEach(function(k){
@@ -2026,8 +2024,8 @@ function windowMean(days, year, fromMd, toMd){
    window in both years. Otherwise it says nothing. */
 function seasonLine(days, curYear, baseYear){
   if (!baseYear) return '';
-  const warmNow = windowMean(days, curYear, '03-01', '09-01'), warmThen = windowMean(days, baseYear, '03-01', '09-01');
-  const coldNow = windowMean(days, curYear, '11-01', '12-17'), coldThen = windowMean(days, baseYear, '11-01', '12-17');
+  const warmNow = meanInWindow(days, curYear, '03-01', '09-01'), warmThen = meanInWindow(days, baseYear, '03-01', '09-01');
+  const coldNow = meanInWindow(days, curYear, '11-01', '12-17'), coldThen = meanInWindow(days, baseYear, '11-01', '12-17');
   if (warmNow === null || warmThen === null || coldNow === null || coldThen === null) return '';
   const warmRise = warmNow - warmThen, coldRise = coldNow - coldThen;
   return (warmRise >= 15 && warmRise > coldRise * 2) ? ' Most of the rise is in spring and summer, not winter.' : '';
