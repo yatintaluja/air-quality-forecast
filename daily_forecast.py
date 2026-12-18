@@ -85,6 +85,30 @@ def main():
     field = {(round(L['latitude']), round(L['longitude'])): L['hourly'] for L in locs}
     times = locs[0]['hourly']['time']
 
+    # The archive stops at yesterday, so today's hours - the trajectory target and the morning
+    # ventilation window - come from the forecast endpoint, which does carry today. Without this
+    # the model would quietly score yesterday's winds as if they were this morning's.
+    try:
+        fg = curl_json(f'https://api.open-meteo.com/v1/forecast?latitude={lats}&longitude={lons}'
+                       f'&hourly=wind_speed_100m,wind_direction_100m,boundary_layer_height'
+                       f'&wind_speed_unit=ms&timezone=Asia%2FKolkata&forecast_days=2',
+                       os.path.join(DATA, 'grid_today.json'))
+        if isinstance(fg, list) and len(fg) == len(locs):
+            for point, today in zip(locs, fg):
+                have = set(point['hourly']['time'])
+                for i, t in enumerate(today['hourly']['time']):
+                    if not t.startswith(TODAY) or t in have:
+                        continue
+                    point['hourly']['time'].append(t)
+                    for key in ('wind_speed_100m', 'wind_direction_100m', 'boundary_layer_height'):
+                        point['hourly'][key].append(today['hourly'][key][i])
+            times = locs[0]['hourly']['time']
+            print(f"grid: added today's forecast hours, {times[0]} .. {times[-1]}")
+        else:
+            print('grid: the forecast endpoint did not answer one point per grid point; today has no hours')
+    except Exception as exc:
+        print(f'grid: no forecast hours for today ({exc}); the model will use the last complete day')
+
     def wind_uv(lat, lon, ti):
         lat0, lon0 = math.floor(lat), math.floor(lon); fy, fx = lat-lat0, lon-lon0
         u = v = 0.0
@@ -110,10 +134,14 @@ def main():
         lat -= uv[1]*3600/110540.0; lon -= uv[0]*3600/(111320.0*math.cos(math.radians(lat)))
     fPun = n_pun/max(n, 1)
     kf = field[(30, 77)]
-    vent_vals = [b*w for hh in range(8, 19) for b, w in
-                 [(kf['boundary_layer_height'][times.index(f'{TODAY}T{hh:02d}:00')],
-                   kf['wind_speed_100m'][times.index(f'{TODAY}T{hh:02d}:00')])] if f'{TODAY}T{hh:02d}:00' in times]
-    nbl = [kf['boundary_layer_height'][times.index(f'{TODAY}T{hh:02d}:00')] for hh in range(0, 6) if f'{TODAY}T{hh:02d}:00' in times]
+
+    def hour_index(hh):
+        key = f'{TODAY}T{hh:02d}:00'
+        return times.index(key) if key in times else None
+
+    vent_vals = [kf['boundary_layer_height'][i]*kf['wind_speed_100m'][i]
+                 for i in (hour_index(hh) for hh in range(8, 19)) if i is not None]
+    nbl = [kf['boundary_layer_height'][i] for i in (hour_index(hh) for hh in range(0, 6)) if i is not None]
     vent = sum(vent_vals)/len(vent_vals) if vent_vals else None
     nBLH = min(nbl) if nbl else None
 
