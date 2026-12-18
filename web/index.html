@@ -457,7 +457,7 @@ async function loadCsv(name, minCols) {
   return null;
 }
 
-let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map();
+let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map();
 let ranked = new Map();
 let current = null;
 let lastName = '', lastAQ = null, lastWX = null, lastAqi = null, lastPlace = null;
@@ -1144,7 +1144,9 @@ function renderNow(name, place, aq, wx) {
     const rowPast = d => `<tr><td style="width:64px;white-space:nowrap">${lbl(d.d)}</td>`
       + `<td style="width:40px;font-weight:700;font-variant-numeric:tabular-nums">${Math.round(d.v)}</td>`
       + `<td><div class="bar" style="background:${bandFor(d.v).color};width:${w(d.v)}%"></div></td>`
-      + `<td style="width:104px;padding-left:8px;font-weight:400;text-align:left;font-size:.8em;white-space:nowrap" class="muted">not on record</td></tr>`;
+      + (FLOG.get(normCity(name) + '|' + d.d)
+        ? `<td style="width:104px;padding-left:8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${FLOG.get(normCity(name) + '|' + d.d).forecast}</td></tr>`
+        : `<td style="width:104px;padding-left:8px;font-weight:400;text-align:left;font-size:.8em;white-space:nowrap" class="muted">not on record</td></tr>`);
     const rowNext = d => `<tr><td style="width:64px;white-space:nowrap">${lbl(d.d)}</td>`
       + `<td style="width:40px" class="muted">—</td>`
       + `<td><div class="bar" style="background:${bandFor(d.v).color};width:${w(d.v)}%"></div></td>`
@@ -1156,7 +1158,7 @@ function renderNow(name, place, aq, wx) {
     html += block('Next five days') + days.map(rowNext).join('');
     html += '</table>';
   }
-  html += '<p class="small muted" style="margin:12px 0 0">Actual is the CAMS daily high for that day; forecasts are this project\u2019s model. Station networks usually read higher in Indian cities. The model\u2019s past daily forecasts are not published, so those cells say not on record.</p>';
+  html += '<p class="small muted" style="margin:12px 0 0">Actual is the CAMS daily high for that day; forecasts are this project\u2019s model. Station networks usually read higher in Indian cities. A past forecast is the number this project had on record before that day began; where there is none, the cell says not on record.</p>';
   const rec = PLACES.find(c => c.city === name);
   if (rec) html += `<p class="small" style="margin:6px 0 0"><a href="https://www.aqi.in/dashboard/india" target="_blank" rel="noopener">Compare with a station app</a> <span class="muted">aqi.in, usually higher</span></p>`;
   $('now-body').innerHTML = html;
@@ -1527,6 +1529,7 @@ async function loadForecast(){
     rows = null; // no silent fallback: this site answers any unknown path with its own HTML
   }
   loadForecastRows(rows);
+  try { await loadForecastLog(); } catch (e) { FLOG = new Map(); }
 }
 function loadForecastRows(rows){
   FORECAST = new Map();
@@ -1557,6 +1560,35 @@ function loadForecastRows(rows){
       model: iModel >= 0 ? String(r[iModel] || '').trim() : '',
       sameAsYesterday: iSame >= 0 && isFinite(+r[iSame]) && +r[iSame] > 0 ? Math.round(+r[iSame]) : null
     });
+  });
+}
+async function loadForecastLog(){
+  FLOG = new Map();
+  const rows = await loadCsv('forecast_log.csv', 4);
+  if (!rows || rows.length < 2) return;
+  const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  const at = function(){
+    for (let i = 0; i < arguments.length; i++){
+      const j = head.indexOf(arguments[i]);
+      if (j >= 0) return j;
+    }
+    return -1;
+  };
+  const iT = at('target_date', 'date'), iC = at('city'), iF = at('forecast', 'value');
+  const iM = at('model', 'model_version'), iG = at('generated_at', 'run_at', 'generated');
+  if (iT < 0 || iC < 0 || iF < 0 || iG < 0) return;
+  rows.slice(1).forEach(function(r){
+    const city = normCity(r[iC]);
+    const v = +r[iF];
+    const t = dayStamp(r[iT]);
+    if (!city || !isFinite(v) || !t) return;
+    const ts = Date.parse(String(r[iG]).trim());
+    if (!isFinite(ts)) return;
+    const cutoff = Date.parse(t + 'T00:00:00+05:30');
+    if (!(ts < cutoff)) return;
+    const k = city + '|' + t;
+    const prev = FLOG.get(k);
+    if (!prev || ts > prev.ts) FLOG.set(k, { forecast: Math.round(v), ts: ts, model: String(r[iM] || '').trim() });
   });
 }
 function forecastFor(name){
