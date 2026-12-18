@@ -178,7 +178,7 @@ test('edge states: no reading, no record, a single day of record', async ({ page
   await page.evaluate(() => sessionStorage.clear());
   await page.reload({ waitUntil: 'load' });
   await page.locator('#history').scrollIntoViewIfNeeded();
-  await expect(page.locator('#hist-answer')).toContainText('not enough to call a worst year');
+  await expect(page.locator('#hist-answer')).toContainText('not enough to compare years');
 });
 
 test('a failed reading service is stated, not left blank', async ({ page }) => {
