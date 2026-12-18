@@ -1027,7 +1027,7 @@ async function select(place, opts) {
   renderChips();
   const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}`
     + '&current=us_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone'
-    + '&hourly=us_aqi,pm2_5&forecast_days=5&past_days=1&timezone=auto';
+    + '&hourly=us_aqi,pm2_5&forecast_days=5&past_days=5&timezone=auto';
   const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}`
     + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation&timezone=auto';
   try {
@@ -1132,14 +1132,31 @@ function renderNow(name, place, aq, wx) {
   for (let i = i0; i < Math.min(i0 + 48, vals.length); i++) if (typeof vals[i] === 'number') next48.push({ t: times[i], v: vals[i] });
   if (next48.length > 6) html += '<h3>Next 48 hours</h3>' + sparkSvg(next48);
   const days = dailyMax(times, vals, i0);
-  if (days.length > 1) {
-    const top = Math.max.apply(null, days.map(d => d.v));
-    html += '<h3>Highest each day</h3><table class="days">' + days.map((d, i) =>
-      `<tr><td>${i === 0 ? 'Today' : new Date(d.d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short' })}</td>`
-      + `<td style="width:40%"><div class="bar" style="background:${bandFor(d.v).color};width:${Math.max(6, Math.round(d.v / top * 100))}%"></div></td>`
-      + `<td style="width:46px;padding-left:10px">${Math.round(d.v)}</td></tr>`).join('') + '</table>';
+  const past = dailyPastMax(times, vals, i0);
+  if (days.length > 1 || past.length) {
+    const top = Math.max.apply(null, days.map(d => d.v).concat(past.map(d => d.v)));
+    const w = v => Math.max(6, Math.round(v / top * 100));
+    const lbl = d => dowShort(d) + ' ' + new Date(d + 'T12:00').getDate();
+    const head = '<tr style="font-size:.74em;text-transform:uppercase;letter-spacing:.05em;opacity:.7">'
+      + '<td style="border-bottom:0">Date</td><td style="border-bottom:0">Actual</td><td style="border-bottom:0"></td>'
+      + '<td style="border-bottom:0;padding-left:10px">Forecast</td></tr>';
+    const block = t => '<tr><td colspan="4" style="border-bottom:0;padding:12px 0 2px;font-size:.74em;text-transform:uppercase;letter-spacing:.05em;opacity:.7">' + t + '</td></tr>';
+    const rowPast = d => `<tr><td style="width:64px;white-space:nowrap">${lbl(d.d)}</td>`
+      + `<td style="width:40px;font-weight:700;font-variant-numeric:tabular-nums">${Math.round(d.v)}</td>`
+      + `<td><div class="bar" style="background:${bandFor(d.v).color};width:${w(d.v)}%"></div></td>`
+      + `<td style="width:104px;padding-left:8px;font-weight:400;text-align:left;font-size:.8em;white-space:nowrap" class="muted">not on record</td></tr>`;
+    const rowNext = d => `<tr><td style="width:64px;white-space:nowrap">${lbl(d.d)}</td>`
+      + `<td style="width:40px" class="muted">—</td>`
+      + `<td><div class="bar" style="background:${bandFor(d.v).color};width:${w(d.v)}%"></div></td>`
+      + `<td style="width:104px;padding-left:8px">${Math.round(d.v)}</td></tr>`;
+    html += '<h3>Highest each day</h3><table class="days">' + head;
+    if (past.length){
+      html += block('Last five days') + past.map(rowPast).join('');
+    }
+    html += block('Next five days') + days.map(rowNext).join('');
+    html += '</table>';
   }
-  html += '<p class="small muted" style="margin:12px 0 0">CAMS model estimate. Station networks usually read higher in Indian cities.</p>';
+  html += '<p class="small muted" style="margin:12px 0 0">Actual is the CAMS daily high for that day; forecasts are this project\u2019s model. Station networks usually read higher in Indian cities. The model\u2019s past daily forecasts are not published, so those cells say not on record.</p>';
   const rec = PLACES.find(c => c.city === name);
   if (rec) html += `<p class="small" style="margin:6px 0 0"><a href="https://www.aqi.in/dashboard/india" target="_blank" rel="noopener">Compare with a station app</a> <span class="muted">aqi.in, usually higher</span></p>`;
   $('now-body').innerHTML = html;
@@ -1161,6 +1178,26 @@ function bestWindow(times, vals, i0) {
   const day = sameDay ? '' : d.toLocaleDateString(undefined, { weekday: 'long' }) + ' ';
   const h = d.getHours();
   return { value: best.value, label: day + fmt(h) + '–' + fmt((h + 1) % 24) };
+}
+function dowShort(ymd){
+  const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return wd[new Date(ymd + 'T12:00').getDay()];
+}
+function dailyPastMax(times, vals, i0){
+  const todayKey = (times[Math.min(i0, times.length - 1)] || '').slice(0, 10);
+  const by = new Map();
+  for (let i = 0; i < Math.min(i0, times.length); i++){
+    if (typeof vals[i] !== 'number') continue;
+    const d = times[i].slice(0, 10);
+    if (!todayKey || d >= todayKey) continue;
+    const a = by.get(d) || { v: -Infinity, n: 0 };
+    if (vals[i] > a.v) a.v = vals[i];
+    a.n++; by.set(d, a);
+  }
+  const out = [];
+  by.forEach(function(a, d){ if (a.n >= 18) out.push({ d: d, v: a.v }); });
+  out.sort(function(x, y){ return x.d < y.d ? -1 : 1; });
+  return out.slice(-5);
 }
 function dailyMax(times, vals, i0) {
   const by = new Map();
@@ -2013,4 +2050,4 @@ function fromHash() {
 })();
 </script>
 </body>
-                                               </html>
+  </html>
