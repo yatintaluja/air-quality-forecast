@@ -13,7 +13,8 @@ last completed slot):
 or from the stored series:
     python3 morning_ramp.py --file data/hourly/karnal_2026-12-19.csv
 """
-import csv, sys
+import csv
+import sys
 
 THRESHOLD = 50.0
 

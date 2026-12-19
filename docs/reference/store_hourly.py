@@ -9,7 +9,10 @@ Usage, from a run that has just read the dashboards, oldest value first:
     python3 store_hourly.py karnal 232 233 242 ...
 Writes data/hourly/<city>_<date>.csv: city,date,slot,aqi
 """
-import csv, os, sys, datetime
+import csv
+import datetime
+import os
+import sys
 
 def main():
     if len(sys.argv) < 3:
