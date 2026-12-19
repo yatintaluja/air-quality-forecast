@@ -24,3 +24,13 @@ Kolkata,West Bengal,metro,22.57,88.36,https://www.aqi.in/dashboard/india/west-be
 Chennai,Tamil Nadu,metro,13.08,80.27,https://www.aqi.in/dashboard/india/tamil-nadu/chennai
 Bengaluru,Karnataka,metro,12.97,77.59,https://www.aqi.in/dashboard/india/karnataka/bangalore
 Hyderabad,Telangana,metro,17.38,78.49,https://www.aqi.in/dashboard/india/telangana/hyderabad
+Surat,Gujarat,map city (no blend),21.196,72.830,https://www.aqi.in/dashboard/india/gujarat/surat
+Jaipur,Rajasthan,map city (no blend),26.920,75.788,https://www.aqi.in/dashboard/india/rajasthan/jaipur
+Kanpur,Uttar Pradesh,map city (no blend),26.465,80.350,https://www.aqi.in/dashboard/india/uttar-pradesh/kanpur
+Navi Mumbai,Maharashtra,map city (no blend),19.037,73.016,https://www.aqi.in/dashboard/india/maharashtra/navi-mumbai
+Lucknow,Uttar Pradesh,map city (no blend),26.839,80.923,https://www.aqi.in/dashboard/india/uttar-pradesh/lucknow
+Nagpur,Maharashtra,map city (no blend),21.146,79.085,https://www.aqi.in/dashboard/india/maharashtra/nagpur
+Coimbatore,Tamil Nadu,map city (no blend),11.006,76.966,https://www.aqi.in/dashboard/india/tamil-nadu/coimbatore
+Indore,Madhya Pradesh,map city (no blend),22.718,75.833,https://www.aqi.in/dashboard/india/madhya-pradesh/indore
+Thane,Maharashtra,map city (no blend),19.197,72.964,https://www.aqi.in/dashboard/india/maharashtra/thane
+Vadodara,Gujarat,map city (no blend),22.299,73.208,https://www.aqi.in/dashboard/india/gujarat/vadodara

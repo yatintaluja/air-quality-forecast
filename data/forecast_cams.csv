@@ -1,0 +1,36 @@
+city,date,forecast,model,same_as_yesterday
+Mumbai,2026-12-19,153,cams forecast (model scale),147
+Delhi,2026-12-19,164,cams forecast (model scale),181
+Bengaluru,2026-12-19,88,cams forecast (model scale),88
+Hyderabad,2026-12-19,127,cams forecast (model scale),125
+Ahmedabad,2026-12-19,94,cams forecast (model scale),96
+Chennai,2026-12-19,122,cams forecast (model scale),109
+Kolkata,2026-12-19,232,cams forecast (model scale),222
+Surat,2026-12-19,107,cams forecast (model scale),137
+Pune,2026-12-19,145,cams forecast (model scale),147
+Jaipur,2026-12-19,147,cams forecast (model scale),147
+Kanpur,2026-12-19,159,cams forecast (model scale),193
+Navi Mumbai,2026-12-19,152,cams forecast (model scale),148
+Lucknow,2026-12-19,165,cams forecast (model scale),200
+Nagpur,2026-12-19,88,cams forecast (model scale),140
+Coimbatore,2026-12-19,95,cams forecast (model scale),87
+Indore,2026-12-19,73,cams forecast (model scale),92
+Thane,2026-12-19,153,cams forecast (model scale),147
+Vadodara,2026-12-19,75,cams forecast (model scale),95
+Karnal,2026-12-19,161,cams forecast (model scale),164
+Ludhiana,2026-12-19,178,cams forecast (model scale),166
+Amritsar,2026-12-19,195,cams forecast (model scale),155
+Jalandhar,2026-12-19,189,cams forecast (model scale),171
+Patiala,2026-12-19,164,cams forecast (model scale),160
+Chandigarh,2026-12-19,163,cams forecast (model scale),146
+Panchkula,2026-12-19,163,cams forecast (model scale),146
+Mohali,2026-12-19,163,cams forecast (model scale),146
+Ambala,2026-12-19,161,cams forecast (model scale),155
+Panipat,2026-12-19,162,cams forecast (model scale),169
+Gurgaon,2026-12-19,166,cams forecast (model scale),194
+Noida,2026-12-19,166,cams forecast (model scale),194
+Greater Noida,2026-12-19,166,cams forecast (model scale),192
+Ghaziabad,2026-12-19,163,cams forecast (model scale),179
+Faridabad,2026-12-19,166,cams forecast (model scale),194
+Dehradun,2026-12-19,166,cams forecast (model scale),160
+Shimla,2026-12-19,106,cams forecast (model scale),83

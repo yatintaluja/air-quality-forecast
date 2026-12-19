@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air Quality Map</title>
-<meta name="description" content="Live air quality for any place, the worst cities right now, and a same-day forecast for the modelled cities.">
+<meta name="description" content="Live air quality for any place, the worst cities right now, and a same-day forecast for every city on the map.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Air Quality Map">
-<meta property="og:description" content="Live air quality for any place, the worst cities right now, and a same-day forecast for the modelled cities.">
+<meta property="og:description" content="Live air quality for any place, the worst cities right now, and a same-day forecast for every city on the map.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e8761f'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#f1ebdd">
 <script>
@@ -284,7 +284,7 @@
 <header class="hero shell">
   <div class="herotop"><span class="themepick" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span></div>
   <h1>Air Quality Map</h1>
-  <p class="sub">Live air quality for any place, the worst cities right now in the country you pick, and a same-day forecast for the modelled cities. Readings are the CAMS model via Open-Meteo; a station reading sits beside it with its own scale and its own time.</p>
+  <p class="sub">Live air quality for any place, the worst cities right now in the country you pick, and a same-day forecast for every city on the map: a validated blend where one exists, CAMS elsewhere and labelled as such. Readings are the CAMS model via Open-Meteo; a station reading sits beside it with its own scale and its own time.</p>
   <div class="herobar">
     <span class="freshness" id="freshness"><span class="dot" aria-hidden="true"></span><span id="freshness-text">Loading readings</span></span>
     <a href="how-it-works.html">How the forecast works</a>
@@ -458,7 +458,7 @@ async function loadCsv(name, minCols) {
   return null;
 }
 
-let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map(), STATION = new Map();
+let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map(), STATION = new Map(), CAMS = new Map();
 let ranked = new Map();
 let current = null;
 let lastName = '', lastAQ = null, lastWX = null, lastAqi = null, lastPlace = null;
@@ -1421,6 +1421,12 @@ async function loadOpenAQ(place) {
 }
 
 /* ---------- next 24 hours slider ---------- */
+function modelTodayLine(name, model){
+  if (model) return `<div class="modeltoday"><span class="tag">our model</span><span>${model.forecast} for ${esc(model.date ? niceDate(model.date) : 'today')}${model.model ? ' · ' + esc(model.model) : ''}</span></div>`;
+  const cams = camsFor(name);
+  if (cams) return `<div class="modeltoday"><span class="tag">CAMS</span><span>${cams.forecast} for ${esc(cams.date ? niceDate(cams.date) : 'today')} · ${esc(CAMS_LABEL)}</span></div>`;
+  return `<p class="srcnote">${staleFeedDate() ? 'Today\u2019s forecast has not been published yet; the slider above is the CAMS hourly projection.' : 'No city model covers this place; the slider above is the CAMS hourly projection, not a forecast from this project.'}</p>`;
+}
 function renderNext24(place, aq, name) {
   const cur = (aq && aq.current) || {};
   const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
@@ -1445,8 +1451,7 @@ function renderNext24(place, aq, name) {
     <input id="n24" type="range" min="0" max="${hours.length - 1}" step="1" value="0"
       aria-label="Hours from now" aria-valuetext="now">
     <div class="ticks"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div>
-    ${model ? `<div class="modeltoday"><span class="tag">our model</span><span>${model.forecast} for ${esc(model.date ? niceDate(model.date) : 'today')}${model.model ? ' · ' + esc(model.model) : ''}</span></div>`
-            : `<p class="srcnote">${staleFeedDate() ? 'Today\u2019s forecast has not been published yet; the slider above is the CAMS hourly projection.' : 'No city model covers this place; the slider above is the CAMS hourly projection, not a forecast from this project.'}</p>`}`;
+    ${modelTodayLine(name, model)}`;
   const slider = $('n24');
   const paint = () => {
     const h = hours[+slider.value], b = bandFor(h.v);
@@ -1465,6 +1470,10 @@ const LAST_UNSCORED = '29 November 2026';
 const FEED_REMOTE = 'https://raw.githubusercontent.com/yatintaluja/air-quality-forecast/main/data/forecast_today.csv';
 let FEED_DATE = '';
 let FEED_ERROR = '';
+const CAMS_FEED_REMOTE = 'https://raw.githubusercontent.com/yatintaluja/air-quality-forecast/main/data/forecast_cams.csv';
+const CAMS_LABEL = 'CAMS forecast, model scale, not yet checked against stations';
+let CAMS_DATE = '';
+let CAMS_ERROR = '';
 const SCORED_CITIES = new Set(['karnal']);
 function normCity(s){
   return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -1564,6 +1573,65 @@ function loadForecastRows(rows){
     });
   });
 }
+/* ---------- the CAMS feed: the model's own forecast for cities with no blend ---------- */
+async function loadCams(){
+  let rows = null;
+  CAMS_ERROR = '';
+  try {
+    // Same cache-buster as the blend feed: each day's first load is a different URL.
+    const r = await fetch(CAMS_FEED_REMOTE + '?day=' + todayIST(), { cache: 'no-store' });
+    if (!r || !r.ok){
+      CAMS_ERROR = 'the CAMS feed request failed' + (r ? ' with status ' + r.status : '');
+    } else {
+      const txt = await r.text();
+      if (/^\s*city\s*,/i.test(txt)) rows = parseCsv(txt).filter(function(x){ return x.length >= 2; });
+      else CAMS_ERROR = 'the CAMS feed request returned a page instead of the data file';
+    }
+  } catch (e) {
+    rows = null;
+    CAMS_ERROR = 'the CAMS feed request could not be made';
+  }
+  loadCamsRows(rows);
+}
+function loadCamsRows(rows){
+  CAMS = new Map();
+  CAMS_DATE = '';
+  if (!rows || rows.length < 2) return;
+  const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  const at = function(){
+    for (let i = 0; i < arguments.length; i++){
+      const j = head.indexOf(arguments[i]);
+      if (j >= 0) return j;
+    }
+    return -1;
+  };
+  const iCity = at('city'), iFc = at('forecast', 'value'), iDate = at('date', 'forecast_date');
+  const iSame = at('same_as_yesterday', 'persistence');
+  if (iCity < 0 || iFc < 0) return;
+  rows.slice(1).forEach(function(r){
+    const k = normCity(r[iCity]);
+    const v = +r[iFc];
+    if (!k || !isFinite(v) || v <= 0) return;
+    const d = iDate >= 0 ? dayStamp(r[iDate]) : '';
+    if (d && d > CAMS_DATE) CAMS_DATE = d;
+    CAMS.set(k, {
+      city: String(r[iCity] || '').trim(),
+      forecast: Math.round(v),
+      date: d,
+      sameAsYesterday: iSame >= 0 && isFinite(+r[iSame]) && +r[iSame] > 0 ? Math.round(+r[iSame]) : null
+    });
+  });
+}
+function camsFor(name){
+  if (!name || !CAMS.size) return null;
+  const row = CAMS.get(normCity(name));
+  if (!row) return null;
+  if (row.date && row.date !== todayIST()) return null;   // never present a previous day's number as today's
+  return row;
+}
+function staleCamsDate(){
+  return (CAMS_DATE && CAMS_DATE !== todayIST()) ? CAMS_DATE : '';
+}
 async function loadStations(){
   STATION = new Map();
   const rows = await loadCsv('station_latest.csv', 4);
@@ -1660,6 +1728,7 @@ async function loadModel() {
   PER_CITY = rows ? rows.slice(1).map(r => ({ city: r[0], role: r[1], model: r[2], mae: r[4], persistence: r[5], beats: r[6], notes: r[7] || '' })).filter(c => c.city) : [];
   CITY_INDEX = cityIndex();
   try { await loadForecast(); } catch (e) { FORECAST = new Map(); FEED_DATE = ''; }
+  try { await loadCams(); } catch (e) { CAMS = new Map(); CAMS_DATE = ''; }
   renderModel(current ? current.name : null);
   if (lastName) { renderNext24(lastPlace, lastAQ, lastName); renderStationLine(lastName); }
 }
@@ -1710,6 +1779,18 @@ function renderModel(name){
       html += `<p class="small muted" style="margin:8px 0 0">This blend has not been scored since ${esc(LAST_UNSCORED)}, so no error figure is shown as current.</p>`;
     }
     if (sel && sel.notes && !/^no tracked neighbo|^(shipped|live model since)/i.test(sel.notes.trim())) html += `<p class="small muted" style="margin:6px 0 0">${esc(sel.notes)}</p>`;
+  } else if (camsFor(name)){
+    const c = camsFor(name);
+    const b = bandFor(c.forecast);
+    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The CAMS forecast for today is ${c.forecast}.</p>`;
+    html += `<div class="hero" style="margin-top:2px"><div class="num" style="color:${bandText(c.forecast)};font-size:44px">${c.forecast}</div>
+      <div class="meta"><span class="bandchip" style="background:${b.color}">${b.label}</span>
+      <div class="place" style="font-size:14px">Forecast for ${esc(c.date ? niceDate(c.date) : 'today')}</div>
+      <div class="asof">${esc(CAMS_LABEL)}</div></div></div>`;
+    html += `<table class="kv"><tr><td>Source</td><td>CAMS global model via Open-Meteo</td></tr>`
+      + (c.sameAsYesterday != null ? `<tr><td>Same as yesterday</td><td>${c.sameAsYesterday}</td></tr>` : '')
+      + `</table>`;
+    html += `<p class="small muted" style="margin:8px 0 0">No validated blend covers this city yet, so this is the CAMS global model\u2019s own forecast for the day: a model-grid number, not a station reading. It runs below Indian stations, so do not read it against the station number beside it.</p>`;
   } else if (staleFeedDate()){
     html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The forecast for today has not been published yet.</p>';
     html += `<p style="margin:6px 0 0">The last one published was for ${esc(niceDate(staleFeedDate()))}. Rather than show yesterday’s number as today’s, there is no forecast here until today’s is out. The reading above is the CAMS grid for this point.</p>`;
@@ -1721,9 +1802,27 @@ function renderModel(name){
     html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">No city model covers this place.</p>';
     html += '<p style="margin:6px 0 0">The reading above is the CAMS grid for this point. The slider below is the CAMS hourly projection, not a forecast from this project.</p>';
   }
+  if (name) html += renderCamsBlock(name);
   html += `<p class="small" style="margin:10px 0 0"><a href="how-it-works.html">How the forecast works, and how accurate it is \u2192</a></p>`;
   host.className = '';
   host.innerHTML = html;
+}
+
+/* ---------- the CAMS list: its own table, never ranked against the blends ---------- */
+function renderCamsBlock(name){
+  const blendKeys = new Set(FORECAST.keys());
+  const rows = [...CAMS.values()].filter(r => !blendKeys.has(normCity(r.city)) && r.date === todayIST());
+  if (!rows.length) return '';
+  const sel = normCity(name);
+  const items = rows.slice().sort((a, b) => b.forecast - a.forecast).map(r => {
+    const on = normCity(r.city) === sel;
+    return `<tr${on ? ' style="background:var(--tint)"' : ''}><td>${esc(r.city)}</td>`
+      + `<td style="text-align:right;font-weight:650;font-variant-numeric:tabular-nums">${r.forecast}</td>`
+      + `<td style="text-align:right;font-variant-numeric:tabular-nums" class="muted">${r.sameAsYesterday != null ? r.sameAsYesterday : '\u2014'}</td></tr>`;
+  }).join('');
+  return `<h3 style="margin-top:1.2rem">The other cities: CAMS forecast</h3>
+    <p class="small muted" style="margin:0 0 .4rem">${esc(CAMS_LABEL)}. This is the CAMS global model\u2019s own forecast for the day, so these numbers are on the model\u2019s scale and are not comparable with the blend numbers above. They are listed here, in their own table, not ranked with them.</p>
+    <table class="kv" style="width:100%"><tr><td class="muted small">City</td><td class="muted small" style="text-align:right">Today</td><td class="muted small" style="text-align:right">Yesterday</td></tr>${items}</table>`;
 }
 
 /* ---------- is there a station here at all ---------- */
@@ -2140,4 +2239,4 @@ function fromHash() {
 })();
 </script>
 </body>
-                                                   </html>
+</html>
