@@ -1,14 +1,15 @@
 # data/
 
-## Station log rotation
+## Station log
 
-`station_log.csv` is the month in progress. `station_log-YYYY-MM.csv` holds a closed month's rows.
+One file per day: `data/station_log-YYYY-MM-DD.csv` holds that day's hourly passes, append-only.
 
-Rows are append-only and are never trimmed, rewritten or reordered. At the start of a month the
-previous month's file is renamed to `station_log-YYYY-MM.csv` and `station_log.csv` restarts with the
-header row. When a month's file approaches the size the editing path can carry (about 50,000
-characters), the accumulated rows move to the archive file and the current file restarts from the
-newest pass, so no row is lost.
+- A new day's file starts at that day's first pass.
+- If a day's file gets close to 48,000 characters, the next pass starts the following day's file
+  early instead, so the file never reaches the 50,001-character ceiling of the editing path.
+- `data/station_log-2026-12.csv` is the December 2026 history from before the per-day files began.
+  It is kept as it is and is never appended to again.
+- Rows are never trimmed, rewritten or reordered.
 
-`station_latest.csv` is rebuilt from the current file each pass and is the only station file the page
-reads, so a rotation never changes what the page shows.
+`data/station_latest.csv` is rebuilt from the log files each pass and is the only station file the
+page reads, so starting a new day's file never changes what the page shows.
