@@ -44,6 +44,7 @@
     --tint:#232b20; --rules:#ffffff09; --mapbg:#1a2018; --chip-edge:#ffffff38;
     --b-good-t:#8ed3a6; --b-moderate-t:#e2bd68; --b-usg-t:#f2a578; --b-bad-t:#f18f78; --b-verybad-t:#dda6c7; --b-haz-t:#c6a5ac;
     --shadow:3px 4px 0 #00000059;
+    --bad:#ff9c85;
   }
 
   *{box-sizing:border-box}
@@ -74,7 +75,11 @@
   .themepick button{font:inherit;font-size:.8rem;font-weight:600;min-height:40px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--panel-ink);cursor:pointer}
   .themepick button:hover{background:#fff9e91f}
   .themepick button[aria-pressed="true"]{background:var(--panel-ink);color:var(--panel)}
-  .freshness{display:inline-flex;align-items:center;gap:.4rem;color:var(--panel-ink);opacity:.92}
+  /* The freshness line wraps to two lines on a phone. Centring the status dot on the
+     whole block left it floating beside the second line like a stray bullet, so the
+     dot sits on the first line's baseline instead. */
+  .freshness{display:inline-flex;align-items:flex-start;gap:.4rem;color:var(--panel-ink);opacity:.92}
+  .freshness .dot{margin-top:.45em;flex:0 0 auto}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--ochre);display:inline-block}
 
   /* cards */
@@ -114,6 +119,8 @@
   .layers button:hover{border-color:var(--accent)}
   .layers button[aria-pressed="true"]{background:var(--accent-strong);border-color:var(--accent-strong);color:var(--accent-ink)}
   .satnote{margin:.6rem 0 0;font-size:.85rem;color:var(--muted)}
+  .firesnote{margin:.5rem 0 0;font-size:.85rem;line-height:1.45;color:var(--muted);max-width:64ch}
+  .firesnote b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
   #map{height:clamp(280px,44vh,420px);border:1px solid var(--line);border-radius:4px;background:var(--mapbg);z-index:1}
   .mapfallback{padding:1rem;font-size:.9rem;color:var(--muted);border:1px dashed var(--line);border-radius:4px;display:none}
   .searchbar{position:absolute;top:.6rem;left:.6rem;right:.6rem;z-index:600;display:flex;gap:.5rem;align-items:flex-start;pointer-events:none}
@@ -211,7 +218,7 @@
   .srcname{font-weight:650;font-size:.975rem}
   .srcrow .val{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:750;font-size:1.2rem}
   .srcmeta{font-size:.85rem;color:var(--muted);margin-top:.15rem}
-  .srcmeta.stale{color:var(--b-bad-t)}
+  .srcmeta.stale{color:var(--bad)}
   .src.off .srcname{color:var(--muted);font-weight:500}
   .srcnote{font-size:.85rem;color:var(--muted);margin:.7rem 0 0}
   .keyrow{display:flex;gap:.4rem;margin-top:.5rem}
@@ -226,7 +233,8 @@
   input[type=range]{width:100%;margin:.9rem 0 .1rem;accent-color:var(--accent);height:44px}
   .maplibregl-ctrl-group button{width:40px;height:40px}
   .ticks{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)}
-  .modeltoday{display:flex;align-items:center;gap:.5rem;margin-top:.8rem;padding:.55rem .7rem;border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:3px;background:var(--tint);font-size:.925rem}
+  .modeltoday{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-top:.8rem;padding:.55rem .7rem;border:1px solid var(--line);border-left:3px solid var(--rust);border-radius:3px;background:var(--tint);font-size:.925rem}
+.modeltoday .tag{white-space:nowrap;flex:none}
   .tag{font-size:.75rem;font-weight:700;padding:.1rem .5rem;border-radius:1000px;background:var(--ochre);color:#292316}
   .kv{width:100%;border-collapse:collapse;font-size:.95rem;margin-top:.4rem}
   .kv td{padding:.4rem 0;border-bottom:1px solid var(--line)}
@@ -242,7 +250,8 @@
   @media (max-width:39.99rem){
     .layerslabel{display:none}
     .layers{gap:.4rem}
-    .layers button{flex:1 1 0;padding:.4rem .5rem;font-size:.9rem}
+    .layers button{flex:1 1 calc(50% - .4rem);padding:.4rem .5rem;font-size:.9rem}
+    .firesnote{font-size:.82rem}
     .hero2{display:block}
     .hero2 .num{display:inline-block;margin-right:.5rem}
     .hero2 .meta{padding-top:.35rem}
@@ -279,6 +288,7 @@
   <div class="herobar">
     <span class="freshness" id="freshness"><span class="dot" aria-hidden="true"></span><span id="freshness-text">Loading readings</span></span>
     <a href="how-it-works.html">How the forecast works</a>
+    <a href="what-we-tested.html">What we tested</a>
   </div>
 </header>
 
@@ -290,8 +300,9 @@
     <div class="layers" id="layers" role="group" aria-label="Map layer">
       <span class="layerslabel">Satellite layers</span>
       <button type="button" data-layer="clean" aria-pressed="true">Map</button>
-      <button type="button" data-layer="colour" aria-pressed="false">True colour</button>
-      <button type="button" data-layer="aerosol" aria-pressed="false">Aerosol</button>
+      <button type="button" data-layer="colour" aria-pressed="false">Satellite photo</button>
+      <button type="button" data-layer="aerosol" aria-pressed="false">Smoke and haze</button>
+      <button type="button" data-layer="fires" aria-pressed="false">Active fires</button>
     </div>
     <div class="mobnow" id="mobnow" hidden aria-live="polite">
       <div class="mobnow-num" id="mobnow-num">—</div>
@@ -313,6 +324,7 @@
       <div id="map" role="application" aria-label="Air quality map. Use the search box for a specific place."></div>
       <div class="legend" id="legend" aria-hidden="true"></div>
       <p class="satnote" id="satnote" hidden></p>
+      <p class="firesnote" id="firesnote" hidden aria-live="polite"></p>
     </div>
     <div class="mapfallback" id="mapfallback">This browser cannot draw the map (WebGL is off). Search above, or pick a city from the strip, and everything else still works.</div>
   </section>
@@ -339,6 +351,7 @@
           <div id="now-band" class="small muted">Pick a place to start</div>
           <div class="place" id="now-place">Search, tap the map, or pick a city above</div>
           <div class="asof" id="now-asof"></div>
+          <div class="asof" id="now-station" hidden></div>
           <div class="meaning" id="meaning"></div>
         </div>
       </div>
@@ -358,7 +371,7 @@
 
 <section class="shell" aria-labelledby="hist-title" style="padding-bottom:1.6rem">
   <div class="card hist" id="history">
-    <h2 id="hist-title">Past readings <span class="hint">year by year, and day by day</span></h2>
+    <h2 id="hist-title">Past readings <span class="hint">US AQI from PM2.5, year by year and day by day</span></h2>
     <p class="ans" id="hist-answer" style="font-size:1.08rem;font-weight:650;margin:.2rem 0 .4rem">Reading the record…</p>
     <div id="hist-body"></div>
   </div>
@@ -376,7 +389,7 @@
     </section>
 
 <section class="card" id="model">
-  <h2>Model forecast <span class="hint">logged each morning</span></h2>
+  <h2>Model forecast <span class="hint">published each morning</span></h2>
   <div id="model-body" class="small muted">Loading model data …</div>
     </section>
 </section>
@@ -390,12 +403,12 @@
     <li>Place search: Open-Meteo geocoding. Naming a tapped point: <a href="https://www.bigdatacloud.com/" rel="noopener">BigDataCloud</a> reverse geocoding.</li>
     <li>City list: <a href="https://www.geonames.org/" rel="noopener">GeoNames</a> cities15000, CC BY 4.0, plus the project's own tracked-city registry.</li>
     <li>Map: <a href="https://openfreemap.org/" rel="noopener">OpenFreeMap</a> (free, no key) with the Positron style, © OpenMapTiles, data © OpenStreetMap contributors (ODbL). MapLibre GL JS, BSD-3.</li>
-    <li>Satellite layers: <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">NASA GIBS</a> (VIIRS NOAA-21 true colour and Deep Blue aerosol depth), served as daily imagery. A snapshot, not a measurement.</li>
+    <li>Satellite layers: <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">NASA GIBS</a> (VIIRS NOAA-21 true colour and Deep Blue aerosol depth), served as daily imagery. Each layer shows the newest day NASA has published and names that date on the map. A snapshot, not a measurement.</li>
+    <li>Active fires: <a href="https://firms.modaps.eosdis.nasa.gov/" rel="noopener">NASA FIRMS</a>, VIIRS 375 m active fire detections from NOAA-20 and NOAA-21, nominal and high confidence, last 24 hours. A detection is a hot pixel, not a measured fire size, and the feed is near-real-time and unverified. Read as context: it shows where fires were burning, not what the air is breathing.</li>
     <li>Station networks, when connected: <a href="https://openaq.org/" rel="noopener">OpenAQ</a>, shown with each station's own licence and owner.</li>
     <li>The same-day forecast model is built from aqi.in daily station history; see <a href="how-it-works.html">how the forecast works</a> for what that means.</li>
   </ul>
   <p>A personal project, not an official monitoring service. Nothing here is a station measurement unless a source says so.</p>
-  <!-- Repository link: hidden until the project is open-sourced. Set the href and remove the hidden attribute. -->
   <p><a id="repo-link" href="https://github.com/yatintaluja/air-quality-forecast" rel="noopener">Source code on GitHub (MIT)</a></p>
 </footer>
 
@@ -445,11 +458,10 @@ async function loadCsv(name, minCols) {
   return null;
 }
 
-let PLACES = [], COUNTRIES = [], PER_CITY = [], VLOG = [], FTODAY = [], CAMS_F = [];
-const CAMS_LABEL = 'CAMS forecast, model scale, not yet checked against stations';
+let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map(), STATION = new Map(), CAMS = new Map();
 let ranked = new Map();
 let current = null;
-let lastName = '', lastAQ = null, lastWX = null, lastAqi = null;
+let lastName = '', lastAQ = null, lastWX = null, lastAqi = null, lastPlace = null;
 let markers = [];
 
 /* ---------- colour theme: constants ---------- */
@@ -486,33 +498,119 @@ try {
 
 $('legend').innerHTML = BANDS.map(b => `<span><i style="background:${b.color}"></i>${b.short}</span>`).join('');
 
-/* ---------- satellite layers (NASA GIBS, no key, no animation) ---------- */
-const SAT_DAY = new Date().toISOString().slice(0, 10);
+/* ---------- satellite layers (NASA GIBS, no key, no animation) ----------
+   GIBS publishes a day's imagery hours after the pass, so a request for today
+   comes back as a valid tile with nothing in it. Each layer asks for the newest
+   date that actually has pixels, stepping back a bounded number of days, and
+   the note names the date on screen. No blank layer labelled as today. */
+const SAT_LOOKBACK = 5;
+const SAT_PROBE = { lat: 28.6, lon: 77.2, zoom: 4 };
 const SAT_LAYERS = {
   colour: {
     src: 'sat-colour', layer: 'sat-colour-layer',
-    tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_CorrectedReflectance_TrueColor/default/'
-      + SAT_DAY + '/GoogleMapsCompatible_Level9/{z}/{y}/{x}.jpeg',
+    base: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_CorrectedReflectance_TrueColor/default/',
+    tms: 'GoogleMapsCompatible_Level9', ext: '.jpeg',
     maxzoom: 9, opacity: 0.95, paint: { 'raster-opacity': 0.95, 'raster-saturation': 0.12, 'raster-contrast': 0.08 },
-    note: 'Satellite: VIIRS true colour, NOAA-21, ' + SAT_DAY + ' UTC. One pass a day, so clouds and night hide the ground.'
+    title: 'Satellite photo: VIIRS true colour, NOAA-21',
+    tail: 'One pass a day, so clouds and night hide the ground.'
   },
   aerosol: {
     src: 'sat-aerosol', layer: 'sat-aerosol-layer',
-    tiles: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_AOD_Deep_Blue_Land_Ocean/default/'
-      + SAT_DAY + '/GoogleMapsCompatible_Level6/{z}/{y}/{x}.png',
+    base: 'https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_NOAA21_AOD_Deep_Blue_Land_Ocean/default/',
+    tms: 'GoogleMapsCompatible_Level6', ext: '.png',
     maxzoom: 6, opacity: 0.45, darkFactor: 0.7,
-    note: 'Satellite: VIIRS Deep Blue aerosol depth, NOAA-21, ' + SAT_DAY + ' UTC. Lighter is clearer air, deeper red is thicker haze in the whole air column, not at the ground. Grey means no reading there.'
+    title: 'Smoke and haze: VIIRS Deep Blue aerosol depth, NOAA-21',
+    tail: 'Lighter is clearer air, deeper red is thicker haze in the whole air column, not at the ground. Grey means no reading there.'
   }
 };
+const SAT_CACHE = {};
+function satDayAgo(off) { return new Date(Date.now() - off * 864e5).toISOString().slice(0, 10); }
+function satProbeTile() {
+  const n = Math.pow(2, SAT_PROBE.zoom);
+  const r = SAT_PROBE.lat * Math.PI / 180;
+  return {
+    z: SAT_PROBE.zoom,
+    x: Math.floor((SAT_PROBE.lon + 180) / 360 * n),
+    y: Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n)
+  };
+}
+function satTilesUrl(key, day) {
+  const s = SAT_LAYERS[key];
+  return s.base + day + '/' + s.tms + '/{z}/{y}/{x}' + s.ext;
+}
+function satProbeUrl(key, day) {
+  const s = SAT_LAYERS[key], t = satProbeTile();
+  return s.base + day + '/' + s.tms + '/' + t.z + '/' + t.y + '/' + t.x + s.ext;
+}
+function satInk(blob) {
+  return new Promise(function (resolve) {
+    const score = function (img) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.width || 256; c.height = img.height || 256;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        const d = ctx.getImageData(0, 0, c.width, c.height).data;
+        let ink = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 10 && (d[i] + d[i + 1] + d[i + 2]) > 12) ink++;
+        resolve(ink / (d.length / 4));
+      } catch (e) { resolve(0); }
+    };
+    if (window.createImageBitmap) { createImageBitmap(blob).then(score, function () { resolve(0); }); return; }
+    const img = new Image(), url = URL.createObjectURL(blob);
+    img.onload = function () { score(img); URL.revokeObjectURL(url); };
+    img.onerror = function () { resolve(0); URL.revokeObjectURL(url); };
+    img.src = url;
+  });
+}
+async function satDayHasImagery(key, day) {
+  try {
+    const r = await fetch(satProbeUrl(key, day), { cache: 'no-store' });
+    if (!r || !r.ok) return false;
+    const blob = await r.blob();
+    if (blob.size < 500) return false;      // a tile with nothing published in it is about 1 KB
+    return (await satInk(blob)) > 0.02;     // real imagery covers a real share of the tile
+  } catch (e) { return false; }
+}
+async function satNewestDay(key) {
+  const hit = SAT_CACHE[key];
+  if (hit && Date.now() - hit.at < 6e5) return hit;
+  for (let off = 0; off <= SAT_LOOKBACK; off++) {
+    const day = satDayAgo(off);
+    if (await satDayHasImagery(key, day)) { SAT_CACHE[key] = { day: day, off: off, at: Date.now() }; return SAT_CACHE[key]; }
+  }
+  SAT_CACHE[key] = { day: '', off: -1, at: Date.now() };
+  return SAT_CACHE[key];
+}
+function satNoteText(key, pick) {
+  const s = SAT_LAYERS[key];
+  if (!pick.day) return s.title + ': NASA has published no imagery for the last ' + (SAT_LOOKBACK + 1) + ' days, so this layer is not shown. The map still works.';
+  const late = pick.off ? ' NASA has not published the ' + niceDate(satDayAgo(0)) + ' pass yet, so this is the newest day that has imagery.' : '';
+  return s.title + ', ' + niceDate(pick.day) + ' UTC.' + late + ' ' + s.tail;
+}
 let satCurrent = 'clean';
-function satApply(name) {
+function satApply(name, day) {
   if (!map) return true;
   try {
+    if (name !== 'fires') {
+      ['fires-dot', 'fires-glow'].forEach(id => { if (map.getLayer(id)) map.removeLayer(id); });
+      if (map.getSource('fires')) map.removeSource('fires');
+    }
     Object.keys(SAT_LAYERS).forEach(k => {
       const s = SAT_LAYERS[k];
-      if (k !== name) { if (map.getLayer(s.layer)) map.removeLayer(s.layer); return; }
+      if (k !== name) {
+        if (map.getLayer(s.layer)) map.removeLayer(s.layer);
+        if (map.getSource(s.src)) map.removeSource(s.src);
+        return;
+      }
+      const tiles = satTilesUrl(k, day);
+      const have = map.getSource(s.src);
+      if (have && have.tiles && have.tiles[0] && have.tiles[0] !== tiles) {
+        if (map.getLayer(s.layer)) map.removeLayer(s.layer);
+        map.removeSource(s.src);
+      }
       if (!map.getSource(s.src)) {
-        map.addSource(s.src, { type: 'raster', tiles: [s.tiles], tileSize: 256, maxzoom: s.maxzoom, attribution: 'Imagery \u00a9 NASA GIBS' });
+        map.addSource(s.src, { type: 'raster', tiles: [tiles], tileSize: 256, maxzoom: s.maxzoom, attribution: 'Imagery \u00a9 NASA GIBS' });
       }
       if (!map.getLayer(s.layer)) {
         const dark = document.documentElement.getAttribute('data-theme') === 'dark';
@@ -523,23 +621,154 @@ function satApply(name) {
     return true;
   } catch (e) { console.warn('satellite layer failed', e && e.message); return false; }
 }
-function setSatellite(name) {
-  satCurrent = name;
-  document.querySelectorAll('#layers button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === name)));
-  const note = $('satnote');
-  if (note) {
-    if (name === 'clean') { note.hidden = true; note.textContent = ''; }
-    else { note.hidden = false; note.textContent = SAT_LAYERS[name].note; }
-  }
-  if (!map) return;
+function satDraw(name, day) {
   let tries = 0;
   (function tick() {
-    if (satApply(name)) return;
-    if (tries++ > 40) { if (note) note.textContent = 'The satellite layer could not load here. The map still works.'; return; }
+    if (satApply(name, day)) return;
+    if (tries++ > 40) { const n = $('satnote'); if (n) n.textContent = 'The satellite layer could not load here. The map still works.'; return; }
     setTimeout(tick, 250);
   })();
 }
+async function setSatellite(name) {
+  satCurrent = name;
+  document.querySelectorAll('#layers button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.layer === name)));
+  const note = $('satnote');
+  const fnote = $('firesnote');
+  if (fnote) { fnote.hidden = true; fnote.textContent = ''; }
+  if (name === 'fires') { if (note) { note.hidden = true; note.textContent = ''; } loadFires(); return; }
+  if (!map) return;
+  if (name === 'clean') { if (note) { note.hidden = true; note.textContent = ''; } satApply('clean', ''); return; }
+  if (note) { note.hidden = false; note.textContent = 'Checking which day NASA has published \u2026'; }
+  const pick = await satNewestDay(name);
+  if (satCurrent !== name) return;        // the reader picked another layer while we looked
+  if (note) note.textContent = satNoteText(name, pick);
+  if (!pick.day) return;
+  satDraw(name, pick.day);
+}
 document.querySelectorAll('#layers button').forEach(b => b.addEventListener('click', () => setSatellite(b.dataset.layer)));
+
+/* ---------- active fires (NASA FIRMS, VIIRS 375 m, cached snapshot) ----------
+   The page never calls FIRMS. It reads a small JSON snapshot that a scheduled
+   job commits to the repository; the raw GitHub URL is the live copy, and the
+   copy that shipped with this deploy is the fallback, so a refresh needs only a
+   commit and no deploy. Fetched the first time the layer is picked, never on
+   page load, so a phone that never opens the layer downloads nothing. */
+const FIRES_SOURCES = [
+  'https://raw.githubusercontent.com/yatintaluja/air-quality-forecast/main/data/fires-viirs375.json',
+  'data/fires-viirs375.json',
+  '../data/fires-viirs375.json',
+  '/data/fires-viirs375.json'
+];
+let firesData = null, firesState = 'idle';
+
+function firesWhen(t) {
+  try {
+    return new Date(t).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) + ' IST';
+  } catch (e) { return ''; }
+}
+function firesNoteText(d) {
+  const n = (typeof d.count === 'number' ? d.count : (d.fires || []).length).toLocaleString('en-IN');
+  const to = d.window && d.window.to ? d.window.to : d.generated;
+  // refreshed by hand, not live: the note says so rather than looking current
+  const snap = d.generated ? ' This is a fixed snapshot from ' + firesWhen(d.generated) + ', not a live feed.' : '';
+  return '<b>' + n + '</b> active fires detected in the last 24 hours'
+    + (to ? ', to ' + firesWhen(to) : '') + ' (NASA FIRMS, VIIRS 375 m).' + snap + ' '
+    + 'Fire is one contributor among several to the air here; this map does not attribute today\u2019s air quality to them.';
+}
+function firesGeoJson(d) {
+  const feats = new Array(d.fires.length);
+  for (let i = 0; i < d.fires.length; i++) {
+    const f = d.fires[i];
+    feats[i] = {
+      type: 'Feature',
+      geometry: { type: 'Point', coordinates: [f[1], f[0]] },
+      properties: { frp: f[2] || 0, dn: f[3] || 0, t: f[4] || 0 }
+    };
+  }
+  return { type: 'FeatureCollection', features: feats };
+}
+function firesEnsureLayer() {
+  if (!map || !firesData) return false;
+  try {
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    if (!map.getSource('fires')) map.addSource('fires', { type: 'geojson', data: firesGeoJson(firesData) });
+    if (!map.getLayer('fires-glow')) {
+      map.addLayer({
+        id: 'fires-glow', type: 'circle', source: 'fires',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'frp'], 0, 3, 20, 10, 100, 20],
+          'circle-color': '#ff6a1f', 'circle-blur': 1,
+          'circle-opacity': dark ? 0.24 : 0.15
+        }
+      });
+    }
+    if (!map.getLayer('fires-dot')) {
+      map.addLayer({
+        id: 'fires-dot', type: 'circle', source: 'fires',
+        paint: {
+          'circle-radius': ['interpolate', ['linear'], ['get', 'frp'], 0, 1.5, 20, 3.5, 100, 6.5],
+          'circle-color': dark ? '#ff9d5c' : '#b23c15',
+          'circle-stroke-color': dark ? '#2a0f06' : '#fff4e2',
+          'circle-stroke-width': 0.6, 'circle-opacity': 0.95
+        }
+      });
+    }
+    return true;
+  } catch (e) { return false; }
+}
+function firesRender() {
+  let tries = 0;
+  (function tick() {
+    if (satCurrent !== 'fires') return;
+    if (firesEnsureLayer()) return;
+    if (tries++ > 40) {
+      const n = $('firesnote');
+      if (n) { n.hidden = false; n.textContent = 'The fire layer could not be drawn here. The map still works.'; }
+      return;
+    }
+    setTimeout(tick, 250);
+  })();
+}
+function firesFetch(i) {
+  if (i >= FIRES_SOURCES.length) return Promise.reject(new Error('no source answered'));
+  return fetch(FIRES_SOURCES[i], { cache: 'default' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(d => {
+      if (!d || !Array.isArray(d.fires)) throw new Error('unexpected file');
+      return d;
+    })
+    .catch(() => firesFetch(i + 1));
+}
+function loadFires() {
+  const note = $('firesnote');
+  if (!map) {
+    if (note) { note.hidden = false; note.textContent = 'The fire layer needs the map, which this browser cannot draw.'; }
+    return;
+  }
+  if (firesState === 'ready') {
+    if (note) { note.innerHTML = firesNoteText(firesData); note.hidden = false; }
+    firesRender();
+    return;
+  }
+  if (firesState === 'loading') {
+    if (note) { note.hidden = false; note.textContent = 'Loading NASA FIRMS detections \u2026'; }
+    return;
+  }
+  firesState = 'loading';
+  if (note) { note.hidden = false; note.textContent = 'Loading NASA FIRMS detections \u2026'; }
+  firesFetch(0)
+    .then(d => {
+      firesData = d; firesState = 'ready';
+      if (satCurrent !== 'fires') return;
+      if (note) { note.innerHTML = firesNoteText(d); note.hidden = false; }
+      firesRender();
+    })
+    .catch(e => {
+      firesState = 'failed';
+      if (satCurrent === 'fires' && note) { note.hidden = false; note.textContent = 'The fire layer could not load right now. The map still works.'; }
+      console.warn('fires layer failed', e && e.message);
+    });
+}
 
 /* ---------- colour theme: switching ---------- */
 function syncMapTheme(eff) {
@@ -574,7 +803,7 @@ const darkQuery = matchMedia('(prefers-color-scheme: dark)');
 if (darkQuery.addEventListener) darkQuery.addEventListener('change', () => { if (themePref() === 'auto') applyTheme(); });
 applyTheme();
 
-const satParam = /sat=(colour|aerosol)/.exec(location.search);
+const satParam = /sat=(colour|aerosol|fires)/.exec(location.search);
 if (satParam) setTimeout(() => setSatellite(satParam[1]), 1500);
 
 
@@ -799,7 +1028,7 @@ async function select(place, opts) {
   renderChips();
   const aqUrl = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${place.lat}&longitude=${place.lon}`
     + '&current=us_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone'
-    + '&hourly=us_aqi,pm2_5&forecast_days=5&past_days=1&timezone=auto';
+    + '&hourly=us_aqi,pm2_5&forecast_days=5&past_days=5&timezone=auto';
   const wxUrl = `https://api.open-meteo.com/v1/forecast?latitude=${place.lat}&longitude=${place.lon}`
     + '&current=temperature_2m,relative_humidity_2m,wind_speed_10m,wind_direction_10m,precipitation&timezone=auto';
   try {
@@ -813,6 +1042,7 @@ async function select(place, opts) {
           || `${place.lat.toFixed(2)}, ${place.lon.toFixed(2)}`;
       } catch (e) { name = `${place.lat.toFixed(2)}, ${place.lon.toFixed(2)}`; }
     }
+    lastPlace = place;
     renderNow(name, place, aq, wx);
     renderSources(place, aq);
     renderNext24(place, aq, name);
@@ -859,6 +1089,7 @@ function renderNow(name, place, aq, wx) {
   const meaningEl = $('meaning');
   if (meaningEl) meaningEl.textContent = b.meaning || '';
   $('now-asof').textContent = 'CAMS model · ' + (cur.time ? cur.time.slice(11, 16) + ' local' : 'no timestamp');
+  renderStationLine(name);
 
   const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
   const key = (cur.time || '').slice(0, 13);
@@ -903,16 +1134,39 @@ function renderNow(name, place, aq, wx) {
   for (let i = i0; i < Math.min(i0 + 48, vals.length); i++) if (typeof vals[i] === 'number') next48.push({ t: times[i], v: vals[i] });
   if (next48.length > 6) html += '<h3>Next 48 hours</h3>' + sparkSvg(next48);
   const days = dailyMax(times, vals, i0);
-  if (days.length > 1) {
-    const top = Math.max.apply(null, days.map(d => d.v));
-    html += '<h3>Highest each day</h3><table class="days">' + days.map((d, i) =>
-      `<tr><td>${i === 0 ? 'Today' : new Date(d.d + 'T12:00').toLocaleDateString(undefined, { weekday: 'short' })}</td>`
-      + `<td style="width:40%"><div class="bar" style="background:${bandFor(d.v).color};width:${Math.max(6, Math.round(d.v / top * 100))}%"></div></td>`
-      + `<td style="width:46px;padding-left:10px">${Math.round(d.v)}</td></tr>`).join('') + '</table>';
+  const past = dailyPastMax(times, vals, i0);
+  if (days.length > 1 || past.length) {
+    const top = Math.max.apply(null, days.map(d => d.v).concat(past.map(d => d.v)));
+    const w = v => Math.max(6, Math.round(v / top * 100));
+    const lbl = d => dowShort(d) + ' ' + new Date(d + 'T12:00').getDate();
+    const head = '<tr style="font-size:.74em;text-transform:uppercase;letter-spacing:.05em;opacity:.7">'
+      + '<td style="border-bottom:0">Date</td><td style="border-bottom:0">Actual</td><td style="border-bottom:0"></td>'
+      + '<td style="border-bottom:0;padding-left:10px">Forecast</td></tr>';
+    const block = t => '<tr><td colspan="4" style="border-bottom:0;padding:12px 0 2px;font-size:.74em;text-transform:uppercase;letter-spacing:.05em;opacity:.7">' + t + '</td></tr>';
+    const rowPast = d => `<tr><td style="width:64px;white-space:nowrap">${lbl(d.d)}</td>`
+      + `<td style="width:40px;font-weight:700;font-variant-numeric:tabular-nums">${Math.round(d.v)}</td>`
+      + `<td><div class="bar" style="background:${bandFor(d.v).color};width:${w(d.v)}%"></div></td>`
+      + (FLOG.get(normCity(name) + '|' + d.d)
+        ? `<td style="width:104px;padding-left:8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${FLOG.get(normCity(name) + '|' + d.d).forecast}</td></tr>`
+        : `<td style="width:104px;padding-left:8px;font-weight:400;text-align:left;font-size:.8em;white-space:nowrap" class="muted">not on record</td></tr>`);
+    const rowNext = d => `<tr><td style="width:64px;white-space:nowrap">${lbl(d.d)}</td>`
+      + `<td style="width:40px" class="muted">—</td>`
+      + `<td><div class="bar" style="background:${bandFor(d.v).color};width:${w(d.v)}%"></div></td>`
+      + `<td style="width:104px;padding-left:8px">${Math.round(d.v)}</td></tr>`;
+    html += '<h3>Highest each day</h3><table class="days">' + head;
+    if (past.length){
+      html += block('Last five days') + past.map(rowPast).join('');
+    }
+    html += block('Next five days') + days.map(rowNext).join('');
+    html += '</table>';
   }
-  html += '<p class="small muted" style="margin:12px 0 0">CAMS model estimate. Station networks usually read higher in Indian cities.</p>';
+  html += '<p class="small muted" style="margin:12px 0 0">Actual is the CAMS daily high for that day; forecasts are this project\u2019s model. Station networks usually read higher in Indian cities. A past forecast is the number this project had on record before that day began; where there is none, the cell says not on record.</p>';
   const rec = PLACES.find(c => c.city === name);
-  if (rec) html += `<p class="small" style="margin:6px 0 0"><a href="https://www.aqi.in/dashboard/india" target="_blank" rel="noopener">Compare with a station app</a> <span class="muted">aqi.in, usually higher</span></p>`;
+  if (rec){
+    const st = STATION.get(normCity(name));
+    const href = (st && st.url) ? st.url : 'https://www.aqi.in/dashboard/india';
+    html += `<p class="small" style="margin:6px 0 0"><a href="${esc(href)}" target="_blank" rel="noopener">Open this city on aqi.in</a> <span class="muted">the station number above is theirs</span></p>`;
+  }
   $('now-body').innerHTML = html;
   lastName = name; lastAQ = aq; lastWX = wx; lastAqi = aqi;
   renderAnswers(name, aq, wx, aqi);
@@ -932,6 +1186,26 @@ function bestWindow(times, vals, i0) {
   const day = sameDay ? '' : d.toLocaleDateString(undefined, { weekday: 'long' }) + ' ';
   const h = d.getHours();
   return { value: best.value, label: day + fmt(h) + '–' + fmt((h + 1) % 24) };
+}
+function dowShort(ymd){
+  const wd = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  return wd[new Date(ymd + 'T12:00').getDay()];
+}
+function dailyPastMax(times, vals, i0){
+  const todayKey = (times[Math.min(i0, times.length - 1)] || '').slice(0, 10);
+  const by = new Map();
+  for (let i = 0; i < Math.min(i0, times.length); i++){
+    if (typeof vals[i] !== 'number') continue;
+    const d = times[i].slice(0, 10);
+    if (!todayKey || d >= todayKey) continue;
+    const a = by.get(d) || { v: -Infinity, n: 0 };
+    if (vals[i] > a.v) a.v = vals[i];
+    a.n++; by.set(d, a);
+  }
+  const out = [];
+  by.forEach(function(a, d){ if (a.n >= 18) out.push({ d: d, v: a.v }); });
+  out.sort(function(x, y){ return x.d < y.d ? -1 : 1; });
+  return out.slice(-5);
 }
 function dailyMax(times, vals, i0) {
   const by = new Map();
@@ -994,11 +1268,6 @@ function tzSeconds(tz) {
   const s = (+m[2]) * 3600 + (+m[3]) * 60;
   return m[1] === '-' ? -s : s;
 }
-function pm25ToAqi(c) {
-  const bp = [[0, 12, 0, 50], [12.1, 35.4, 51, 100], [35.5, 55.4, 101, 150], [55.5, 150.4, 151, 200], [150.5, 250.4, 201, 300], [250.5, 500.4, 301, 500]];
-  for (const b of bp) if (c <= b[1]) return Math.round((b[3] - b[2]) / (b[1] - b[0]) * (c - b[0]) + b[2]);
-  return 500;
-}
 function metres(aLat, aLon, bLat, bLon) {
   const R = 6371000, dLat = (bLat - aLat) * Math.PI / 180, dLon = (bLon - aLon) * Math.PI / 180;
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(aLat * Math.PI / 180) * Math.cos(bLat * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
@@ -1011,13 +1280,8 @@ async function loadWaqi(place) {
   const head = '<div class="srcrow"><span class="srcname">WAQI stations</span>';
   const key = waqiKey();
   if (!key) {
-    row.className = 'src off';
-    row.innerHTML = head + '<span class="val muted">\u2014</span></div>'
-      + '<div class="srcmeta">Not connected. The nearest official monitor needs a free WAQI token, which stays in this browser.</div>'
-      + '<div class="keyrow"><input id="waqi-key" type="password" placeholder="WAQI token" aria-label="WAQI API token" autocomplete="off">'
-      + '<button class="btn" id="waqi-save" type="button">Connect</button></div>';
-    const btn = $('waqi-save');
-    if (btn) btn.addEventListener('click', () => { const v = $('waqi-key').value.trim(); if (v) { waqiSave(v); loadWaqi(place); } });
+    row.innerHTML = '';
+    row.hidden = true;
     return;
   }
   row.className = 'src';
@@ -1101,12 +1365,9 @@ async function loadOpenAQ(place) {
   if (!row) return;
   const key = getKey();
   if (!key) {
-    row.className = 'src off';
-    row.innerHTML = `<div class="srcrow"><span class="srcname">OpenAQ stations</span><span class="val muted">—</span></div>
-      <div class="srcmeta">Not connected. Station readings need a free OpenAQ API key; the key stays in this browser.</div>
-      <div class="keyrow"><input id="oaq-key" type="password" placeholder="OpenAQ API key" aria-label="OpenAQ API key" autocomplete="off">
-      <button class="btn" id="oaq-save" type="button">Connect</button></div>`;
-    $('oaq-save').addEventListener('click', () => { const v = $('oaq-key').value.trim(); if (v) { setKey(v); loadOpenAQ(place); } });
+    // nothing to show without a key, and an empty key box on a public page reads as unfinished
+    row.innerHTML = '';
+    row.hidden = true;
     return;
   }
   row.className = 'src';
@@ -1160,6 +1421,12 @@ async function loadOpenAQ(place) {
 }
 
 /* ---------- next 24 hours slider ---------- */
+function modelTodayLine(name, model){
+  if (model) return `<div class="modeltoday"><span class="tag">our model</span><span>${model.forecast} for ${esc(model.date ? niceDate(model.date) : 'today')}${model.model ? ' · ' + esc(model.model) : ''}</span></div>`;
+  const cams = camsFor(name);
+  if (cams) return `<div class="modeltoday"><span class="tag">CAMS</span><span>${cams.forecast} for ${esc(cams.date ? niceDate(cams.date) : 'today')} · ${esc(CAMS_LABEL)}</span></div>`;
+  return `<p class="srcnote">${staleFeedDate() ? 'Today\u2019s forecast has not been published yet; the slider above is the CAMS hourly projection.' : 'No city model covers this place; the slider above is the CAMS hourly projection, not a forecast from this project.'}</p>`;
+}
 function renderNext24(place, aq, name) {
   const cur = (aq && aq.current) || {};
   const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
@@ -1175,7 +1442,7 @@ function renderNext24(place, aq, name) {
   host.className = '';
   if (hours.length < 4) { host.innerHTML = '<p style="margin:6px 0">No hourly curve for this point.</p>'; $('next24-hint').textContent = ''; return; }
   $('next24-hint').textContent = 'CAMS hourly';
-  const model = modelForecastFor(name);
+  const model = forecastFor(name);
   host.innerHTML = `
     <div class="sliderhead">
       <div class="big" id="n24-val">—</div>
@@ -1184,8 +1451,7 @@ function renderNext24(place, aq, name) {
     <input id="n24" type="range" min="0" max="${hours.length - 1}" step="1" value="0"
       aria-label="Hours from now" aria-valuetext="now">
     <div class="ticks"><span>now</span><span>+6 h</span><span>+12 h</span><span>+18 h</span><span>+24 h</span></div>
-    ${model ? `<div class="modeltoday"><span class="tag">${model.kind === 'blend' ? 'our model' : 'CAMS'}</span><span>${model.forecast} for ${esc(model.date)} · ${esc(model.band)}${model.kind === 'cams' ? ' · ' + esc(CAMS_LABEL) : ''}${model.note ? ' · ' + esc(model.note) : ''}</span></div>`
-            : '<p class="srcnote">No forecast for this place.</p>'}`;
+    ${modelTodayLine(name, model)}`;
   const slider = $('n24');
   const paint = () => {
     const h = hours[+slider.value], b = bandFor(h.v);
@@ -1199,23 +1465,242 @@ function renderNext24(place, aq, name) {
   paint();
 }
 
-const keyName = s => (s || '').split('(')[0].trim().toLowerCase();
-function modelForecastFor(name) {
-  if (!name) return null;
-  const k = keyName(name);
-  const blend = FTODAY.find(r => keyName(r.city) === k);
-  if (blend) {
-    const v = Math.round(blend.forecast);
-    return { kind: 'blend', forecast: v, date: blend.date, band: bandFor(v).label, model: blend.model,
-             note: blend.same && !isNaN(+blend.same) ? 'yesterday ' + Math.round(+blend.same) : '' };
+/* ---------- today's published forecast, served with the site ---------- */
+const LAST_UNSCORED = '29 November 2026';
+const FEED_REMOTE = 'https://raw.githubusercontent.com/yatintaluja/air-quality-forecast/main/data/forecast_today.csv';
+let FEED_DATE = '';
+let FEED_ERROR = '';
+const CAMS_FEED_REMOTE = 'https://raw.githubusercontent.com/yatintaluja/air-quality-forecast/main/data/forecast_cams.csv';
+const CAMS_LABEL = 'CAMS forecast, model scale, not yet checked against stations';
+let CAMS_DATE = '';
+let CAMS_ERROR = '';
+const SCORED_CITIES = new Set(['karnal']);
+function normCity(s){
+  return String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+    .replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim();
+}
+function cityIndex(){
+  const map = new Map();
+  PER_CITY.forEach(function(c){
+    const base = c.city.replace(/\([^)]*\)/g, ' ');
+    [c.city, base].forEach(function(v){ const k = normCity(v); if (k && !map.has(k)) map.set(k, c); });
+    const alias = /\(([^)]+)\)/.exec(c.city);
+    if (alias){ const k = normCity(alias[1]); if (k && !map.has(k)) map.set(k, c); }
+  });
+  return map;
+}
+function lookupCity(name){
+  if (!name || !PER_CITY.length) return null;
+  if (!CITY_INDEX.size) CITY_INDEX = cityIndex();
+  return CITY_INDEX.get(normCity(name)) || null;
+}
+function dayStamp(v){
+  const s = String(v || '').slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(s) ? s : '';
+}
+function niceDate(s){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+  if (!m) return String(s || '');
+  const d = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3]));
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+function todayIST(){
+  try {
+    return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  } catch (e) {
+    return new Date().toISOString().slice(0, 10);
   }
-  const cams = CAMS_F.find(r => keyName(r.city) === k);
-  if (cams) {
-    const v = Math.round(cams.forecast);
-    return { kind: 'cams', forecast: v, date: cams.date, band: bandFor(v).label, model: CAMS_LABEL,
-             note: cams.same && !isNaN(+cams.same) ? 'yesterday ' + Math.round(+cams.same) : '' };
+}
+function staleFeedDate(){
+  return (FEED_DATE && FEED_DATE !== todayIST()) ? FEED_DATE : '';
+}
+async function loadForecast(){
+  let rows = null;
+  FEED_ERROR = '';
+  try {
+    // The CDN in front of raw.githubusercontent keeps a copy for minutes after a commit.
+    // Carrying the day in the query string makes each day's first load a different URL,
+    // so the new feed is never served from yesterday's cached copy.
+    const r = await fetch(FEED_REMOTE + '?day=' + todayIST(), { cache: 'no-store' });
+    if (!r || !r.ok){
+      FEED_ERROR = 'the feed request failed' + (r ? ' with status ' + r.status : '');
+    } else {
+      const txt = await r.text();
+      // A feed is CSV. Anything else is an error page or the site's catch-all, and must not
+      // be parsed as data: say it is unavailable instead of showing a blank forecast.
+      if (/^\s*city\s*,/i.test(txt)) rows = parseCsv(txt).filter(function(x){ return x.length >= 2; });
+      else FEED_ERROR = 'the feed request returned a page instead of the data file';
+    }
+  } catch (e) {
+    rows = null;
+    FEED_ERROR = 'the feed request could not be made';
   }
-  return null;
+  if (!rows || rows.length < 2){
+    rows = null; // no silent fallback: this site answers any unknown path with its own HTML
+  }
+  loadForecastRows(rows);
+  try { await loadForecastLog(); } catch (e) { FLOG = new Map(); }
+  try { await loadStations(); } catch (e) { STATION = new Map(); }
+}
+function loadForecastRows(rows){
+  FORECAST = new Map();
+  FEED_DATE = '';
+  if (!rows || rows.length < 2) return;
+  const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  const at = function(){
+    for (let i = 0; i < arguments.length; i++){
+      const j = head.indexOf(arguments[i]);
+      if (j >= 0) return j;
+    }
+    return -1;
+  };
+  const iCity = at('city'), iFc = at('forecast', 'value'), iDate = at('date', 'forecast_date');
+  const iModel = at('model', 'model_name');
+  const iSame = at('same_as_yesterday', 'persistence');
+  if (iCity < 0 || iFc < 0) return;
+  rows.slice(1).forEach(function(r){
+    const k = normCity(r[iCity]);
+    const v = +r[iFc];
+    if (!k || !isFinite(v) || v <= 0) return;
+    const d = iDate >= 0 ? dayStamp(r[iDate]) : '';
+    if (d && d > FEED_DATE) FEED_DATE = d;
+    FORECAST.set(k, {
+      city: String(r[iCity] || '').trim(),
+      forecast: Math.round(v),
+      date: d,
+      model: iModel >= 0 ? String(r[iModel] || '').trim() : '',
+      sameAsYesterday: iSame >= 0 && isFinite(+r[iSame]) && +r[iSame] > 0 ? Math.round(+r[iSame]) : null
+    });
+  });
+}
+/* ---------- the CAMS feed: the model's own forecast for cities with no blend ---------- */
+async function loadCams(){
+  let rows = null;
+  CAMS_ERROR = '';
+  try {
+    // Same cache-buster as the blend feed: each day's first load is a different URL.
+    const r = await fetch(CAMS_FEED_REMOTE + '?day=' + todayIST(), { cache: 'no-store' });
+    if (!r || !r.ok){
+      CAMS_ERROR = 'the CAMS feed request failed' + (r ? ' with status ' + r.status : '');
+    } else {
+      const txt = await r.text();
+      if (/^\s*city\s*,/i.test(txt)) rows = parseCsv(txt).filter(function(x){ return x.length >= 2; });
+      else CAMS_ERROR = 'the CAMS feed request returned a page instead of the data file';
+    }
+  } catch (e) {
+    rows = null;
+    CAMS_ERROR = 'the CAMS feed request could not be made';
+  }
+  loadCamsRows(rows);
+}
+function loadCamsRows(rows){
+  CAMS = new Map();
+  CAMS_DATE = '';
+  if (!rows || rows.length < 2) return;
+  const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  const at = function(){
+    for (let i = 0; i < arguments.length; i++){
+      const j = head.indexOf(arguments[i]);
+      if (j >= 0) return j;
+    }
+    return -1;
+  };
+  const iCity = at('city'), iFc = at('forecast', 'value'), iDate = at('date', 'forecast_date');
+  const iSame = at('same_as_yesterday', 'persistence');
+  if (iCity < 0 || iFc < 0) return;
+  rows.slice(1).forEach(function(r){
+    const k = normCity(r[iCity]);
+    const v = +r[iFc];
+    if (!k || !isFinite(v) || v <= 0) return;
+    const d = iDate >= 0 ? dayStamp(r[iDate]) : '';
+    if (d && d > CAMS_DATE) CAMS_DATE = d;
+    CAMS.set(k, {
+      city: String(r[iCity] || '').trim(),
+      forecast: Math.round(v),
+      date: d,
+      sameAsYesterday: iSame >= 0 && isFinite(+r[iSame]) && +r[iSame] > 0 ? Math.round(+r[iSame]) : null
+    });
+  });
+}
+function camsFor(name){
+  if (!name || !CAMS.size) return null;
+  const row = CAMS.get(normCity(name));
+  if (!row) return null;
+  if (row.date && row.date !== todayIST()) return null;   // never present a previous day's number as today's
+  return row;
+}
+function staleCamsDate(){
+  return (CAMS_DATE && CAMS_DATE !== todayIST()) ? CAMS_DATE : '';
+}
+async function loadStations(){
+  STATION = new Map();
+  const rows = await loadCsv('station_latest.csv', 4);
+  if (!rows || rows.length < 2) return;
+  const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  const at = function(){
+    for (let i = 0; i < arguments.length; i++){
+      const j = head.indexOf(arguments[i]);
+      if (j >= 0) return j;
+    }
+    return -1;
+  };
+  const iC = at('city'), iA = at('aqi'), iO = at('observed_at'), iS = at('source'), iSc = at('scale'), iU = at('dashboard_url');
+  if (iC < 0 || iA < 0 || iO < 0) return;
+  rows.slice(1).forEach(function(r){
+    const k = normCity(r[iC]);
+    const v = +r[iA];
+    if (!k || !isFinite(v) || v <= 0) return;
+    STATION.set(k, {
+      aqi: Math.round(v),
+      observed: String(r[iO] || '').trim(),
+      source: iS >= 0 ? String(r[iS] || '').trim() : 'aqi.in',
+      scale: iSc >= 0 ? String(r[iSc] || '').trim() : '',
+      url: iU >= 0 ? String(r[iU] || '').trim() : ''
+    });
+  });
+}
+async function loadForecastLog(){
+  FLOG = new Map();
+  const rows = await loadCsv('forecast_log.csv', 4);
+  if (!rows || rows.length < 2) return;
+  const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
+  const at = function(){
+    for (let i = 0; i < arguments.length; i++){
+      const j = head.indexOf(arguments[i]);
+      if (j >= 0) return j;
+    }
+    return -1;
+  };
+  const iT = at('target_date', 'date'), iC = at('city'), iF = at('forecast', 'value');
+  const iM = at('model', 'model_version'), iG = at('generated_at', 'run_at', 'generated');
+  if (iT < 0 || iC < 0 || iF < 0 || iG < 0) return;
+  rows.slice(1).forEach(function(r){
+    const city = normCity(r[iC]);
+    const v = +r[iF];
+    const t = dayStamp(r[iT]);
+    if (!city || !isFinite(v) || !t) return;
+    const ts = Date.parse(String(r[iG]).trim());
+    if (!isFinite(ts)) return;
+    const cutoff = Date.parse(t + 'T00:00:00+05:30');
+    const dayEnd = cutoff + 86400000;
+    let kind = '';
+    if (ts < cutoff) kind = 'pre';
+    else if (ts < dayEnd) kind = 'day';
+    else return;
+    const k = city + '|' + t;
+    const prev = FLOG.get(k);
+    const better = !prev
+      || (kind === 'pre' && (prev.kind !== 'pre' || ts > prev.ts))
+      || (kind === 'day' && prev.kind === 'day' && ts < prev.ts);
+    if (better) FLOG.set(k, { forecast: Math.round(v), ts: ts, kind: kind, model: String(r[iM] || '').trim() });
+  });
+}
+function forecastFor(name){
+  if (!name || !FORECAST.size) return null;
+  const row = FORECAST.get(normCity(name));
+  if (!row) return null;
+  if (row.date && row.date !== todayIST()) return null;   // never present a previous day's forecast as today's
+  return row;
 }
 
 /* ---------- model panel ---------- */
@@ -1241,82 +1726,102 @@ function shortModel(m) {
 async function loadModel() {
   const rows = await loadCsv('per_city_model.csv', 7);
   PER_CITY = rows ? rows.slice(1).map(r => ({ city: r[0], role: r[1], model: r[2], mae: r[4], persistence: r[5], beats: r[6], notes: r[7] || '' })).filter(c => c.city) : [];
-  const ft = await loadCsv('forecast_today.csv', 5);
-  FTODAY = ft ? ft.slice(1).map(r => ({ city: r[0], date: r[1], forecast: +r[2], model: r[3], same: r[4] })).filter(r => r.city && r.forecast) : [];
-  const cf = await loadCsv('forecast_cams.csv', 5);
-  CAMS_F = cf ? cf.slice(1).map(r => ({ city: r[0], date: r[1], forecast: +r[2], model: r[3], same: r[4] })).filter(r => r.city && r.forecast) : [];
-  const log = await loadCsv('validation_log.csv', 3);
-  VLOG = log ? log.filter(r => r[0] !== 'date' && r[0]) : [];
+  CITY_INDEX = cityIndex();
+  try { await loadForecast(); } catch (e) { FORECAST = new Map(); FEED_DATE = ''; }
+  try { await loadCams(); } catch (e) { CAMS = new Map(); CAMS_DATE = ''; }
   renderModel(current ? current.name : null);
+  if (lastName) { renderNext24(lastPlace, lastAQ, lastName); renderStationLine(lastName); }
 }
-function renderModel(name) {
-  const host = $('model-body');
-  const modelCity = PER_CITY.find(c => /^v3/.test(c.model)) || null;
-  const sel = name ? PER_CITY.find(c => c.city.split('(')[0].trim().toLowerCase() === name.split('(')[0].trim().toLowerCase()) : null;
-  const isModelCity = !!(sel && modelCity && sel.city === modelCity.city);
-  const mf = modelForecastFor(name);
-  const today = new Date().toISOString().slice(0, 10);
-  let html = '';
-  const scored = VLOG.filter(r => r[2] && !isNaN(+r[2]) && !isNaN(+r[1]));
-  const last = VLOG.length ? VLOG[VLOG.length - 1] : null;
-  if (mf) {
-    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The forecast for today is ${mf.forecast}.</p>`;
-    const b = bandFor(mf.forecast);
-    html += `<div class="hero" style="margin-top:2px"><div class="num" style="color:${bandText(mf.forecast)};font-size:44px">${mf.forecast}</div>
-      <div class="meta"><span class="bandchip" style="background:${b.color}">${b.label}</span>
-      <div class="place" style="font-size:14px">Forecast for ${esc(mf.date)}${mf.date === today ? ' (today)' : ''}</div>
-      <div class="asof">${mf.kind === 'blend' ? esc(mf.model) + ', built from aqi.in station history' : esc(CAMS_LABEL)}</div></div></div>`;
-    if (mf.kind === 'cams') {
-      html += `<table class="kv"><tr><td>Source</td><td>CAMS global model via Open-Meteo</td></tr>`
-        + (mf.note ? `<tr><td>Same measure yesterday</td><td>${esc(mf.note.replace('yesterday ', ''))}</td></tr>` : '') + `</table>`
-        + `<p class="small muted" style="margin:6px 0 0">This is a model-grid number, not a station reading. It runs well below Indian stations (today 1.3 times lower on average across the 24 cities we can compare), so do not read it against the station number beside it.</p>`;
-    } else {
-      if (last && last[0] === mf.date && last[2] && !isNaN(+last[2]) && isModelCity) {
-        html += `<table class="kv"><tr><td>Logged actual</td><td>${Math.round(+last[2])}</td></tr>
-          <tr><td>Miss</td><td>${Math.abs(mf.forecast - Math.round(+last[2]))} points</td></tr></table>`;
-      }
-      if (isModelCity && scored.length > 2) {
-        const mae = Math.round(scored.reduce((s, r) => s + Math.abs(+r[1] - +r[2]), 0) / scored.length);
-        html += `<table class="kv"><tr><td>Live days scored</td><td>${scored.length}</td></tr>
-          <tr><td>Live mean error</td><td>${mae} AQI points</td></tr></table>`;
-      }
+function renderStationLine(name){
+  const stEl = $('now-station');
+  if (!stEl) return;
+  const st = name ? STATION.get(normCity(name)) : null;
+  if (st && st.aqi){
+    const hm = (st.observed || '').slice(11, 16);
+    let age = '';
+    const t0 = Date.parse(st.observed);
+    if (isFinite(t0)){
+      const h = Math.floor((Date.now() - t0) / 36e5);
+      if (h >= 3) age = ' · ' + h + ' h old';
     }
-  } else if (!name) {
-    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">Pick a city to see its forecast.</p>`;
+    stEl.textContent = 'Station ' + st.aqi + ' · ' + st.source + (hm ? ', ' + hm + ' IST' : '') + age
+      + (st.scale ? ' · their ' + st.scale + ' scale' : '');
   } else {
-    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">No forecast is logged for this place.</p>`;
+    stEl.textContent = 'No station reading for this city on the page yet.';
   }
-  if (sel) {
-    html += `<h3>${esc(sel.city.split('(')[0].trim())} runs on ${shortModel(sel.model)}</h3>
-      <p style="margin:0 0 6px">${modelWords(sel.model)}</p>`;
-    if (sel.mae && sel.mae !== '-' && !isNaN(+sel.mae)) {
-      const sameAsBase = String(sel.mae) === String(sel.persistence);
-      html += `<table class="kv"><tr><td>Season error (MAE)</td><td>${sel.mae} points</td></tr>`
-        + (sameAsBase ? '' : `<tr><td>vs \u201csame as yesterday\u201d</td><td>${sel.persistence} points</td></tr>`) + `</table>`;
-      if (sameAsBase) html += `<p class="small muted" style="margin:6px 0 0">Same as \u201csame as yesterday\u201d by definition, because that baseline is this city\u2019s forecast.</p>`;
+  stEl.hidden = false;
+}
+function renderModel(name){
+  const host = $('model-body');
+  if (!host) return;
+  const sel = lookupCity(name);
+  const row = forecastFor(name);
+  let html = '';
+  if (!name){
+    html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">Pick a city to see its forecast for today.</p>';
+  } else if (row){
+    const b = bandFor(row.forecast);
+    const modelName = row.model || (sel ? shortModel(sel.model) : '');
+    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The forecast for today is ${row.forecast}.</p>`;
+    html += `<div class="hero" style="margin-top:2px"><div class="num" style="color:${bandText(row.forecast)};font-size:44px">${row.forecast}</div>
+      <div class="meta"><span class="bandchip" style="background:${b.color}">${b.label}</span>
+      <div class="place" style="font-size:14px">Forecast for ${esc(row.date ? niceDate(row.date) : 'today')}</div>
+      ${modelName ? `<div class="asof">${esc(modelName)}</div>` : ''}</div></div>`;
+    if (row.sameAsYesterday != null){
+      html += `<table class="kv"><tr><td>Same as yesterday</td><td>${row.sameAsYesterday}</td></tr></table>`;
     }
-    if (sel.notes && !/^no tracked neighbo/i.test(sel.notes.trim())) html += `<p class="small muted" style="margin:8px 0 0">${esc(sel.notes)}</p>`;
+    if (SCORED_CITIES.has(normCity(row.city)) && sel && sel.mae && sel.mae !== '-' && !isNaN(+sel.mae)){
+      const sameAsBase = String(sel.mae) === String(sel.persistence);
+      html += `<p class="small muted" style="margin:8px 0 0">Scored over the stubble seasons, its season error is ${sel.mae} points`
+        + (sameAsBase ? ', the same as \u201csame as yesterday\u201d by definition' : `, against ${sel.persistence} for \u201csame as yesterday\u201d`)
+        + ` (lower is better).</p>`;
+    } else {
+      html += `<p class="small muted" style="margin:8px 0 0">This blend has not been scored since ${esc(LAST_UNSCORED)}, so no error figure is shown as current.</p>`;
+    }
+    if (sel && sel.notes && !/^no tracked neighbo|^(shipped|live model since)/i.test(sel.notes.trim())) html += `<p class="small muted" style="margin:6px 0 0">${esc(sel.notes)}</p>`;
+  } else if (camsFor(name)){
+    const c = camsFor(name);
+    const b = bandFor(c.forecast);
+    html += `<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The CAMS forecast for today is ${c.forecast}.</p>`;
+    html += `<div class="hero" style="margin-top:2px"><div class="num" style="color:${bandText(c.forecast)};font-size:44px">${c.forecast}</div>
+      <div class="meta"><span class="bandchip" style="background:${b.color}">${b.label}</span>
+      <div class="place" style="font-size:14px">Forecast for ${esc(c.date ? niceDate(c.date) : 'today')}</div>
+      <div class="asof">${esc(CAMS_LABEL)}</div></div></div>`;
+    html += `<table class="kv"><tr><td>Source</td><td>CAMS global model via Open-Meteo</td></tr>`
+      + (c.sameAsYesterday != null ? `<tr><td>Same as yesterday</td><td>${c.sameAsYesterday}</td></tr>` : '')
+      + `</table>`;
+    html += `<p class="small muted" style="margin:8px 0 0">No validated blend covers this city yet, so this is the CAMS global model\u2019s own forecast for the day: a model-grid number, not a station reading. It runs below Indian stations, so do not read it against the station number beside it.</p>`;
+  } else if (staleFeedDate()){
+    html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The forecast for today has not been published yet.</p>';
+    html += `<p style="margin:6px 0 0">The last one published was for ${esc(niceDate(staleFeedDate()))}. Rather than show yesterday’s number as today’s, there is no forecast here until today’s is out. The reading above is the CAMS grid for this point.</p>`;
+    if (FEED_ERROR) html += `<p class="small muted" style="margin:6px 0 0">Today’s feed is not available: ${esc(FEED_ERROR)}.</p>`;
+  } else if (FEED_ERROR){
+    html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">Today’s forecast is not available.</p>';
+    html += `<p style="margin:6px 0 0">The feed could not be loaded: ${esc(FEED_ERROR)}. No forecast is shown rather than an old one presented as today’s. The reading above is the CAMS grid for this point.</p>`;
+  } else {
+    html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">No city model covers this place.</p>';
+    html += '<p style="margin:6px 0 0">The reading above is the CAMS grid for this point. The slider below is the CAMS hourly projection, not a forecast from this project.</p>';
   }
-  html += renderCamsBlock(name);
+  if (name) html += renderCamsBlock(name);
   html += `<p class="small" style="margin:10px 0 0"><a href="how-it-works.html">How the forecast works, and how accurate it is \u2192</a></p>`;
   host.className = '';
   host.innerHTML = html;
 }
 
-/* ---------- the CAMS block: its own list, never ranked against the blends ---------- */
-function renderCamsBlock(name) {
-  const blendKeys = new Set(FTODAY.map(r => keyName(r.city)));
-  const rows = CAMS_F.filter(r => !blendKeys.has(keyName(r.city)));
+/* ---------- the CAMS list: its own table, never ranked against the blends ---------- */
+function renderCamsBlock(name){
+  const blendKeys = new Set(FORECAST.keys());
+  const rows = [...CAMS.values()].filter(r => !blendKeys.has(normCity(r.city)) && r.date === todayIST());
   if (!rows.length) return '';
-  const sel = keyName(name);
+  const sel = normCity(name);
   const items = rows.slice().sort((a, b) => b.forecast - a.forecast).map(r => {
-    const on = keyName(r.city) === sel;
+    const on = normCity(r.city) === sel;
     return `<tr${on ? ' style="background:var(--tint)"' : ''}><td>${esc(r.city)}</td>`
-      + `<td style="text-align:right;font-weight:650">${Math.round(r.forecast)}</td>`
-      + `<td style="text-align:right" class="muted">${r.same !== '' && !isNaN(+r.same) ? Math.round(+r.same) : '\u2014'}</td></tr>`;
+      + `<td style="text-align:right;font-weight:650;font-variant-numeric:tabular-nums">${r.forecast}</td>`
+      + `<td style="text-align:right;font-variant-numeric:tabular-nums" class="muted">${r.sameAsYesterday != null ? r.sameAsYesterday : '\u2014'}</td></tr>`;
   }).join('');
-  return `<h3 style="margin-top:1.1rem">The other cities: CAMS forecast</h3>
-    <p class="small muted" style="margin:0 0 .5rem">${esc(CAMS_LABEL)}. This is the CAMS global model's own forecast for the day, so these numbers are on the model's scale and are not comparable with the blend numbers above. They are listed here, not ranked with them.</p>
+  return `<h3 style="margin-top:1.2rem">The other cities: CAMS forecast</h3>
+    <p class="small muted" style="margin:0 0 .4rem">${esc(CAMS_LABEL)}. This is the CAMS global model\u2019s own forecast for the day, so these numbers are on the model\u2019s scale and are not comparable with the blend numbers above. They are listed here, in their own table, not ranked with them.</p>
     <table class="kv" style="width:100%"><tr><td class="muted small">City</td><td class="muted small" style="text-align:right">Today</td><td class="muted small" style="text-align:right">Yesterday</td></tr>${items}</table>`;
 }
 
@@ -1458,45 +1963,107 @@ function renderAnswers(name, aq, wx, aqi){
     const worst = hist.years.reduce((a, y) => y.mean > a.mean ? y : a);
     const thisY = hist.years.find(y => y.year === new Date().getFullYear());
     usual += worst.year === new Date().getFullYear()
-      ? ' This year so far is the worst in the record here, averaging ' + worst.mean + '.'
-      : ' ' + worst.year + ' was the worst year on record here at ' + worst.mean + (thisY && thisY.year !== worst.year ? '; this year so far averages ' + thisY.mean + '.' : '.');
+      ? ' This year so far averages ' + worst.mean + ', higher than any other year here.'
+      : ' The highest year here is ' + worst.year + ', at ' + worst.mean + (thisY && thisY.year !== worst.year ? '; this year so far averages ' + thisY.mean + '.' : '.');
   }
   cards.push(qaCard('Is this worse than usual?', usual, hist && hist.years.length ? 'Year averages are in the past-readings card below, with the day-by-day calendar.' : 'The year-by-year record for this place is in the past-readings card below.'));
 
   host.innerHTML = cards.join('');
 }
 
-/* ---------- past readings: daily means from the same CAMS series ---------- */
+/* ---------- past readings: daily means of US AQI computed from PM2.5 ---------- */
 const HIST_START = '2022-08-01';
+const HIST_KEY_V = 'aqi-hist:v3:';   // v3: the series is PM2.5-derived, so a v2 cache must never be read
+/* Current US EPA PM2.5 breakpoints (the table in force since 2013, ug/m3 -> AQI). The index is truncated to an integer,
+   which is how the table is used, and concentrations are truncated to one decimal first. */
+const PM25_BP = [[0.0,9.0,0,50],[9.1,35.4,51,100],[35.5,55.4,101,150],[55.5,125.4,151,200],[125.5,225.4,201,300],[225.5,325.4,301,500]];
+function pm25ToAqi(c){
+  if (typeof c !== 'number' || !isFinite(c)) return null;
+  if (c <= 0) return 0;
+  if (c > 325.4) return 500;   // the table ends at 325.4 ug/m3; above that the index is capped at 500, not extrapolated
+  const v = Math.floor(c * 10) / 10;
+  for (let i = 0; i < PM25_BP.length; i++){
+    const b = PM25_BP[i];
+    if (v <= b[1]) return Math.floor((b[3] - b[2]) / (b[1] - b[0]) * (v - b[0]) + b[2]);
+  }
+  return 500;
+}
 let histCache = new Map();
 let histSeq = 0, histState = null, histObs = null, histPending = null;
 function histKey(p){ return p.lat.toFixed(3) + ',' + p.lon.toFixed(3); }
-function histFor(p){ return p ? histCache.get(histKey(p)) : null; }
+function histFor(p){ return p ? (histCache.get(histKey(p)) || null) : null; }
+function histDrop(key){ histCache.delete(key); try { sessionStorage.removeItem(HIST_KEY_V + key); } catch (e) {} }
+function histRead(key){
+  const hit = histCache.get(key);
+  if (hit) return hit;
+  try {
+    const c = sessionStorage.getItem(HIST_KEY_V + key);
+    if (c){
+      const o = JSON.parse(c);
+      if (o && o.days && Object.keys(o.days).length){ histCache.set(key, o); return o; }
+      sessionStorage.removeItem(HIST_KEY_V + key);   // an empty result from an older build
+    }
+  } catch (e) {}
+  return null;
+}
+function histChunks(){
+  const end = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const firstY = +HIST_START.slice(0, 4), lastY = +end.slice(0, 4);
+  const chunks = [];
+  for (let y = firstY; y <= lastY; y++){
+    chunks.push([ y === firstY ? HIST_START : y + '-01-01', y === lastY ? end : y + '-12-31' ]);
+  }
+  return { chunks: chunks, end: end };
+}
+async function histChunk(lat, lon, from, to){
+  const url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon
+    + '&start_date=' + from + '&end_date=' + to + '&hourly=pm2_5&timezone=auto';
+  const res = await fetch(url);
+  if (!res || !res.ok) throw new Error('history request failed' + (res && res.status ? ' (HTTP ' + res.status + ')' : ''));
+  const j = await res.json();
+  if (!j || j.error || !j.hourly || !j.hourly.time || !j.hourly.time.length){
+    throw new Error('history request failed' + (j && j.reason ? ' (' + j.reason + ')' : ''));
+  }
+  return j;
+}
 async function loadHistory(lat, lon){
   const key = lat.toFixed(3) + ',' + lon.toFixed(3);
-  if (histCache.has(key)) return histCache.get(key);
-  try { const c = sessionStorage.getItem('aqi-hist:' + key); if (c){ const o = JSON.parse(c); histCache.set(key, o); return o; } } catch (e) {}
-  const end = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
-  const url = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + lat + '&longitude=' + lon
-    + '&start_date=' + HIST_START + '&end_date=' + end + '&hourly=us_aqi&timezone=auto';
-  const j = await (await fetch(url)).json();
-  const t = (j.hourly && j.hourly.time) || [], v = (j.hourly && j.hourly.us_aqi) || [];
+  const cached = histRead(key);
+  if (cached) return cached;
+  const plan = histChunks();
   const acc = new Map();
-  for (let i = 0; i < t.length; i++){
-    const x = v[i]; if (typeof x !== 'number') continue;
-    const k = t[i].slice(0, 10); const a = acc.get(k) || { s: 0, n: 0, max: -1 };
-    a.s += x; a.n++; if (x > a.max) a.max = x; acc.set(k, a);
+  let tz = '', failures = 0;
+  for (let i = 0; i < plan.chunks.length; i++){
+    const c = plan.chunks[i];
+    try {
+      const j = await histChunk(lat, lon, c[0], c[1]);
+      if (j.timezone) tz = j.timezone;
+      const tm = j.hourly.time, vv = j.hourly.pm2_5 || [];
+      for (let n = 0; n < tm.length; n++){
+        const x = pm25ToAqi(vv[n]); if (x === null) continue;
+        const k = tm[n].slice(0, 10); const a = acc.get(k) || { s: 0, n: 0, max: -1 };
+        a.s += x; a.n++; if (x > a.max) a.max = x; acc.set(k, a);
+      }
+    } catch (err){
+      failures++;
+      if (!acc.size && failures >= 2) break;   // the service is not answering, so do not grind through every year
+    }
   }
   const days = {};
   acc.forEach((a, k) => { if (a.n >= 18) days[k] = { mean: Math.round(a.s / a.n), max: Math.round(a.max) }; });
+  if (!Object.keys(days).length){
+    const err = new Error('history unavailable');
+    err.code = failures ? 'HIST_LOAD_FAILED' : 'HIST_NO_DAYS';
+    throw err;
+  }
   const byYear = {};
   Object.keys(days).sort().forEach(k => { const y = k.slice(0, 4); (byYear[y] = byYear[y] || []).push(days[k].mean); });
   const years = Object.keys(byYear).sort().map(y => ({
     year: +y, mean: Math.round(byYear[y].reduce((a, x) => a + x, 0) / byYear[y].length), days: byYear[y].length,
   }));
-  const out = { days: days, years: years, start: HIST_START, end: end, tz: j.timezone || '' };
+  const out = { days: days, years: years, start: HIST_START, end: plan.end, tz: tz };
   histCache.set(key, out);
-  try { sessionStorage.setItem('aqi-hist:' + key, JSON.stringify(out)); } catch (e) {}
+  try { sessionStorage.setItem(HIST_KEY_V + key, JSON.stringify(out)); } catch (e) {}
   return out;
 }
 function drawCal(){
@@ -1532,6 +2099,36 @@ function drawCal(){
   $('cal-prev').disabled = idx <= 0;
   $('cal-next').disabled = idx < 0 || idx >= months.length - 1;
 }
+function dayLabel(iso){
+  const p = String(iso || '').split('-').map(Number);
+  if (p.length !== 3 || !p[2]) return String(iso || '');
+  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return p[2] + ' ' + (months[p[1] - 1] || '');
+}
+/* A mean over a date window of one year's days. Named apart from windowMean(list, size)
+   above, which the answers card uses for the rolling three-hour average: two top-level
+   functions with one name would make the last one win for both callers. */
+function meanInWindow(days, year, fromMd, toMd){
+  if (!year) return null;
+  let sum = 0, n = 0;
+  Object.keys(days).forEach(function(k){
+    if (k.slice(0, 4) !== String(year)) return;
+    const md = k.slice(5);
+    if (md >= fromMd && md < toMd){ sum += days[k].mean; n++; }
+  });
+  return n ? sum / n : null;
+}
+/* Says the seasonal part of the audit's finding only where this place's own numbers support it:
+   spring and summer (1 March to 31 August) rose far more than the same 1 November to mid-December
+   window in both years. Otherwise it says nothing. */
+function seasonLine(days, curYear, baseYear){
+  if (!baseYear) return '';
+  const warmNow = meanInWindow(days, curYear, '03-01', '09-01'), warmThen = meanInWindow(days, baseYear, '03-01', '09-01');
+  const coldNow = meanInWindow(days, curYear, '11-01', '12-17'), coldThen = meanInWindow(days, baseYear, '11-01', '12-17');
+  if (warmNow === null || warmThen === null || coldNow === null || coldThen === null) return '';
+  const warmRise = warmNow - warmThen, coldRise = coldNow - coldThen;
+  return (warmRise >= 15 && warmRise > coldRise * 2) ? ' Most of the rise is in spring and summer, not winter.' : '';
+}
 function renderHistory(place, name){
   const host = $('hist-body'), ans = $('hist-answer');
   if (!host || !ans) return;
@@ -1544,14 +2141,17 @@ function renderHistory(place, name){
     if (!yrs.length){ ans.textContent = 'No daily record for this place yet.'; return; }
     const thisY = new Date().getFullYear();
     const worst = yrs.reduce((a, y) => y.mean > a.mean ? y : a);
-    const cur = yrs.find(y => y.year === thisY);
+    const cur = yrs.find(y => y.year === thisY) || yrs[yrs.length - 1];
     if (yrs.length < 2 || yrs[0].days < 60){
-      ans.innerHTML = 'Only ' + (yrs[0] ? yrs[0].days : 0) + ' days of record here so far, which is not enough to call a worst year.';
-    } else if (cur && cur.year === worst.year){
-      ans.innerHTML = 'This year so far is the worst in the record here, averaging <b>' + cur.mean + '</b> over ' + cur.days + ' days.';
+      ans.innerHTML = 'Only ' + (yrs[0] ? yrs[0].days : 0) + ' days of record here so far, which is not enough to compare years.';
     } else {
-      ans.innerHTML = '<b>' + worst.year + '</b> was the worst year on record here, averaging ' + worst.mean + '.'
-        + (cur ? ' This year so far averages ' + cur.mean + ' over ' + cur.days + ' days.' : '');
+      const base = yrs.find(y => y.year !== cur.year && y.days >= 300);
+      let line = cur.year + ' to date: <b>' + cur.mean + '</b>. Mean daily US AQI from PM2.5, 1 January to ' + dayLabel(h.end) + '.';
+      if (base && base.mean !== cur.mean){
+        line += ' That is ' + (cur.mean > base.mean ? 'up' : 'down') + ' from ' + base.mean + ' in ' + base.year + '.';
+      }
+      line += seasonLine(h.days, cur.year, base ? base.year : null);
+      ans.innerHTML = line;
     }
     const maxM = Math.max.apply(null, yrs.map(y => y.mean).concat([1]));
     let html = '<div class="years">' + yrs.map(function(y){
@@ -1560,7 +2160,10 @@ function renderHistory(place, name){
         + '<span class="yrbar"><i style="width:' + w + '%;background:' + bandFor(y.mean).color + '"></i></span>'
         + '<span class="yrval">' + y.mean + '</span></div>';
     }).join('') + '</div>';
-    html += '<p class="srcnote">Year averages of the daily mean; the highlighted year is the worst. ' + (cur ? cur.year + ' covers ' + cur.days + ' days to yesterday. ' : '') + 'The first year starts in August, so it counts fewer days.</p>';
+    html += '<p class="srcnote" id="hist-method">These figures are US AQI computed from hourly PM2.5 in the Open-Meteo archive, using the current US EPA breakpoints for PM2.5, the table in force since 2013. '
+      + 'Each day is the mean of that day\'s hourly index values, counted only when the day has at least 18 hours of data, and each year is the mean of its daily values. '
+      + 'The grid point requested is 29.69 north, 76.99 east, and that matters, because Open-Meteo serves different data for the rounded pair 29.7 and 77.0 even though both report the same cell. '
+      + 'The window runs from 1 August 2022 to the latest complete day, so the first year counts fewer days. The highlighted year is the highest. ' + (cur ? cur.year + ' covers ' + cur.days + ' days to ' + dayLabel(h.end) + '.' : '') + '</p>';
     const months = Object.keys(h.days).sort().map(k => k.slice(0, 7)).filter((m, i, a) => a.indexOf(m) === i);
     const latest = months[months.length - 1];
     if (!latest){ host.innerHTML = html + '<p class="srcnote">No day-by-day record for this place.</p>'; return; }
@@ -1571,7 +2174,9 @@ function renderHistory(place, name){
       + '<div class="cal" id="cal-grid" role="list" aria-label="Daily readings for the month"></div>'
       + '<div class="callegend">' + BANDS.map(b => '<span><i style="background:' + b.color + '"></i>' + b.short + '</span>').join('') + '</div>';
     html += '<p class="srcnote" id="hist-station" hidden></p>';
-    html += '<p class="srcnote">Daily means of the hourly US AQI from the CAMS model through Open-Meteo, which begins on 1 August 2022 for most places. A day needs 18 hours of data to be counted, so early months have gaps. This is a modelled grid cell rather than a monitor on your street, so it will not match a station down the road. Today is not in it: today is the live card above.</p>';
+    html += '<p class="srcnote">This is a modelled grid cell rather than a monitor on your street, so it will not match a station down the road. Early months have gaps. Today is not in it: today is the live card above.</p>';
+    html += '<details class="srcnote" id="hist-what"><summary style="cursor:pointer">What changed on this page, and why</summary>'
+      + '<p style="margin:.4rem 0 0">Earlier versions showed a multi-pollutant US AQI taken from the CAMS model archive. That field contains readings that cannot exist on the US AQI scale, which ends at 500: it reaches more than 2,700 in a single hour on 11 April 2026, and its monthly means reach 1,040 in May 2025 and 1,373 in May 2026. The cause is the archive\'s PM10 in the Karnal grid cell, which reports daily means up to 2,546 \u00b5g/m\u00b3 with a PM10 to PM2.5 ratio near 10, against 62 to 199 \u00b5g/m\u00b3 annual mean at the neighbouring grid squares. Days affected there: none in 2022 or 2023, 11 in 2024, 87 in 2025 and 111 in 2026 to 15 December. Those days are not dropped or capped, because they are the worst days of each year and dropping them would bias the average low. The page reports PM2.5 instead: it is the pollutant that drives the health risk here, the archive carries it without the break, and the same archive is the source for every year on this chart. The numbers here are computed from that archive\'s PM2.5 series, hour by hour, with the EPA table. The archive also publishes its own PM2.5 sub-index, which does not match a breakpoint conversion of the same series and reads higher; this page does not use it.</p></details>';
     host.innerHTML = html;
     histState = { days: h.days, months: months, month: latest };
     $('cal-prev').onclick = function(){ const i = histState.months.indexOf(histState.month); if (i > 0){ histState.month = histState.months[i - 1]; drawCal(); } };
@@ -1579,8 +2184,21 @@ function renderHistory(place, name){
     drawCal();
     renderStationNote();
     if (current && lastAQ) renderAnswers(lastName, lastAQ, lastWX, lastAqi);
-  }).catch(function(){
-    if (seq === histSeq) ans.textContent = 'The past record for this place did not load. Try again in a moment.';
+  }).catch(function(err){
+    if (seq !== histSeq) return;
+    const key = histKey(place);
+    if (err && err.code === 'HIST_LOAD_FAILED'){
+      ans.textContent = 'The past readings could not be loaded just now.';
+      host.innerHTML = '<p class="srcnote">The past readings for this place could not be loaded. That is a network or service problem rather than a gap in the record, and nothing from it has been saved.'
+        + ' <button class="btn" type="button" id="hist-retry">Try again</button></p>';
+      const btn = $('hist-retry');
+      if (btn) btn.onclick = function(){ histDrop(key); renderHistory(place, name); };
+    } else if (err && err.code === 'HIST_NO_DAYS'){
+      ans.textContent = 'No daily record for this place yet.';
+      host.innerHTML = '<p class="srcnote">The service answered, but it holds no complete days for this place.</p>';
+    } else {
+      ans.textContent = 'The past record for this place did not load. Try again in a moment.';
+    }
   });
 }
 function queueHistory(place, name){
