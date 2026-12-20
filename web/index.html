@@ -1149,10 +1149,16 @@ function renderNow(name, place, aq, wx) {
       + (FLOG.get(normCity(name) + '|' + d.d)
         ? `<td style="width:104px;padding-left:8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${FLOG.get(normCity(name) + '|' + d.d).forecast}</td></tr>`
         : `<td style="width:104px;padding-left:8px;font-weight:400;text-align:left;font-size:.8em;white-space:nowrap" class="muted">not on record</td></tr>`);
-    const rowNext = d => `<tr><td style="width:64px;white-space:nowrap">${lbl(d.d)}</td>`
-      + `<td style="width:40px" class="muted">—</td>`
-      + `<td><div class="bar" style="background:${bandFor(d.v).color};width:${w(d.v)}%"></div></td>`
-      + `<td style="width:104px;padding-left:8px">${Math.round(d.v)}</td></tr>`;
+    const rowNext = d => {
+      const f = FLOG.get(normCity(name) + '|' + d.d);
+      const fcell = f
+        ? `<td style="width:104px;padding-left:8px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums">${f.forecast}<i style="display:block;font-weight:400;font-style:normal;font-size:.72em" class="muted">blend</i></td>`
+        : `<td style="width:104px;padding-left:8px;text-align:right;font-weight:400;font-size:.8em;white-space:nowrap" class="muted">${Math.round(d.v)} CAMS</td>`;
+      return `<tr><td style="width:64px;white-space:nowrap">${lbl(d.d)}</td>`
+        + `<td style="width:40px" class="muted">—</td>`
+        + `<td><div class="bar" style="background:${bandFor(d.v).color};width:${w(d.v)}%"></div></td>`
+        + fcell + '</tr>';
+    };
     html += '<h3>Highest each day</h3><table class="days">' + head;
     if (past.length){
       html += block('Last five days') + past.map(rowPast).join('');
@@ -1160,7 +1166,7 @@ function renderNow(name, place, aq, wx) {
     html += block('Next five days') + days.map(rowNext).join('');
     html += '</table>';
   }
-  html += '<p class="small muted" style="margin:12px 0 0">Actual is the CAMS daily high for that day; forecasts are this project\u2019s model. Station networks usually read higher in Indian cities. A past forecast is the number this project had on record before that day began; where there is none, the cell says not on record.</p>';
+  html += '<p class="small muted" style="margin:12px 0 0">Actual is the CAMS daily high for that day, and so is any number in the forecast column marked CAMS: those days have no forecast from this project yet, and that number is the CAMS model\u2019s own scale, not the blend\u2019s. A number marked blend is this project\u2019s forecast for that day; for a past day it is the number on record before that day began, and where there is none the cell says not on record. Station networks usually read higher in Indian cities.</p>';
   const rec = PLACES.find(c => c.city === name);
   if (rec){
     const st = STATION.get(normCity(name));
@@ -1821,7 +1827,7 @@ function renderCamsBlock(name){
       + `<td style="text-align:right;font-variant-numeric:tabular-nums" class="muted">${r.sameAsYesterday != null ? r.sameAsYesterday : '\u2014'}</td></tr>`;
   }).join('');
   return `<h3 style="margin-top:1.2rem">The other cities: CAMS forecast</h3>
-    <p class="small muted" style="margin:0 0 .4rem">${esc(CAMS_LABEL)}. This is the CAMS global model\u2019s own forecast for the day, so these numbers are on the model\u2019s scale and are not comparable with the blend numbers above. They are listed here, in their own table, not ranked with them.</p>
+    <p class="small muted" style="margin:0 0 .4rem">${esc(CAMS_LABEL)}. This is the CAMS global model\u2019s own forecast for the day, so these numbers are on the model\u2019s scale and are not comparable with the blend numbers above. They are listed here, in their own table, not ranked with them. Each is the mean of that day\u2019s hourly CAMS values; the CAMS daily high shown in a city\u2019s own panel is the same model\u2019s peak hour, which is why those two CAMS numbers differ.</p>
     <table class="kv" style="width:100%"><tr><td class="muted small">City</td><td class="muted small" style="text-align:right">Today</td><td class="muted small" style="text-align:right">Yesterday</td></tr>${items}</table>`;
 }
 
