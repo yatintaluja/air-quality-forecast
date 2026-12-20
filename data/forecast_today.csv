@@ -1,9 +1,9 @@
 city,date,forecast,model,same_as_yesterday
-karnal,2026-12-19,235,v3.1 0.7k+0.3ue+0.2mom,218
-panipat,2026-12-19,240,v4 panipat 0.8k+0.2ue+0.2mom,230
-delhi,2026-12-19,307,v4 NCR ridge,312
-gurgaon,2026-12-19,308,v4 0.9k+0.1ue,314
-noida,2026-12-19,294,v4 NCR ridge,293
-greater-noida,2026-12-19,297,v4 NCR ridge,298
-ghaziabad,2026-12-19,336,v4 NCR ridge,352
-faridabad,2026-12-19,300,v4 0.9k+0.1ue,306
+karnal,2026-12-20,386,v3.1 0.7k+0.3ue+0.2mom,416
+panipat,2026-12-20,318,v4 panipat 0.8k+0.2ue+0.2mom,316
+delhi,2026-12-20,334,v4 NCR ridge,329
+gurgaon,2026-12-20,290,v4 0.9k+0.1ue,287
+noida,2026-12-20,334,v4 NCR ridge,329
+greater-noida,2026-12-20,389,v4 NCR ridge,406
+ghaziabad,2026-12-20,380,v4 NCR ridge,394
+faridabad,2026-12-20,308,v4 0.9k+0.1ue,307
