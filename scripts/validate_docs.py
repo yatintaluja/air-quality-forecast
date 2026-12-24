@@ -23,6 +23,10 @@ MARKERS = ("external", "recorded", "documented in", "standard", "cited", "not ou
 OPTIONAL = {"data/waqi-config.js", "data/validation_log.csv", "data/aq_fc_today.json"}
 SKIP_NUMBERS = {str(i) for i in range(0, 13)}
 PERSONAL_ALLOW = {"LICENSE", "CITATION.cff", "docs/PAPER.md", "README.md", "pyproject.toml"}
+# Generated artefacts: written by the pipeline, not by hand. Grid cell ids and model
+# values can land on a run of digits that the phone pattern below reads as a number,
+# so they are skipped here and the rule stays strict for hand-written content.
+GENERATED_ALLOW = {"data/grid_latest.json"}
 failures, notes = [], []
 
 
@@ -176,7 +180,8 @@ def check_personal():
         if not p.is_file() or p.suffix not in {".md", ".html", ".py", ".json", ".csv", ".yml", ".txt"}:
             continue
         rel = str(p.relative_to(ROOT))
-        if rel.startswith(".git") or rel in PERSONAL_ALLOW or "package-lock" in rel or "node_modules" in rel:
+        if (rel.startswith(".git") or rel in PERSONAL_ALLOW or rel in GENERATED_ALLOW
+                or "package-lock" in rel or "node_modules" in rel):
             continue
         try:
             text = p.read_text(encoding="utf-8")
