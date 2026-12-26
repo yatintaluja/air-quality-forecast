@@ -1,0 +1,14 @@
+# Cloudflare Pages headers for the published site.
+#
+# data/ changes every hourly pass (station_latest.csv) and every morning (the forecast
+# files), but Pages' default for static assets is max-age=14400, so an edge copy can be
+# four hours old while the file in the repository is current. That is how the page came to
+# show a previous pass's station reading beside today's forecast, and one edge node was
+# still holding an 18 December copy on 26 December. A minute is short enough that a reader
+# who reloads after a pass sees that pass.
+#
+# Everything else keeps Pages' own defaults: the page HTML is served max-age=0, so it
+# revalidates on every load and a deploy shows up immediately.
+
+/data/*
+  Cache-Control: public, max-age=60, must-revalidate
