@@ -446,10 +446,15 @@ function parseCsv(text) {
   }
   return rows;
 }
+// Pages serves everything under data/ with cache-control max-age=14400, so an edge copy can be
+// hours old even when the file in the repository is current: the page then shows a previous
+// pass's station reading beside today's forecast. Each page load asks for a different URL, the
+// same trick the blend and CAMS feeds use with ?day=, so the data is always the served file.
+const CSV_BUST = Date.now();
 async function loadCsv(name, minCols) {
   for (const base of ['data/', '../data/', '/data/']) {
     try {
-      const r = await fetch(base + name, { cache: 'no-cache' });
+      const r = await fetch(base + name + '?v=' + CSV_BUST, { cache: 'no-cache' });
       if (!r.ok) continue;
       const rows = parseCsv(await r.text()).filter(x => x.length >= minCols);
       if (rows.length > 1) return rows;
