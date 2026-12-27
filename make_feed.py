@@ -82,12 +82,33 @@ def read_csv(path):
         return list(csv.DictReader(fh))
 
 
+def refused_today(day):
+    """Cities whose row for this date carries the 'refused' marker the model writes.
+
+    A refusal is a declared outcome: the model printed a GUARD line naming the city and its
+    numbers, wrote the row marked refused, and published nothing for it. The feed leaves that
+    city out, and check() accepts the gap only when it is declared here.
+    """
+    out = set()
+    for row in read_log(V3_LOG, V3_COLUMNS):
+        if (row.get("date") or "").strip() == day and (row.get("actual") or "").strip() == "refused":
+            out.add("karnal")
+    for row in read_log(V4_LOG, V4_COLUMNS):
+        if (row.get("date") or "").strip() == day and (row.get("actual") or "").strip() == "refused":
+            city = (row.get("city") or "").strip()
+            if city:
+                out.add(city)
+    return out
+
+
 def predictions(day):
     """{city: (forecast, persistence)} from the two run logs, for one date."""
     out = {}
     for row in read_log(V3_LOG, V3_COLUMNS):
         if (row.get("date") or "").strip() != day:
             continue
+        if (row.get("actual") or "").strip() == "refused":
+            continue  # declared refusal: the city stays out of the feed, not filled in
         try:
             out["karnal"] = (int(round(float(row["pred"]))), int(round(float(row["k"]))))
         except (KeyError, TypeError, ValueError):
@@ -107,7 +128,11 @@ def predictions(day):
 
 def check(preds, day):
     """Refuse to write a feed that would look fine on the page and be wrong."""
-    missing = [c for c in ORDER if c not in preds]
+    declared = refused_today(day)
+    for c in ORDER:
+        if c not in preds and c in declared:
+            print(f"make_feed: {c} is out today, refused by the model and named in the run log")
+    missing = [c for c in ORDER if c not in preds and c not in declared]
     if missing:
         raise SystemExit(f"make_feed: no forecast for {', '.join(missing)} on {day}. "
                          f"Run the model first (python3 run_daily.py), or check that "
@@ -126,7 +151,7 @@ def check(preds, day):
 
 
 def write_feed(preds, day, generated_at):
-    rows = [[c, day, preds[c][0], MODEL[c], preds[c][1]] for c in ORDER]
+    rows = [[c, day, preds[c][0], MODEL[c], preds[c][1]] for c in ORDER if c in preds]
     with FEED.open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(FEED_COLUMNS)
@@ -138,7 +163,7 @@ def write_feed(preds, day, generated_at):
         for col in LOG_COLUMNS:
             r.setdefault(col, "")
     added = [{"target_date": day, "city": c, "forecast": str(preds[c][0]), "model": MODEL[c],
-              "generated_at": generated_at} for c in ORDER]
+              "generated_at": generated_at} for c in ORDER if c in preds]
     kept.extend(added)
     kept.sort(key=lambda r: (r["target_date"], ORDER.index(r["city"]) if r["city"] in ORDER else 99))
     with LOG.open("w", encoding="utf-8", newline="") as fh:
