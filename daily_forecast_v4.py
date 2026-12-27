@@ -77,7 +77,13 @@ def v4_block(t24_func, log_path=LOG, verbose=True):
     return out
 
 def main():
-    v31.main()          # the city v3.1, unchanged
+    # The city can refuse to publish a number the ground truth contradicts. That is a declared
+    # outcome, not a crash: the GUARD line names the city and its numbers in the run log, the
+    # seven receptor cities still run, and make_feed leaves the refused city out of the feed.
+    try:
+        v31.main()      # the city v3.1, unchanged
+    except v31.ForecastRefused as exc:
+        print(f'v4: the city refused today ({exc}); running the seven receptor cities')
     v4_block(v31.t24)   # the 7 other receptor cities
 
 if __name__ == '__main__':
