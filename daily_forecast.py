@@ -48,6 +48,28 @@ def t24(city):
         return None
     return sum(vals)/len(vals) if len(vals) >= 30 else None
 
+class ForecastRefused(Exception):
+    """The model computed a number the ground truth already contradicts.
+
+    Raised instead of publishing: a day-high forecast below what the city has already
+    measured today, or below its own trailing 24-hour mean, is not a forecast worth
+    publishing, and the caller must leave the city out and say why.
+    """
+
+
+def latest(city):
+    """Most recent reading in the city's dashboard pull, or None."""
+    last = None
+    try:
+        for line in open(os.path.join(DASH, f'{city}.txt')):
+            m = re.match(r'^(\d+):(\d+)(am|pm)\t(\d+)\s*$', line.strip())
+            if m:
+                last = int(m.group(4))
+    except FileNotFoundError:
+        return None
+    return last
+
+
 def main():
     k_t24 = t24('karnal')
     ups = [t24(c) for c in CITIES[1:]]; ups = [u for u in ups if u]
@@ -181,7 +203,14 @@ def main():
     # any of 258 backtest days 2021-2026, so validated skill is unchanged.
     U_CAP = 100.0
     u_eff = min(u_t24, k_t24 + U_CAP)
+    # v3.2: bound the momentum term. The upwind level is already capped at k_t24+U_CAP
+    # for the same reason (upwind is a leading indicator that can run away from the city);
+    # momentum was the one unbounded term, and on 2026-12-27 a -134 point upwind collapse
+    # took 27 points off the output and pushed it under the reading the city was already
+    # measuring. Symmetric cap, same size as U_CAP.
+    MOM_CAP = 100.0
     mom = (u_eff - u_prev) if u_prev is not None else 0.0
+    mom = max(-MOM_CAP, min(MOM_CAP, mom))
     mix = 0.7*k_t24 + 0.3*u_eff + 0.2*mom
     ridge = -20.651 + 0.471*k_t24 + 0.67*u_t24 + (8.701*(nBLH or 0)/100.0) - 2.121*(fPun*(u_t24-k_t24)/100.0)
     pred = round(mix)
@@ -191,6 +220,23 @@ def main():
           f"[k_t24={k_t24:.0f} upwind_t24={u_t24:.0f} upwind_eff={u_eff:.0f} upwind_mom={mom:+.0f} fracPunjab72h={fPun:.2f} nightBLH={nBLH}m vent={vent:.0f} "
           f"fires_yday punjab={fp_y} karnal_dist={fk_y} VIIRS-pixels] "
           f"ridge_ref={ridge:.0f}; typical error +/-25, spikes can miss 100+")
+    # Ground-truth guard (2026-12-27): a forecast for the day's high cannot sit below
+    # what the city has already measured today, and a day-high below the trailing 24-hour
+    # mean is a claim the inputs themselves contradict. Refuse loudly and publish nothing
+    # for this city rather than leave it to whoever reads the page to notice.
+    cur = latest('karnal')
+    refusal = []
+    if cur is not None and cur > pred:
+        refusal.append(f'the city has already measured {cur} today, above the forecast of {pred}')
+    if k_t24 > pred:
+        refusal.append(f'its own trailing 24h mean is {k_t24:.0f}, above the forecast of {pred}')
+    if refusal:
+        print(f"GUARD {TODAY}: refusing to publish {pred} for karnal - " + '; '.join(refusal) + '. '
+              f"[k_t24={k_t24:.0f} latest={cur if cur is not None else 'n/a'} upwind_t24={u_t24:.0f} "
+              f"upwind_eff={u_eff:.0f} upwind_mom={mom:+.0f} mix={mix:.1f} ridge={ridge:.0f}] "
+              f"No validation row written. A human needs to look before this city publishes again.")
+        raise ForecastRefused(f'karnal {pred}: ' + '; '.join(refusal))
+
     # Walk window (30-min outdoor walk at lowest-AQI hour; user's ask 2026-11-27).
     # Shape: CAMS hourly pm2_5 forecast for today (diurnal ratio only). Level: our pred
     # (aqi.in frame). Climatology over 231 season days 2022-2026: min 14-15h IST
