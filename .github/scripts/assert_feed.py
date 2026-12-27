@@ -13,6 +13,7 @@ Usage: python3 .github/scripts/assert_feed.py <feed.csv> <run.log>
 Exit 0 when every assertion holds, 1 otherwise, with one line per failure.
 """
 import csv
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -46,18 +47,26 @@ def main(feed_path, log_path):
     check("every row carries today's date", all(len(r) > 1 and r[1] == today for r in body),
           f"today is {today}, rows are {sorted({r[1] for r in body if len(r) > 1})}")
     cities = [r[0].strip() for r in body if r]
-    check("all eight cities have a row", sorted(cities) == sorted(CITIES), ",".join(sorted(cities)))
+
+    # A city may be missing only when the run declared it: the model prints a GUARD line naming
+    # the city and its numbers when it refuses to publish. A silent gap still fails.
+    try:
+        log = open(log_path, encoding="utf-8", errors="replace").read()
+    except OSError as exc:
+        print(f"FAIL run log readable [{exc}]")
+        return 1
+    declared = {c for c in CITIES if re.search(r"(?m)^GUARD .*\b" + re.escape(c) + r"\b", log)}
+    missing = [c for c in CITIES if c not in cities]
+    undeclared = [c for c in missing if c not in declared]
+    check("every missing city is declared refused in the run log", not undeclared, ",".join(undeclared))
+    check("every row is a city this feed publishes", not [c for c in cities if c not in CITIES],
+          ",".join(cities))
     bad = [r[0] for r in body if len(r) < 4 or not r[2].strip().isdigit() or not r[3].strip()]
     check("every row has a numeric forecast and a model name", not bad, ",".join(bad))
     check("forecasts are in a plausible range",
           all(0 < int(r[2]) < 900 for r in body if len(r) > 2 and r[2].strip().isdigit()),
           str([r[2] for r in body[:3]]))
 
-    try:
-        log = open(log_path, encoding="utf-8", errors="replace").read()
-    except OSError as exc:
-        print(f"FAIL  run log readable  [{exc}]")
-        return 1
     check("the job reported success", "JOB OK" in log)
     passed = log.count("  PASS  ")
     check("the ten docs checks passed", passed >= 10, f"{passed} PASS lines in the log")
