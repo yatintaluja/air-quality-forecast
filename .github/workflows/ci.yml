@@ -64,9 +64,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
+      - name: No redistributed station archive
+        # aqi.in's terms do not allow redistributing an extracted archive of their readings, and
+        # docs/DATA.md says so. The hourly pass once committed the append-only roll here by mistake;
+        # this check makes a repeat fail the build instead of landing on main. data/station_latest.csv
+        # is deliberately allowed: one current reading per city is not an archive (D20).
+        run: |
+          found=$(ls data/station_log-*.csv 2>/dev/null || true)
+          if [ -n "$found" ]; then
+            echo "the station log roll must not be committed to this repository:"
+            echo "$found"
+            exit 1
+          fi
       - run: python scripts/check_links.py
       - name: Published claims (traceable, marked, complete)
         # Blocking: a number, table, link or page that breaks the rule fails the build. See

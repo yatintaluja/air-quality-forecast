@@ -1,19 +1,16 @@
 # data/
 
-## Station log
+## The station log roll is not stored here
 
-Roll-numbered files: `data/station_log-NNN.csv`, append-only, never reordered. The number is a roll
-index, not a date. It says nothing about what is inside a file, and every row's `observed_at` is the
-truth about when the reading was taken.
+`data/station_log-NNN.csv` was an append-only roll of every aqi.in station pass, in this directory from
+18 to 28 December 2026. It was removed on 28 December 2026: aqi.in's terms do not allow redistributing
+an extracted archive of their readings, which is what `docs/DATA.md` already said and what D5 in
+`docs/DECISIONS.md` says about the earlier dataset. `.gitignore` lists the roll's names and a CI check
+fails the build if one appears in the tree. The roll belongs in the private data repository
+(`air-quality-forecast-data`), which keeps the history of these readings.
 
-- The store appends to the highest-numbered file while it is under 45,000 bytes, and starts the next
-  index when that file is full, so a full pass can open a new file at any hour.
-- The ceiling sits below the 50,001-character limit of the editing path, so a file never reaches it.
-- The names were changed on 24 December 2026 from date-style names that drifted ahead of their
-  contents. The rows were not touched: `001` was `station_log-2026-12.csv` and the rest follow in
-  order of each file's first `observed_at`. `001` is the earliest history and is over the ceiling,
-  so it is never appended to again.
-- Rows are never trimmed, rewritten or reordered.
-
-`data/station_latest.csv` is rebuilt from the log files each pass and is the only station file the
-page reads, so starting a new file never changes what the page shows.
+`data/station_latest.csv` stays, and stays the only station file the page reads. It holds one current
+reading per city, with the reading's own timestamp, the scale its publisher uses and a link back to
+their dashboard, and it is rebuilt in place each pass rather than appended to. So it shows what aqi.in
+publishes now; it is not a record of what they published. That is the whole of the rule here: the
+archive is not ours to redistribute, the current reading, credited and timestamped, is.

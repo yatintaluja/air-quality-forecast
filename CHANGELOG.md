@@ -10,12 +10,14 @@ release is tagged and this file is written as the work lands.
 
 ## Unreleased
 
-- The forecast runs itself on a server: `Dockerfile`, `compose.yaml` and `docker/` build an image that
-  carries Python, `curl` and a headless Chromium, schedules the day's job, and answers `/health` with
-  whether today's run happened. One command starts it: `docker compose up -d --build`. Every
-  machine-specific setting is an environment variable, and the publish step is off until
-  `PUBLISH=1` and a token are set. A run that fails backs the feed out and names the step it stopped
-  at, so a partial feed is never left behind.
+- The aqi.in station log roll is out of this repository. `data/station_log-NNN.csv`, the append-only
+  roll of every hourly station pass since 18 December 2026, was committed here by mistake: aqi.in's
+  terms do not allow redistributing an extracted archive of their readings, which is what
+  `docs/DATA.md` already said. The roll is gone, the hourly pass that wrote it is stopped,
+  `.gitignore` lists its names and CI fails the build if one reappears. `data/station_latest.csv` and
+  the station line on the page stay exactly as they were: one current reading per city, credited and
+  timestamped, is not an archive. History is not rewritten; the readings stay in this repository's
+  past. D20 in [docs/DECISIONS.md](docs/DECISIONS.md) has the reasoning and the residual.
 - `.github/workflows/container.yml` builds the image and runs a day inside it on every push and on a
   daily schedule, asserting the feed's date, its cities, the run's checks and the health endpoint. It
   records whether aqi.in answered the runner; when it refuses, the day runs from invented fixture

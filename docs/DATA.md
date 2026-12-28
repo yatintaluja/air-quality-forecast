@@ -57,6 +57,13 @@ If you reuse the dataset, keep these statements with it.
   came from). aqi.in's terms do not allow redistributing an extracted archive, so it was removed from
   this repository. The legacy builders (`build_dataset.py`, `build_season_dataset.py`) rebuild it on
   your own machine, where the fetch happens under your acceptance of their terms.
+- **The aqi.in station log roll** (`data/station_log-NNN.csv`). It was an append-only archive of every
+  hourly station pass, in this repository from 18 to 28 December 2026, and it was removed for the reason
+  above. `data/station_latest.csv` stays: one current reading per city, with its own timestamp, the scale
+  its publisher uses and a link to their dashboard, rebuilt in place rather than appended to. A current
+  reading shown with attribution is not an extracted archive, which is what the terms name. `.gitignore`
+  and a CI check keep the roll out of this tree.
+
 - **WAQI station readings.** WAQI's terms forbid redistributing their data as cached or archived data
   and forbid use in paid applications. Nothing from WAQI is stored here; the live page asks for a
   token and reads the API directly, which is why the token file is gitignored.

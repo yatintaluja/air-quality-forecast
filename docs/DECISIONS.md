@@ -236,3 +236,21 @@ the state plus a changelog that explains how it got there.
 **Steps.** [PUBLISHING.md](PUBLISHING.md) is the checklist: the audit that has to pass first, and the
 order that matters, including renaming this repository so the public one can take the name every link
 in the tree already uses.
+
+### D20 - The station log roll is not shipped; the current reading is (2026-12-28)
+
+**Decision.** `data/station_log-NNN.csv`, the append-only roll of every aqi.in station pass, was removed
+from this repository on 28 December 2026, and the hourly pass that wrote it was stopped.
+`data/station_latest.csv` stays, and the page keeps reading it and showing one current reading per city
+with its timestamp, its scale and a link back to aqi.in. `.gitignore` and a CI check keep the roll out.
+
+**Why.** D5 and [DATA.md](DATA.md) say aqi.in's terms do not allow redistributing an extracted archive.
+The roll is that archive: 7,060 readings across 23 files, an hourly history of their pages. A single
+current reading per city, credited and timestamped, is not an archive, and it is the thing the page was
+built to show at his ask on 18 December 2026. Removing both would have been more than the rule requires
+and would have deleted a feature for no licence reason.
+
+**Known residual.** Committing the snapshot each pass still puts a snapshot into this repository's
+history every hour, so the past accumulates into something archive-shaped even though the file itself is
+not an archive. Fixing that properly means serving the reading outside git, such as a Pages Function
+with a KV store; that is its own piece of work and not this change.
