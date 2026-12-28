@@ -236,3 +236,20 @@ the state plus a changelog that explains how it got there.
 **Steps.** [PUBLISHING.md](PUBLISHING.md) is the checklist: the audit that has to pass first, and the
 order that matters, including renaming this repository so the public one can take the name every link
 in the tree already uses.
+
+### D20 - The station snapshot is not shipped, and the page does not read one (2026-12-28)
+
+**Decision.** `data/station_latest.csv` and the `data/station_log-NNN.csv` roll were removed from this
+repository on 28 December 2026, the hourly pass that wrote them was stopped, and the page no longer
+reads a station file. `.gitignore` and a CI check keep the names out.
+
+**Why.** D5 says station readings are not redistributed and D18 says a claim about what ships has to be
+checkable. `docs/DATA.md` states that aqi.in's terms do not allow redistributing an extracted archive,
+and an hourly snapshot plus its append-only roll is exactly that. The files arrived on 18 December 2026
+to put a station number beside the model number on the site, which was a good thing to want done
+against the wrong terms.
+
+**What a reader loses.** The station number beside the forecast. Where a station network publishes its
+own reading under its own licence, the page still asks it live and shows it; nothing of aqi.in's is
+cached or archived here. History is unchanged: the readings stay in this repository's past, and the
+private data repository keeps the record.
