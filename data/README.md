@@ -1,16 +1,16 @@
 # data/
 
-## Station readings are not stored here
+## The station log roll is not stored here
 
-`data/station_latest.csv` and the `data/station_log-NNN.csv` roll were in this directory from 18 to
-28 December 2026: an hourly snapshot of 35 cities' aqi.in readings, rebuilt each pass from an
-append-only roll of every pass before it. They were removed on 28 December 2026. aqi.in's terms do not
-allow redistributing an extracted archive of their readings, which is what `docs/DATA.md` already said
-and what D5 in `docs/DECISIONS.md` says about the earlier dataset. The pass that wrote them is stopped,
-`.gitignore` lists the names so a stray run cannot commit one, and a CI check fails the build if either
-name appears in the tree.
+`data/station_log-NNN.csv` was an append-only roll of every aqi.in station pass, in this directory from
+18 to 28 December 2026. It was removed on 28 December 2026: aqi.in's terms do not allow redistributing
+an extracted archive of their readings, which is what `docs/DATA.md` already said and what D5 in
+`docs/DECISIONS.md` says about the earlier dataset. `.gitignore` lists the roll's names and a CI check
+fails the build if one appears in the tree. The roll belongs in the private data repository
+(`air-quality-forecast-data`), which keeps the history of these readings.
 
-The readings themselves belong in the private data repository (`air-quality-forecast-data`), not in
-this public one. The page does not read a station file: where a station network publishes its own
-reading under its own licence, the page asks that network live and shows the number with its owner and
-its scale.
+`data/station_latest.csv` stays, and stays the only station file the page reads. It holds one current
+reading per city, with the reading's own timestamp, the scale its publisher uses and a link back to
+their dashboard, and it is rebuilt in place each pass rather than appended to. So it shows what aqi.in
+publishes now; it is not a record of what they published. That is the whole of the rule here: the
+archive is not ours to redistribute, the current reading, credited and timestamped, is.
