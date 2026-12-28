@@ -10,8 +10,9 @@ data/firms_*_7d.csv
 data/validation_log.csv
 # aqi.in dashboard reads: an extract of their pages, so not redistributed
 inputs/
-# aqi.in station readings: an extracted archive of their pages, so never redistributed
-data/station_latest.csv
+# aqi.in station log rolls: an extracted archive of their pages, so never redistributed.
+# data/station_latest.csv is deliberately not listed: one current reading per city, credited and
+# timestamped, is not an archive (docs/DECISIONS.md, D20).
 data/station_log-*.csv
 data/v4_log.csv
 data/iqair_log.csv
