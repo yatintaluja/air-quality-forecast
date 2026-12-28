@@ -57,6 +57,12 @@ If you reuse the dataset, keep these statements with it.
   came from). aqi.in's terms do not allow redistributing an extracted archive, so it was removed from
   this repository. The legacy builders (`build_dataset.py`, `build_season_dataset.py`) rebuild it on
   your own machine, where the fetch happens under your acceptance of their terms.
+- **The live aqi.in station snapshot** (`data/station_latest.csv`, and the `data/station_log-NNN.csv`
+  roll behind it). It was in this repository from 18 to 28 December 2026 and was removed for the reason
+  above: an extracted archive of aqi.in's readings is not ours to redistribute, and this page already
+  said so. The site no longer reads a station file. The readings are kept in the private data
+  repository, and `.gitignore` and a CI check keep them out of this tree.
+
 - **WAQI station readings.** WAQI's terms forbid redistributing their data as cached or archived data
   and forbid use in paid applications. Nothing from WAQI is stored here; the live page asks for a
   token and reads the API directly, which is why the token file is gitignored.
