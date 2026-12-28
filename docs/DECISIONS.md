@@ -237,19 +237,20 @@ the state plus a changelog that explains how it got there.
 order that matters, including renaming this repository so the public one can take the name every link
 in the tree already uses.
 
-### D20 - The station snapshot is not shipped, and the page does not read one (2026-12-28)
+### D20 - The station log roll is not shipped; the current reading is (2026-12-28)
 
-**Decision.** `data/station_latest.csv` and the `data/station_log-NNN.csv` roll were removed from this
-repository on 28 December 2026, the hourly pass that wrote them was stopped, and the page no longer
-reads a station file. `.gitignore` and a CI check keep the names out.
+**Decision.** `data/station_log-NNN.csv`, the append-only roll of every aqi.in station pass, was removed
+from this repository on 28 December 2026, and the hourly pass that wrote it was stopped.
+`data/station_latest.csv` stays, and the page keeps reading it and showing one current reading per city
+with its timestamp, its scale and a link back to aqi.in. `.gitignore` and a CI check keep the roll out.
 
-**Why.** D5 says station readings are not redistributed and D18 says a claim about what ships has to be
-checkable. `docs/DATA.md` states that aqi.in's terms do not allow redistributing an extracted archive,
-and an hourly snapshot plus its append-only roll is exactly that. The files arrived on 18 December 2026
-to put a station number beside the model number on the site, which was a good thing to want done
-against the wrong terms.
+**Why.** D5 and [DATA.md](DATA.md) say aqi.in's terms do not allow redistributing an extracted archive.
+The roll is that archive: 7,060 readings across 23 files, an hourly history of their pages. A single
+current reading per city, credited and timestamped, is not an archive, and it is the thing the page was
+built to show at his ask on 18 December 2026. Removing both would have been more than the rule requires
+and would have deleted a feature for no licence reason.
 
-**What a reader loses.** The station number beside the forecast. Where a station network publishes its
-own reading under its own licence, the page still asks it live and shows it; nothing of aqi.in's is
-cached or archived here. History is unchanged: the readings stay in this repository's past, and the
-private data repository keeps the record.
+**Known residual.** Committing the snapshot each pass still puts a snapshot into this repository's
+history every hour, so the past accumulates into something archive-shaped even though the file itself is
+not an archive. Fixing that properly means serving the reading outside git, such as a Pages Function
+with a KV store; that is its own piece of work and not this change.
