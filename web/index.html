@@ -284,7 +284,7 @@
 <header class="hero shell">
   <div class="herotop"><span class="themepick" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span></div>
   <h1>Air Quality Map</h1>
-  <p class="sub">Live air quality for any place, the worst cities right now in the country you pick, and a same-day forecast for every city on the map: a validated blend where one exists, CAMS elsewhere and labelled as such. Readings are the CAMS model via Open-Meteo; a station reading sits beside it with its own scale and its own time.</p>
+  <p class="sub">Live air quality for any place, the worst cities right now in the country you pick, and a same-day forecast for every city on the map: a validated blend where one exists, CAMS elsewhere and labelled as such. Readings are the CAMS model via Open-Meteo; a station network's own reading, where one is connected, is shown on its own scale with its own time.</p>
   <div class="herobar">
     <span class="freshness" id="freshness"><span class="dot" aria-hidden="true"></span><span id="freshness-text">Loading readings</span></span>
     <a href="how-it-works.html">How the forecast works</a>
@@ -351,7 +351,6 @@
           <div id="now-band" class="small muted">Pick a place to start</div>
           <div class="place" id="now-place">Search, tap the map, or pick a city above</div>
           <div class="asof" id="now-asof"></div>
-          <div class="asof" id="now-station" hidden></div>
           <div class="meaning" id="meaning"></div>
         </div>
       </div>
@@ -447,9 +446,9 @@ function parseCsv(text) {
   return rows;
 }
 // Pages serves everything under data/ with cache-control max-age=14400, so an edge copy can be
-// hours old even when the file in the repository is current: the page then shows a previous
-// pass's station reading beside today's forecast. Each page load asks for a different URL, the
-// same trick the blend and CAMS feeds use with ?day=, so the data is always the served file.
+// hours old even when the file in the repository is current: the page then shows an older forecast
+// than the one the repository holds. Each page load asks for a different URL, the same trick the
+// blend and CAMS feeds use with ?day=, so the data is always the served file.
 const CSV_BUST = Date.now();
 async function loadCsv(name, minCols) {
   for (const base of ['data/', '../data/', '/data/']) {
@@ -463,7 +462,7 @@ async function loadCsv(name, minCols) {
   return null;
 }
 
-let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map(), STATION = new Map(), CAMS = new Map();
+let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map(), CAMS = new Map();
 let ranked = new Map();
 let current = null;
 let lastName = '', lastAQ = null, lastWX = null, lastAqi = null, lastPlace = null;
@@ -1094,7 +1093,6 @@ function renderNow(name, place, aq, wx) {
   const meaningEl = $('meaning');
   if (meaningEl) meaningEl.textContent = b.meaning || '';
   $('now-asof').textContent = 'CAMS model · ' + (cur.time ? cur.time.slice(11, 16) + ' local' : 'no timestamp');
-  renderStationLine(name);
 
   const times = (aq.hourly && aq.hourly.time) || [], vals = (aq.hourly && aq.hourly.us_aqi) || [];
   const key = (cur.time || '').slice(0, 13);
@@ -1174,9 +1172,7 @@ function renderNow(name, place, aq, wx) {
   html += '<p class="small muted" style="margin:12px 0 0">Actual is the CAMS daily high for that day, and so is any number in the forecast column marked CAMS: those days have no forecast from this project yet, and that number is the CAMS model\u2019s own scale, not the blend\u2019s. A number marked blend is this project\u2019s forecast for that day; for a past day it is the number on record before that day began, and where there is none the cell says not on record. Station networks usually read higher in Indian cities.</p>';
   const rec = PLACES.find(c => c.city === name);
   if (rec){
-    const st = STATION.get(normCity(name));
-    const href = (st && st.url) ? st.url : 'https://www.aqi.in/dashboard/india';
-    html += `<p class="small" style="margin:6px 0 0"><a href="${esc(href)}" target="_blank" rel="noopener">Open this city on aqi.in</a> <span class="muted">the station number above is theirs</span></p>`;
+    html += `<p class="small" style="margin:6px 0 0"><a href="https://www.aqi.in/dashboard/india" target="_blank" rel="noopener">Open this city on aqi.in</a></p>`;
   }
   $('now-body').innerHTML = html;
   lastName = name; lastAQ = aq; lastWX = wx; lastAqi = aqi;
@@ -1551,7 +1547,6 @@ async function loadForecast(){
   }
   loadForecastRows(rows);
   try { await loadForecastLog(); } catch (e) { FLOG = new Map(); }
-  try { await loadStations(); } catch (e) { STATION = new Map(); }
 }
 function loadForecastRows(rows){
   FORECAST = new Map();
@@ -1643,33 +1638,6 @@ function camsFor(name){
 function staleCamsDate(){
   return (CAMS_DATE && CAMS_DATE !== todayIST()) ? CAMS_DATE : '';
 }
-async function loadStations(){
-  STATION = new Map();
-  const rows = await loadCsv('station_latest.csv', 4);
-  if (!rows || rows.length < 2) return;
-  const head = rows[0].map(function(h){ return String(h).trim().toLowerCase(); });
-  const at = function(){
-    for (let i = 0; i < arguments.length; i++){
-      const j = head.indexOf(arguments[i]);
-      if (j >= 0) return j;
-    }
-    return -1;
-  };
-  const iC = at('city'), iA = at('aqi'), iO = at('observed_at'), iS = at('source'), iSc = at('scale'), iU = at('dashboard_url');
-  if (iC < 0 || iA < 0 || iO < 0) return;
-  rows.slice(1).forEach(function(r){
-    const k = normCity(r[iC]);
-    const v = +r[iA];
-    if (!k || !isFinite(v) || v <= 0) return;
-    STATION.set(k, {
-      aqi: Math.round(v),
-      observed: String(r[iO] || '').trim(),
-      source: iS >= 0 ? String(r[iS] || '').trim() : 'aqi.in',
-      scale: iSc >= 0 ? String(r[iSc] || '').trim() : '',
-      url: iU >= 0 ? String(r[iU] || '').trim() : ''
-    });
-  });
-}
 async function loadForecastLog(){
   FLOG = new Map();
   const rows = await loadCsv('forecast_log.csv', 4);
@@ -1741,26 +1709,7 @@ async function loadModel() {
   try { await loadForecast(); } catch (e) { FORECAST = new Map(); FEED_DATE = ''; }
   try { await loadCams(); } catch (e) { CAMS = new Map(); CAMS_DATE = ''; }
   renderModel(current ? current.name : null);
-  if (lastName) { renderNext24(lastPlace, lastAQ, lastName); renderStationLine(lastName); }
-}
-function renderStationLine(name){
-  const stEl = $('now-station');
-  if (!stEl) return;
-  const st = name ? STATION.get(normCity(name)) : null;
-  if (st && st.aqi){
-    const hm = (st.observed || '').slice(11, 16);
-    let age = '';
-    const t0 = Date.parse(st.observed);
-    if (isFinite(t0)){
-      const h = Math.floor((Date.now() - t0) / 36e5);
-      if (h >= 3) age = ' · ' + h + ' h old';
-    }
-    stEl.textContent = 'Station ' + st.aqi + ' · ' + st.source + (hm ? ', ' + hm + ' IST' : '') + age
-      + (st.scale ? ' · their ' + st.scale + ' scale' : '');
-  } else {
-    stEl.textContent = 'No station reading for this city on the page yet.';
-  }
-  stEl.hidden = false;
+  if (lastName) { renderNext24(lastPlace, lastAQ, lastName); }
 }
 function renderModel(name){
   const host = $('model-body');
@@ -1801,7 +1750,7 @@ function renderModel(name){
     html += `<table class="kv"><tr><td>Source</td><td>CAMS global model via Open-Meteo</td></tr>`
       + (c.sameAsYesterday != null ? `<tr><td>Same as yesterday</td><td>${c.sameAsYesterday}</td></tr>` : '')
       + `</table>`;
-    html += `<p class="small muted" style="margin:8px 0 0">No validated blend covers this city yet, so this is the CAMS global model\u2019s own forecast for the day: a model-grid number, not a station reading. It runs below Indian stations, so do not read it against the station number beside it.</p>`;
+    html += `<p class="small muted" style="margin:8px 0 0">No validated blend covers this city yet, so this is the CAMS global model\u2019s own forecast for the day: a model-grid number, not a station reading. It runs below Indian stations, so do not read it against a station's own reading.</p>`;
   } else if (staleFeedDate()){
     html += '<p class="ans" style="font-size:1.02rem;font-weight:650;margin:0 0 .6rem">The forecast for today has not been published yet.</p>';
     html += `<p style="margin:6px 0 0">The last one published was for ${esc(niceDate(staleFeedDate()))}. Rather than show yesterday’s number as today’s, there is no forecast here until today’s is out. The reading above is the CAMS grid for this point.</p>`;
