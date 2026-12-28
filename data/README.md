@@ -1,19 +1,16 @@
 # data/
 
-## Station log
+## Station readings are not stored here
 
-Roll-numbered files: `data/station_log-NNN.csv`, append-only, never reordered. The number is a roll
-index, not a date. It says nothing about what is inside a file, and every row's `observed_at` is the
-truth about when the reading was taken.
+`data/station_latest.csv` and the `data/station_log-NNN.csv` roll were in this directory from 18 to
+28 December 2026: an hourly snapshot of 35 cities' aqi.in readings, rebuilt each pass from an
+append-only roll of every pass before it. They were removed on 28 December 2026. aqi.in's terms do not
+allow redistributing an extracted archive of their readings, which is what `docs/DATA.md` already said
+and what D5 in `docs/DECISIONS.md` says about the earlier dataset. The pass that wrote them is stopped,
+`.gitignore` lists the names so a stray run cannot commit one, and a CI check fails the build if either
+name appears in the tree.
 
-- The store appends to the highest-numbered file while it is under 45,000 bytes, and starts the next
-  index when that file is full, so a full pass can open a new file at any hour.
-- The ceiling sits below the 50,001-character limit of the editing path, so a file never reaches it.
-- The names were changed on 24 December 2026 from date-style names that drifted ahead of their
-  contents. The rows were not touched: `001` was `station_log-2026-12.csv` and the rest follow in
-  order of each file's first `observed_at`. `001` is the earliest history and is over the ceiling,
-  so it is never appended to again.
-- Rows are never trimmed, rewritten or reordered.
-
-`data/station_latest.csv` is rebuilt from the log files each pass and is the only station file the
-page reads, so starting a new file never changes what the page shows.
+The readings themselves belong in the private data repository (`air-quality-forecast-data`), not in
+this public one. The page does not read a station file: where a station network publishes its own
+reading under its own licence, the page asks that network live and shows the number with its owner and
+its scale.
