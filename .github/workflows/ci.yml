@@ -64,6 +64,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: No redistributed station readings
+        # aqi.in's terms do not allow redistributing an extracted archive of their readings, and
+        # docs/DATA.md says so. An hourly pass once committed them here by mistake; this check makes
+        # a repeat fail the build instead of landing on main.
+        run: |
+          found=$(ls data/station_latest.csv data/station_log-*.csv 2>/dev/null || true)
+          if [ -n "$found" ]; then
+            echo "station readings must not be committed to this repository:"
+            echo "$found"
+            exit 1
+          fi
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
