@@ -10,6 +10,14 @@ release is tagged and this file is written as the work lands.
 
 ## Unreleased
 
+- The aqi.in station readings are out of this repository. `data/station_latest.csv` and the
+  `data/station_log-NNN.csv` roll that put a station number beside the forecast on the page were
+  committed here by mistake from 18 December 2026: aqi.in's terms do not allow redistributing an
+  extracted archive of their readings, which is what `docs/DATA.md` already said. The files are gone,
+  the hourly pass that wrote them is stopped, `.gitignore` lists the names and CI fails the build if one
+  reappears, and the page no longer reads a station file. History is not rewritten: the readings stay in
+  this repository's past, and the private data repository keeps the record. D20 in
+  [docs/DECISIONS.md](docs/DECISIONS.md) has the reasoning.
 - The forecast runs itself on a server: `Dockerfile`, `compose.yaml` and `docker/` build an image that
   carries Python, `curl` and a headless Chromium, schedules the day's job, and answers `/health` with
   whether today's run happened. One command starts it: `docker compose up -d --build`. Every
