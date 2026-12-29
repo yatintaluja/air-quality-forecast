@@ -87,3 +87,10 @@ target_date,city,forecast,model,generated_at
 2026-12-28,greater-noida,410,v4 NCR ridge,2026-12-28T06:28:18+05:30
 2026-12-28,ghaziabad,405,v4 NCR ridge,2026-12-28T06:28:18+05:30
 2026-12-28,faridabad,391,v4 0.9k+0.1ue,2026-12-28T06:28:18+05:30
+2026-12-29,panipat,159,v4 panipat 0.8k+0.2ue+0.2mom,2026-12-29T06:24:47+05:30
+2026-12-29,delhi,207,v4 NCR ridge,2026-12-29T06:24:47+05:30
+2026-12-29,gurgaon,191,v4 0.9k+0.1ue,2026-12-29T06:24:47+05:30
+2026-12-29,noida,217,v4 NCR ridge,2026-12-29T06:24:47+05:30
+2026-12-29,greater-noida,235,v4 NCR ridge,2026-12-29T06:24:47+05:30
+2026-12-29,ghaziabad,221,v4 NCR ridge,2026-12-29T06:24:47+05:30
+2026-12-29,faridabad,202,v4 0.9k+0.1ue,2026-12-29T06:24:47+05:30
