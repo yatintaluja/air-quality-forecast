@@ -1,0 +1,2 @@
+city,window_start,window_end,days,mae,bias,basis,generated
+karnal,2026-12-20,2026-12-27,8,67.9,-0.8,mean absolute error against each day's own observed mean (hourly aqi.in readings),2026-12-30

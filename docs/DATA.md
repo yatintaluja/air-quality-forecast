@@ -13,6 +13,7 @@ applies, and what is not in the repository at all.
 | `data/per_city_model.csv`, `data/models/*.json` | The legacy region-specific AQI model's assignments and weights | this project | MIT |
 | `data/sample/dataset_sample.csv` | 24 **synthetic** rows in the legacy dataset schema, for the legacy tests | invented numbers | none needed |
 | `data/waqi-config.example.js` | Placeholder for an optional WAQI token | this project | MIT |
+| `data/recent_error.csv` | Recent-window error for the live Karnal blend: the eight days to 27 December 2026, scored against each day's own observed mean. The window is short by design and is meant to be re-measured every morning, so the page can show how the blend is doing now beside its season score | this project, computed from aqi.in hourly readings | MIT |
 
 The validation dataset is not shipped (see below). If you rebuild it yourself, these are the terms
 that attach to what you pull: the US rows are EPA AQS, public domain; the CAMS column is CC BY 4.0;

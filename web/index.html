@@ -463,7 +463,7 @@ async function loadCsv(name, minCols) {
   return null;
 }
 
-let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map(), STATION = new Map(), CAMS = new Map();
+let PLACES = [], COUNTRIES = [], PER_CITY = [], CITY_INDEX = new Map(), FORECAST = new Map(), FLOG = new Map(), STATION = new Map(), CAMS = new Map(), RECENT = new Map();
 let ranked = new Map();
 let current = null;
 let lastName = '', lastAQ = null, lastWX = null, lastAqi = null, lastPlace = null;
@@ -1737,6 +1737,21 @@ function shortModel(m) {
 async function loadModel() {
   const rows = await loadCsv('per_city_model.csv', 7);
   PER_CITY = rows ? rows.slice(1).map(r => ({ city: r[0], role: r[1], model: r[2], mae: r[4], persistence: r[5], beats: r[6], notes: r[7] || '' })).filter(c => c.city) : [];
+  // A recent window, kept separate from the season score: the season figure answers "how has this
+  // blend done across the stubble seasons", the window answers "how is it doing now". Both are shown,
+  // each labelled for what it covers, because one number cannot honestly serve both questions.
+  RECENT = new Map();
+  const recent = await loadCsv('recent_error.csv', 6);
+  if (recent){
+    recent.slice(1).forEach(function(r){
+      const k = normCity(r[0]);
+      const mae = +r[4];
+      if (k && isFinite(mae)) RECENT.set(k, {
+        from: String(r[1] || '').trim(), to: String(r[2] || '').trim(), days: +r[3] || 0,
+        mae: mae, bias: String(r[5] || '').trim() === '' ? null : +r[5], basis: String(r[6] || '').trim()
+      });
+    });
+  }
   CITY_INDEX = cityIndex();
   try { await loadForecast(); } catch (e) { FORECAST = new Map(); FEED_DATE = ''; }
   try { await loadCams(); } catch (e) { CAMS = new Map(); CAMS_DATE = ''; }
@@ -1786,6 +1801,10 @@ function renderModel(name){
       html += `<p class="small muted" style="margin:8px 0 0">Scored over the stubble seasons, its season error is ${sel.mae} points`
         + (sameAsBase ? ', the same as \u201csame as yesterday\u201d by definition' : `, against ${sel.persistence} for \u201csame as yesterday\u201d`)
         + ` (lower is better).</p>`;
+      const rec = RECENT.get(normCity(row.city));
+      if (rec && rec.days >= 5 && isFinite(rec.mae)){
+        html += `<p class="small muted" style="margin:6px 0 0">Over the ${rec.days} days to ${esc(niceDate(rec.to))}, scored against each day's own observed mean rather than one morning reading, its error was ${Math.round(rec.mae)} points. The figure above covers the stubble seasons; this one covers a single December window, and they describe different conditions.</p>`;
+      }
     } else {
       html += `<p class="small muted" style="margin:8px 0 0">This blend has not been scored since ${esc(LAST_UNSCORED)}, so no error figure is shown as current.</p>`;
     }
