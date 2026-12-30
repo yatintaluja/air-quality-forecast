@@ -67,8 +67,10 @@ If you reuse the dataset, keep these statements with it.
 - **WAQI station readings.** WAQI's terms forbid redistributing their data as cached or archived data
   and forbid use in paid applications. Nothing from WAQI is stored here; the live page asks for a
   token and reads the API directly, which is why the token file is gitignored.
-- **Run logs** (`validation_log.csv`, `v4_log.csv`, `iqair_log.csv`) and rebuilt datasets
-  (`data/dataset_*.csv`): all gitignored. They are runtime output and belong to whoever ran the job.
+- **Run logs** (`validation_log.csv`, `v4_log.csv`, `iqair_log.csv`, `guard_log.csv`) and rebuilt
+  datasets (`data/dataset_*.csv`): all gitignored. They are runtime output and belong to whoever ran
+  the job. `guard_log.csv` is written by `scripts/guard_log.py` so the Karnal guard's firing rate and
+  its accuracy per firing can be measured over weeks instead of argued from a fortnight.
 
 ## If a maintainer cannot confirm the basis for a series
 
