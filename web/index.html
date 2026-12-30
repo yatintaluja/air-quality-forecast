@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Air Quality Map</title>
-<meta name="description" content="Live air quality for any place, the worst cities right now, and a same-day forecast for every city on the map.">
+<meta name="description" content="Should you go out today? Live PM2.5 and US AQI for any place, 35 cities on the CAMS map feed, and a validated same-day forecast blend for 8 of them. The rest is labelled CAMS.">
 <meta name="color-scheme" content="light dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Air Quality Map">
-<meta property="og:description" content="Live air quality for any place, the worst cities right now, and a same-day forecast for every city on the map.">
+<meta property="og:description" content="Should you go out today? Live PM2.5 and US AQI for any place, 35 cities on the CAMS map feed, and a validated same-day forecast blend for 8 of them. The rest is labelled CAMS.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='13' fill='%23e8761f'/%3E%3C/svg%3E">
-<meta name="theme-color" content="#f1ebdd">
+<meta name="theme-color" content="#f7f0df">
 <script>
 (function(){try{
   var p=localStorage.getItem('aqi-theme')||'auto';
@@ -18,28 +18,28 @@
   var r=document.documentElement;
   r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
   r.style.colorScheme=dark?'dark':'light';
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f1ebdd');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f7f0df');
 }catch(e){}})();
 </script>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
   :root{
-    --paper:#f1ebdd; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
-    --forest:#193b2e; --cream:#fff9e9; --rust:#853b24; --line:#cfc5ad; --ochre:#eec27e;
-    --good:#2f6b46; --moderate:#8a6b1f; --usg:#a8562a; --bad:#8f3220; --verybad:#5f2a45; --haz:#3a1f24;
-    --b-good-t:#2f6b46; --b-moderate-t:#8a6b1f; --b-usg-t:#a8562a; --b-bad-t:#8f3220; --b-verybad-t:#5f2a45; --b-haz-t:#3a1f24;
+    --paper:#f7f0df; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
+    --forest:#0f3d3a; --cream:#fff9e9; --rust:#a34d28; --line:#d8c9a8; --ochre:#f2c66d;
+    --good:#1b7a4d; --moderate:#96690f; --usg:#c05a1e; --bad:#b42318; --verybad:#7a2e5a; --haz:#4a1f2b;
+    --b-good-t:#1b7a4d; --b-moderate-t:#96690f; --b-usg-t:#c05a1e; --b-bad-t:#b42318; --b-verybad-t:#7a2e5a; --b-haz-t:#4a1f2b;
     --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --shadow:3px 4px 0 #b29a6f28;
     --wrap:72rem;
-    --panel:#193b2e; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
-    --accent:#193b2e; --accent-strong:#193b2e; --accent-ink:#fff9e9;
+    --panel:#0f3d3a; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
+    --accent:#0f3d3a; --accent-strong:#0f3d3a; --accent-ink:#fff9e9;
     --tint:#f6f0df; --rules:#8b795c12; --mapbg:#e7e3d6; --chip-edge:#0000002e;
   }
   [data-theme="dark"]{
     --paper:#12160f; --card:#1b2119; --ink:#e9e3d3; --muted:#a6b09d; --line:#3a4433;
-    --forest:#1c2b21; --cream:#fff9e9; --rust:#d78f68; --ochre:#eec27e;
-    --panel:#1c2b21; --panel-ink:#eae4d4; --panel-line:#ffffff2b; --panel-shadow:#00000055;
+    --forest:#12302c; --cream:#fff9e9; --rust:#d78f68; --ochre:#f2c66d;
+    --panel:#12302c; --panel-ink:#eae4d4; --panel-line:#ffffff2b; --panel-shadow:#00000055;
     --accent:#a9c9a1; --accent-strong:#cfe3c6; --accent-ink:#14200f;
     --tint:#232b20; --rules:#ffffff09; --mapbg:#1a2018; --chip-edge:#ffffff38;
     --b-good-t:#8ed3a6; --b-moderate-t:#e2bd68; --b-usg-t:#f2a578; --b-bad-t:#f18f78; --b-verybad-t:#dda6c7; --b-haz-t:#c6a5ac;
@@ -266,7 +266,48 @@
     .chips{grid-template-columns:1fr 1fr}
     .lower{grid-template-columns:repeat(3,minmax(0,1fr))}
   }
-  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+  /* operator's notebook hero: claim first, proof beside it, air you can see */
+  .hero-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:1.4rem;align-items:center}
+  .eyebrow{font-size:.78rem;font-weight:750;letter-spacing:.16em;text-transform:uppercase;color:var(--ochre);margin:0 0 .55rem}
+  header.hero .claim{font-size:clamp(1.35rem,3.4vw,1.9rem);line-height:1.18;font-weight:700;letter-spacing:-.02em;margin-top:.8rem;max-width:24ch}
+  header.hero .claim em{font-style:normal;color:var(--ochre)}
+  .proofgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;margin-top:1.15rem}
+  .proof{border:1px solid var(--panel-line);border-radius:4px;padding:.65rem .75rem;background:#fff9e90d}
+  .proof b{display:block;font-size:1.7rem;line-height:1;font-weight:800;color:var(--ochre);font-variant-numeric:tabular-nums}
+  .proof b span{display:inline;font-size:inherit;color:inherit;opacity:1;margin:0}
+  .proof>span{display:block;margin-top:.35rem;font-size:.82rem;line-height:1.4;color:var(--panel-ink);opacity:.94}
+  .notebook{margin-top:.9rem;font-size:.92rem;line-height:1.55;color:var(--panel-ink);opacity:.94;max-width:62ch}
+  .notebook b{color:var(--ochre);font-weight:750}
+  .airart{border:1px solid var(--panel-line);border-radius:6px;background:linear-gradient(180deg,#fdf6e3 0%,#f7ead0 58%,#efdcba 100%);padding:.8rem .8rem .65rem;box-shadow:6px 7px 0 #00000030}
+  [data-theme="dark"] .airart{background:linear-gradient(180deg,#1d2b26 0%,#24352c 58%,#2b3a2e 100%)}
+  .airart svg{display:block;width:100%;height:auto}
+  .airart figcaption{margin-top:.55rem;font-size:.85rem;line-height:1.45;color:#33413a}
+  [data-theme="dark"] .airart figcaption{color:#e9e3d3}
+  .airart figcaption b{font-variant-numeric:tabular-nums}
+  .haze{transition:opacity 1.1s ease}
+  .needle{transform-origin:160px 150px;transition:transform 1.1s cubic-bezier(.22,1,.36,1)}
+  .breath{transform-origin:center;animation:breathe 5.5s ease-in-out infinite}
+  .breath2{animation-delay:-2.7s}
+  @keyframes breathe{0%,100%{transform:scale(1);opacity:.5}50%{transform:scale(1.18);opacity:.85}}
+  .drift{animation:drift 11s ease-in-out infinite alternate}
+  .drift2{animation-duration:15s;animation-delay:-6s}
+  @keyframes drift{from{transform:translateX(-7px)}to{transform:translateX(9px)}}
+  .sunpulse{transform-origin:262px 44px;animation:sunpulse 7s ease-in-out infinite}
+  @keyframes sunpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @media (max-width:56rem){.hero-grid{grid-template-columns:1fr}.airart{max-width:34rem}}
+  @media (max-width:39.99rem){.proofgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem}.proof{padding:.55rem}.proof b{font-size:1.35rem}.proof span{font-size:.74rem}}
+  /* scroll reveal + hover lift (JS adds .reveal, so no-JS stays fully visible) */
+  .reveal{opacity:0;transform:translateY(12px);transition:opacity .55s ease,transform .55s ease}
+  .reveal.in{opacity:1;transform:none}
+  .card,.worst,.qa,.chipcard{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+  @media (hover:hover){
+    .card:hover,.worst:hover,.qa:hover{transform:translateY(-3px);box-shadow:5px 7px 0 var(--panel-shadow)}
+    .chipcard:hover{transform:translateY(-2px)}
+    .herobar a{transition:transform .2s ease,background .2s ease}
+    .herobar a:hover{transform:translateY(-2px)}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -283,12 +324,70 @@
 
 <header class="hero shell">
   <div class="herotop"><span class="themepick" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span></div>
-  <h1>Air Quality Map</h1>
-  <p class="sub">Live air quality for any place, the worst cities right now in the country you pick, and a same-day forecast for every city on the map: a validated blend where one exists, CAMS elsewhere and labelled as such. Readings are the CAMS model via Open-Meteo; a station reading sits beside it with its own scale and its own time.</p>
-  <div class="herobar">
-    <span class="freshness" id="freshness"><span class="dot" aria-hidden="true"></span><span id="freshness-text">Loading readings</span></span>
-    <a href="how-it-works.html">How the forecast works</a>
-    <a href="what-we-tested.html">What we tested</a>
+  <div class="hero-grid">
+    <div>
+      <p class="eyebrow">Operator&rsquo;s notebook &middot; air, checked daily</p>
+      <h1>Air Quality Map</h1>
+      <p class="claim">Should you go out today? Start with the air <em>where you are</em>, not an average of everywhere.</p>
+      <p class="sub">Pick a place and see PM2.5 and US AQI now, what today is forecast to do, and how far off that forecast has been. Readings are the CAMS model via Open-Meteo; a station reading sits beside it with its own scale and its own time.</p>
+      <div class="proofgrid" aria-label="What this page covers, and what it does not">
+        <div class="proof"><b data-count="35">35</b><span>cities on the CAMS map feed, labelled as model scale</span></div>
+        <div class="proof"><b data-count="8">8</b><span>cities with a validated same-day forecast blend</span></div>
+        <div class="proof"><b><span data-count="24">24</span>h</b><span>of trailing air each blend starts from, plus what blows in</span></div>
+      </div>
+      <p class="notebook"><b>Known:</b> yesterday&rsquo;s air and the air upwind. <b>Assumed:</b> today rhymes with it. <b>Checked:</b> against &ldquo;same as yesterday&rdquo;, season by season, and the error is shown beside the forecast. Everywhere without a blend is labelled CAMS, not dressed up as ours.</p>
+      <div class="herobar">
+        <span class="freshness" id="freshness"><span class="dot" aria-hidden="true"></span><span id="freshness-text">Loading readings</span></span>
+        <a href="#check">Check your air</a>
+        <a href="how-it-works.html">How the forecast works</a>
+        <a href="what-we-tested.html">What we tested</a>
+      </div>
+    </div>
+    <figure class="airart" aria-labelledby="hero-gauge-caption">
+      <svg viewBox="0 0 320 196" role="img" aria-label="A city skyline under layered haze, with a gauge from Good to Hazardous. The needle and the haze move to the selected place's reading.">
+        <circle class="sunpulse" cx="262" cy="44" r="21" fill="#e9a13b"/>
+        <circle class="sunpulse" cx="262" cy="44" r="30" fill="none" stroke="#e9a13b" stroke-opacity=".45" stroke-width="2"/>
+        <g class="drift"><ellipse cx="70" cy="42" rx="46" ry="10" fill="#8fae94" fill-opacity=".55"/></g>
+        <g class="drift drift2"><ellipse cx="205" cy="30" rx="58" ry="9" fill="#8fae94" fill-opacity=".4"/></g>
+        <g fill="#5d7d68">
+          <rect x="8" y="112" width="30" height="42"/><rect x="44" y="102" width="24" height="52"/>
+          <rect x="238" y="106" width="26" height="48"/><rect x="270" y="116" width="34" height="38"/>
+        </g>
+        <g fill="#0f3d3a">
+          <rect x="74" y="96" width="34" height="58"/><rect x="114" y="110" width="26" height="44"/>
+          <rect x="186" y="100" width="32" height="54"/><rect x="146" y="118" width="34" height="36"/>
+        </g>
+        <g fill="#f2c66d">
+          <rect x="82" y="80" width="6" height="8"/><rect x="94" y="96" width="6" height="8"/><rect x="82" y="112" width="6" height="8"/>
+          <rect x="194" y="88" width="6" height="8"/><rect x="206" y="104" width="6" height="8"/><rect x="120" y="102" width="6" height="8"/>
+          <rect x="50" y="92" width="5" height="7"/><rect x="246" y="98" width="5" height="7"/>
+        </g>
+        <g id="hero-haze" class="haze" opacity=".38">
+          <rect x="0" y="58" width="320" height="20" fill="#c9972f" fill-opacity=".34"/>
+          <rect x="0" y="82" width="320" height="24" fill="#b45a32" fill-opacity=".30"/>
+          <rect x="0" y="110" width="320" height="28" fill="#7a2e5a" fill-opacity=".26"/>
+          <circle class="breath" cx="96" cy="96" r="17" fill="#f7f0df" fill-opacity=".5"/>
+          <circle class="breath breath2" cx="222" cy="112" r="21" fill="#f7f0df" fill-opacity=".45"/>
+          <circle class="breath" cx="160" cy="84" r="12" fill="#f7f0df" fill-opacity=".5"/>
+        </g>
+        <rect x="0" y="152" width="320" height="4" fill="#0f3d3a"/>
+        <g font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">
+          <path d="M84 150 A76 76 0 0 1 114 88" fill="none" stroke="#1b7a4d" stroke-width="10"/>
+          <path d="M118 85 A76 76 0 0 1 158 74" fill="none" stroke="#96690f" stroke-width="10"/>
+          <path d="M162 74 A76 76 0 0 1 202 85" fill="none" stroke="#c05a1e" stroke-width="10"/>
+          <path d="M206 88 A76 76 0 0 1 236 150" fill="none" stroke="#b42318" stroke-width="10"/>
+          <text x="52" y="142" fill="#145c39" stroke="#fdf6e3" stroke-width="3" paint-order="stroke">Good</text>
+          <text x="128" y="64" fill="#7a560a" stroke="#fdf6e3" stroke-width="3" paint-order="stroke">Moderate</text>
+          <text x="232" y="142" fill="#b42318" stroke="#fdf6e3" stroke-width="3" paint-order="stroke">Hazardous</text>
+        </g>
+        <g id="hero-needle" class="needle" style="transform:rotate(-70deg)">
+          <path d="M160 150 L155 159 L160 86 L165 159 Z" fill="#0f3d3a" stroke="#fdf6e3" stroke-width="1.5"/>
+        </g>
+        <circle cx="160" cy="150" r="7" fill="#e9a13b" stroke="#0f3d3a" stroke-width="2"/>
+        <text id="hero-gauge-value" x="160" y="182" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="800" fill="#0f3d3a">Pick a place</text>
+      </svg>
+      <figcaption id="hero-gauge-caption" aria-live="polite">The needle and the haze move to the place you pick. Bands are labelled in words, never colour alone.</figcaption>
+    </figure>
   </div>
 </header>
 
@@ -296,7 +395,7 @@
 
 <main class="wrap shell">
   <div class="leftcol">
-  <section class="mapcol" aria-label="Map and search">
+  <section class="mapcol" id="check" aria-label="Map and search">
     <div class="layers" id="layers" role="group" aria-label="Map layer">
       <span class="layerslabel">Satellite layers</span>
       <button type="button" data-layer="clean" aria-pressed="true">Map</button>
@@ -416,16 +515,38 @@
 <script>
 /* ---------- constants ---------- */
 const BANDS = [
-  { max: 50,       key: 'good',     label: 'Good',                           short: 'Good',             color: '#2f6b46', meaning: 'Satisfactory. Little risk to anyone.' },
-  { max: 100,      key: 'moderate', label: 'Moderate',                       short: 'Moderate',         color: '#8a6b1f', meaning: 'Acceptable, with a small risk for unusually sensitive people.' },
-  { max: 150,      key: 'usg',      label: 'Unhealthy for sensitive groups', short: 'Sensitive groups', color: '#a8562a', meaning: 'Sensitive groups may feel effects. Most people will not.' },
-  { max: 200,      key: 'bad',      label: 'Unhealthy',                      short: 'Unhealthy',        color: '#8f3220', meaning: 'Everyone may begin to feel effects, sensitive groups more seriously.' },
-  { max: 300,      key: 'verybad',  label: 'Very unhealthy',                 short: 'Very unhealthy',   color: '#5f2a45', meaning: 'Health alert. Everyone is at risk.' },
-  { max: Infinity, key: 'haz',      label: 'Hazardous',                      short: 'Hazardous',        color: '#3a1f24', meaning: 'Emergency conditions. Avoid outdoor exertion.' },
+  { max: 50,       key: 'good',     label: 'Good',                           short: 'Good',             color: '#1b7a4d', meaning: 'Satisfactory. Little risk to anyone.' },
+  { max: 100,      key: 'moderate', label: 'Moderate',                       short: 'Moderate',         color: '#96690f', meaning: 'Acceptable, with a small risk for unusually sensitive people.' },
+  { max: 150,      key: 'usg',      label: 'Unhealthy for sensitive groups', short: 'Sensitive groups', color: '#c05a1e', meaning: 'Sensitive groups may feel effects. Most people will not.' },
+  { max: 200,      key: 'bad',      label: 'Unhealthy',                      short: 'Unhealthy',        color: '#b42318', meaning: 'Everyone may begin to feel effects, sensitive groups more seriously.' },
+  { max: 300,      key: 'verybad',  label: 'Very unhealthy',                 short: 'Very unhealthy',   color: '#7a2e5a', meaning: 'Health alert. Everyone is at risk.' },
+  { max: Infinity, key: 'haz',      label: 'Hazardous',                      short: 'Hazardous',        color: '#4a1f2b', meaning: 'Emergency conditions. Avoid outdoor exertion.' },
 ];
 const bandFor = v => BANDS.find(b => v <= b.max) || BANDS[BANDS.length - 1];
 // band colour for text, which has to be lighter than the chip fill in dark mode
 const bandText = v => 'var(--b-' + bandFor(v).key + '-t)';
+
+/* ---------- hero gauge: the art is tied to the selected place's real reading ---------- */
+function setHeroGauge(aqi, name, pm25){
+  const needle = $('hero-needle'), haze = $('hero-haze'), val = $('hero-gauge-value'), cap = $('hero-gauge-caption');
+  if (!needle || !haze || !val || !cap) return;
+  if (aqi == null){
+    needle.style.transform = 'rotate(-70deg)';
+    haze.setAttribute('opacity', '.38');
+    val.textContent = name ? 'No reading' : 'Pick a place';
+    cap.textContent = name
+      ? 'No CAMS reading for ' + name + ', so the needle rests. Nothing is guessed to fill the gap.'
+      : 'The needle and the haze move to the place you pick. Bands are labelled in words, never colour alone.';
+    return;
+  }
+  const capped = Math.min(Math.max(aqi, 0), 320);
+  needle.style.transform = 'rotate(' + (-78 + 156 * capped / 320).toFixed(1) + 'deg)';
+  haze.setAttribute('opacity', (0.12 + 0.58 * Math.min(aqi, 300) / 300).toFixed(2));
+  val.textContent = aqi + ' \u00b7 ' + bandFor(aqi).short;
+  cap.innerHTML = '<b>' + esc(name) + ' now: ' + aqi + ' US AQI, ' + esc(bandFor(aqi).label) + '</b>'
+    + (typeof pm25 === 'number' && isFinite(pm25) ? ', PM2.5 ' + Math.round(pm25) + ' \u00b5g/m\u00b3' : '')
+    + ' (CAMS model). The haze thickens as the number rises; the words carry the meaning, not the colour.';
+}
 const inCat = v => v <= 50 ? 'Good' : v <= 100 ? 'Satisfactory' : v <= 200 ? 'Moderate' : v <= 300 ? 'Poor' : v <= 400 ? 'Very Poor' : 'Severe';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -501,7 +622,7 @@ try {
   $('mapfallback').style.display = 'block';
 }
 
-$('legend').innerHTML = BANDS.map(b => `<span><i style="background:${b.color}"></i>${b.short}</span>`).join('');
+$('legend').innerHTML = BANDS.map((b, i) => `<span><i style="background:${b.color}"></i>${b.short} ${i === 0 ? '0\u2013' + b.max : b.max === Infinity ? (BANDS[i-1].max + 1) + '+' : (BANDS[i-1].max + 1) + '\u2013' + b.max}</span>`).join('');
 
 /* ---------- satellite layers (NASA GIBS, no key, no animation) ----------
    GIBS publishes a day's imagery hours after the pass, so a request for today
@@ -796,7 +917,7 @@ function applyTheme() {
   r.setAttribute('data-theme-pref', p);
   r.style.colorScheme = eff;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', eff === 'dark' ? '#12160f' : '#f1ebdd');
+  if (meta) meta.setAttribute('content', eff === 'dark' ? '#12160f' : '#f7f0df');
   document.querySelectorAll('#theme button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.theme === p)));
   syncMapTheme(eff);
 }
@@ -1023,6 +1144,7 @@ async function select(place, opts) {
   $('now-band').textContent = 'Loading …';
   $('now-place').textContent = place.name === '__reverse__' ? 'Locating this point …' : place.name;
   $('now-asof').textContent = ''; $('now-delta').textContent = ''; $('now-body').innerHTML = '';
+  setHeroGauge(null, null);
   if ($('mobnow')) {
     $('mobnow').hidden = false;
     $('mobnow-place').textContent = place.name === '__reverse__' ? 'This point' : place.name;
@@ -1078,6 +1200,7 @@ function renderNow(name, place, aq, wx) {
       : `<span class="bandchip" style="background:${bandFor(aqi).color}">${bandFor(aqi).short}</span> <span class="small muted">US AQI</span>`;
   }
   if (aqi == null) {
+    setHeroGauge(null, name);
     $('now-num').textContent = '—'; $('now-num').className = 'num muted';
     $('now-band').textContent = 'No reading for this point';
     lastName = name; lastAQ = aq; lastWX = wx; lastAqi = null;
@@ -1087,6 +1210,7 @@ function renderNow(name, place, aq, wx) {
     return;
   }
   const b = bandFor(aqi);
+  setHeroGauge(aqi, name, cur.pm2_5);
   $('now-num').textContent = aqi;
   $('now-num').className = 'num';
   $('now-num').style.color = bandText(aqi);
@@ -2249,6 +2373,34 @@ function queueHistory(place, name){
     }
   } else { histPending = null; renderHistory(place, name); }
 }
+
+
+/* ---------- notebook motion: count-up proof, scroll reveal, reduced-motion safe ---------- */
+(function notebookMotion(){
+  const counters = document.querySelectorAll('[data-count]');
+  counters.forEach(function(el){
+    const target = +el.getAttribute('data-count');
+    if (!isFinite(target)) return;
+    if (reduceMotion){ el.textContent = target; return; }
+    const t0 = performance.now(), dur = 900;
+    (function tick(now){
+      const k = Math.min(1, (now - t0) / dur);
+      el.textContent = Math.round(target * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  });
+  if (reduceMotion || !('IntersectionObserver' in window)) return;
+  const targets = document.querySelectorAll('main .card, main .worst, #answers .qa, .lower .card, #history');
+  const io = new IntersectionObserver(function(es){
+    es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { rootMargin: '0px 0px -6% 0px', threshold: 0.04 });
+  targets.forEach(function(el){
+    if (el.getBoundingClientRect().top < window.innerHeight) return; // already seen: never hide it
+    el.classList.add('reveal');
+    io.observe(el);
+  });
+  setTimeout(function(){ targets.forEach(function(el){ el.classList.add('in'); }); }, 4000);
+})();
 
 /* ---------- boot ---------- */
 function fromHash() {

@@ -10,7 +10,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="What we tested · Air Quality Map">
 <meta property="og:description" content="Every test run against the forecast, with numbers. Most of them failed.">
-<meta name="theme-color" content="#f1ebdd">
+<meta name="theme-color" content="#f7f0df">
 <script>
 (function(){try{
   var p=localStorage.getItem('aqi-theme')||'auto';
@@ -18,24 +18,24 @@
   var r=document.documentElement;
   r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
   r.style.colorScheme=dark?'dark':'light';
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f1ebdd');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f7f0df');
 }catch(e){}})();
 </script>
 <style>
   :root{
-    --paper:#f1ebdd; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
-    --forest:#193b2e; --cream:#fff9e9; --rust:#853b24; --line:#cfc5ad; --ochre:#eec27e;
-    --good:#2f6b46; --moderate:#8a6b1f; --usg:#a8562a; --bad:#8f3220; --verybad:#5f2a45; --haz:#3a1f24;
+    --paper:#f7f0df; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
+    --forest:#0f3d3a; --cream:#fff9e9; --rust:#a34d28; --line:#d8c9a8; --ochre:#f2c66d;
+    --good:#1b7a4d; --moderate:#96690f; --usg:#c05a1e; --bad:#b42318; --verybad:#7a2e5a; --haz:#4a1f2b;
     --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --shadow:3px 4px 0 #b29a6f28;
-    --panel:#193b2e; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
-    --accent:#193b2e; --accent-strong:#193b2e; --accent-ink:#fff9e9;
+    --panel:#0f3d3a; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
+    --accent:#0f3d3a; --accent-strong:#0f3d3a; --accent-ink:#fff9e9;
     --tint:#f6f0df; --rules:#8b795c12; --mapbg:#e7e3d6; --chip-edge:#0000002e;
   }
   [data-theme="dark"]{
     --paper:#12160f; --card:#1b2119; --ink:#e9e3d3; --muted:#a6b09d; --line:#3a4433;
-    --forest:#1c2b21; --cream:#fff9e9; --rust:#d78f68; --ochre:#eec27e;
-    --panel:#1c2b21; --panel-ink:#eae4d4; --panel-line:#ffffff2b; --panel-shadow:#00000055;
+    --forest:#12302c; --cream:#fff9e9; --rust:#d78f68; --ochre:#f2c66d;
+    --panel:#12302c; --panel-ink:#eae4d4; --panel-line:#ffffff2b; --panel-shadow:#00000055;
     --accent:#a9c9a1; --accent-strong:#cfe3c6; --accent-ink:#14200f;
     --tint:#232b20; --rules:#ffffff09; --mapbg:#1a2018; --chip-edge:#ffffff38;
     --shadow:3px 4px 0 #00000059;
@@ -361,7 +361,7 @@ table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem
   function apply(){
     var p=pref(),e=eff(p),r=document.documentElement;
     r.setAttribute('data-theme',e);r.setAttribute('data-theme-pref',p);r.style.colorScheme=e;
-    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#12160f':'#f1ebdd');
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#12160f':'#f7f0df');
     document.querySelectorAll('#theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===p));});
   }
   document.querySelectorAll('#theme button').forEach(function(b){
