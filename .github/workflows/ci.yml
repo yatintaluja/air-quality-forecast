@@ -28,7 +28,7 @@ jobs:
             os: ubuntu-latest
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-python@v5
         with:
@@ -63,7 +63,7 @@ jobs:
     name: Links and local file references
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: No redistributed station archive
         # aqi.in's terms do not allow redistributing an extracted archive of their readings, and
         # docs/DATA.md says so. The hourly pass once committed the append-only roll here by mistake;
@@ -86,7 +86,7 @@ jobs:
     name: Site files parse
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -138,7 +138,7 @@ jobs:
       run:
         working-directory: uitest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-node@v4
         with:
