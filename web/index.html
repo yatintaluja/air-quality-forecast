@@ -27,8 +27,8 @@
   :root{
     --paper:#f7f0df; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
     --forest:#0f3d3a; --cream:#fff9e9; --rust:#a34d28; --line:#d8c9a8; --ochre:#f2c66d;
-    --good:#1b7a4d; --moderate:#96690f; --usg:#c05a1e; --bad:#b42318; --verybad:#7a2e5a; --haz:#4a1f2b;
-    --b-good-t:#1b7a4d; --b-moderate-t:#96690f; --b-usg-t:#c05a1e; --b-bad-t:#b42318; --b-verybad-t:#7a2e5a; --b-haz-t:#4a1f2b;
+    --good:#1b7a4d; --moderate:#96690f; --usg:#b0521a; --bad:#b42318; --verybad:#7a2e5a; --haz:#4a1f2b;
+    --b-good-t:#1b7a4d; --b-moderate-t:#96690f; --b-usg-t:#b0521a; --b-bad-t:#b42318; --b-verybad-t:#7a2e5a; --b-haz-t:#4a1f2b;
     --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --shadow:3px 4px 0 #b29a6f28;
     --wrap:72rem;
@@ -374,7 +374,7 @@
         <g font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">
           <path d="M84 150 A76 76 0 0 1 114 88" fill="none" stroke="#1b7a4d" stroke-width="10"/>
           <path d="M118 85 A76 76 0 0 1 158 74" fill="none" stroke="#96690f" stroke-width="10"/>
-          <path d="M162 74 A76 76 0 0 1 202 85" fill="none" stroke="#c05a1e" stroke-width="10"/>
+          <path d="M162 74 A76 76 0 0 1 202 85" fill="none" stroke="#b0521a" stroke-width="10"/>
           <path d="M206 88 A76 76 0 0 1 236 150" fill="none" stroke="#b42318" stroke-width="10"/>
           <text x="52" y="142" fill="#145c39" stroke="#fdf6e3" stroke-width="3" paint-order="stroke">Good</text>
           <text x="128" y="64" fill="#7a560a" stroke="#fdf6e3" stroke-width="3" paint-order="stroke">Moderate</text>
@@ -517,7 +517,7 @@
 const BANDS = [
   { max: 50,       key: 'good',     label: 'Good',                           short: 'Good',             color: '#1b7a4d', meaning: 'Satisfactory. Little risk to anyone.' },
   { max: 100,      key: 'moderate', label: 'Moderate',                       short: 'Moderate',         color: '#96690f', meaning: 'Acceptable, with a small risk for unusually sensitive people.' },
-  { max: 150,      key: 'usg',      label: 'Unhealthy for sensitive groups', short: 'Sensitive groups', color: '#c05a1e', meaning: 'Sensitive groups may feel effects. Most people will not.' },
+  { max: 150,      key: 'usg',      label: 'Unhealthy for sensitive groups', short: 'Sensitive groups', color: '#b0521a', meaning: 'Sensitive groups may feel effects. Most people will not.' },
   { max: 200,      key: 'bad',      label: 'Unhealthy',                      short: 'Unhealthy',        color: '#b42318', meaning: 'Everyone may begin to feel effects, sensitive groups more seriously.' },
   { max: 300,      key: 'verybad',  label: 'Very unhealthy',                 short: 'Very unhealthy',   color: '#7a2e5a', meaning: 'Health alert. Everyone is at risk.' },
   { max: Infinity, key: 'haz',      label: 'Hazardous',                      short: 'Hazardous',        color: '#4a1f2b', meaning: 'Emergency conditions. Avoid outdoor exertion.' },
