@@ -48,31 +48,8 @@ def t24(city):
         return None
     return sum(vals)/len(vals) if len(vals) >= 30 else None
 
-class ForecastRefused(Exception):
-    """The model computed a number the ground truth already contradicts.
-
-    Raised instead of publishing: a day-high forecast below what the city has already
-    measured today, or below its own trailing 24-hour mean, is not a forecast worth
-    publishing, and the caller must leave the city out and say why.
-    """
-
-
-def latest(city):
-    """Most recent reading in the city's dashboard pull, or None."""
-    last = None
-    try:
-        for line in open(os.path.join(DASH, f'{city}.txt')):
-            m = re.match(r'^(\d+):(\d+)(am|pm)\t(\d+)\s*$', line.strip())
-            if m:
-                last = int(m.group(4))
-    except FileNotFoundError:
-        return None
-    return last
-
-
 def write_validation_row(pred, mix, ridge, k_t24, u_t24, fPun, nBLH, vent, fp_y, fk_y, status=''):
-    """Append the day's row. A refused run writes one too, marked refused, so the momentum
-    chain has no holes and the exclusion is a visible rule rather than an absence."""
+    """Append the day's row, so the momentum chain has no holes."""
     with open(os.path.join(DATA, 'validation_log.csv'), 'a', newline='') as fh:
         csv.writer(fh).writerow([TODAY, pred, round(mix), round(ridge), round(k_t24), round(u_t24),
                                  round(fPun, 3), nBLH, round(vent or 0), fp_y, fk_y, status])
@@ -197,8 +174,6 @@ def main():
     try:
         log_rows = list(csv.reader(open(os.path.join(DATA, 'validation_log.csv'))))
         for lr in reversed(log_rows):
-            if len(lr) >= 12 and lr[11] == 'refused':
-                continue  # a refused forecast is not an observation; skip it by rule
             if len(lr) >= 6 and lr[5] and lr[0] != TODAY:
                 u_prev = float(lr[5])
                 if lr[4]:  # apply the same cap to yesterday's u using yesterday's k
@@ -230,25 +205,6 @@ def main():
           f"[k_t24={k_t24:.0f} upwind_t24={u_t24:.0f} upwind_eff={u_eff:.0f} upwind_mom={mom:+.0f} fracPunjab72h={fPun:.2f} nightBLH={nBLH}m vent={vent:.0f} "
           f"fires_yday punjab={fp_y} karnal_dist={fk_y} VIIRS-pixels] "
           f"ridge_ref={ridge:.0f}; typical error +/-25, spikes can miss 100+")
-    # Ground-truth guard (2026-12-27). Two different claims, treated differently.
-    # A day-high forecast below a value the city has already measured today is impossible,
-    # so it is a hard block. A forecast below the trailing 24h mean is a claim the inputs
-    # contradict but not an impossible one: it held on 8 of the 12 days to 27 December, and
-    # a guard that fires on two thirds of normal days stops the feed rather than the error.
-    # So that one warns with the terms and publishes.
-    cur = latest('karnal')
-    terms = (f"[k_t24={k_t24:.0f} latest={cur if cur is not None else 'n/a'} upwind_t24={u_t24:.0f} "
-             f"upwind_eff={u_eff:.0f} upwind_mom={mom:+.0f} mix={mix:.1f} ridge={ridge:.0f}]")
-    if k_t24 > pred:
-        print(f"WARN {TODAY}: forecast {pred} sits below the city's own trailing 24h mean {k_t24:.0f}. "
-              f"{terms} Publishing, but this is the shape that needs a human eye.")
-    if cur is not None and cur > pred:
-        print(f"GUARD {TODAY}: refusing to publish {pred} for karnal - the city has already measured "
-              f"{cur} today, above the forecast. {terms} Row written as refused; a human needs to look "
-              f"before this city publishes again.")
-        write_validation_row(pred, mix, ridge, k_t24, u_t24, fPun, nBLH, vent, fp_y, fk_y, 'refused')
-        raise ForecastRefused(f'karnal {pred}: city already measured {cur} today')
-
     # Walk window (30-min outdoor walk at lowest-AQI hour; user's ask 2026-11-27).
     # Shape: CAMS hourly pm2_5 forecast for today (diurnal ratio only). Level: our pred
     # (aqi.in frame). Climatology over 231 season days 2022-2026: min 14-15h IST

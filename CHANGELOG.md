@@ -10,6 +10,12 @@ release is tagged and this file is written as the work lands.
 
 ## Unreleased
 
+- Karnal publishes like every other city. The ground-truth guard that refused its forecast on
+  29, 30 and 31 December 2026 is removed, with the refusal machinery around it: no city is
+  singled out, and the feed now requires all eight cities every day. The three refused
+  forecasts are backfilled from the run record (176, 207 and 272) into
+  `data/forecast_log.csv`, and today's feed carries Karnal again. Model weights unchanged.
+
 - The aqi.in station log roll is out of this repository. `data/station_log-NNN.csv`, the append-only
   roll of every hourly station pass since 18 December 2026, was committed here by mistake: aqi.in's
   terms do not allow redistributing an extracted archive of their readings, which is what

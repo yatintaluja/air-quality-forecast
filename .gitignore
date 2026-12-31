@@ -34,6 +34,3 @@ uitest/report/
 uitest/test-results/
 uitest/vendor/maplibre-gl.js
 
-# The guard measurement log: run output, kept so the refusal rate can be measured
-# over weeks rather than reconstructed from memory (scripts/guard_log.py).
-data/guard_log.csv
