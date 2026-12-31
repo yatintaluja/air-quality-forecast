@@ -47,7 +47,7 @@ test('theme switch holds across a reload and auto follows the system', async ({ 
   await page.locator('#theme button[data-theme="dark"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('aqi-theme'))).toBe('dark');
-  expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content)).toBe('#12160f');
+  expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content)).toBe('#060F0E');
 
   await page.reload();
   // the head script must set the theme before the first paint

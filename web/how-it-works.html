@@ -13,12 +13,14 @@
 <meta name="theme-color" content="#f7f0df">
 <script>
 (function(){try{
-  var p=localStorage.getItem('aqi-theme')||'auto';
+  var c=document.cookie.match(/(?:^|; )theme=(light|dark|auto)/);
+  var p=(c&&c[1])||localStorage.getItem('theme')||localStorage.getItem('aqi-theme')||'auto';
+  if(p!=='light'&&p!=='dark'&&p!=='auto')p='auto';
   var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
   var r=document.documentElement;
   r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
   r.style.colorScheme=dark?'dark':'light';
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#12160f':'#f7f0df');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#060F0E':'#f7f0df');
 }catch(e){}})();
 </script>
 <style>
@@ -31,13 +33,16 @@
     --panel:#0f3d3a; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
     --accent:#0f3d3a; --accent-strong:#0f3d3a; --accent-ink:#fff9e9;
     --tint:#f6f0df; --rules:#8b795c12; --mapbg:#e7e3d6; --chip-edge:#0000002e;
+    /* Shared Operator Notebook token names (design-tokens v1.1.0, 2026-12-31) */
+    --bg:var(--paper); --surface:var(--card); --clay:var(--rust); --sage:#7d9b76;
   }
-  [data-theme="dark"]{
-    --paper:#12160f; --card:#1b2119; --ink:#e9e3d3; --muted:#a6b09d; --line:#3a4433;
-    --forest:#12302c; --cream:#fff9e9; --rust:#d78f68; --ochre:#f2c66d;
-    --panel:#12302c; --panel-ink:#eae4d4; --panel-line:#ffffff2b; --panel-shadow:#00000055;
-    --accent:#a9c9a1; --accent-strong:#cfe3c6; --accent-ink:#14200f;
-    --tint:#232b20; --rules:#ffffff09; --mapbg:#1a2018; --chip-edge:#ffffff38;
+  :root[data-theme="dark"]{
+    --paper:#060F0E; --card:#0C1F1B; --ink:#F3EAD8; --muted:#A9BBAE; --line:#2A3D36;
+    --forest:#0A1A17; --cream:#fff9e9; --rust:#E0683C; --ochre:#E8A33D;
+    --panel:#10261F; --panel-ink:#F3EAD8; --panel-line:#ffffff2b; --panel-shadow:#00000055;
+    --accent:#8FBF7F; --accent-strong:#CDE6C0; --accent-ink:#0C1F1B;
+    --tint:#10261F; --rules:#ffffff09; --mapbg:#0A1A17; --chip-edge:#ffffff38;
+    --sage:#8FBF7F;
     --shadow:3px 4px 0 #00000059;
   }
 
@@ -48,8 +53,11 @@
   header.top{background:var(--panel);color:var(--panel-ink);padding:1rem 0;margin-bottom:1.4rem;border-bottom:1px solid var(--panel)}
   header.top .inner{width:min(68rem,calc(100% - 2rem));margin-inline:auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
   header.top .back{color:var(--ochre);text-decoration:none;font-size:.95rem}
+  :focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+  :root[data-theme="dark"] :focus-visible{outline-color:var(--ochre)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
   .themepick{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--panel-line);border-radius:1000px}
-  .themepick button{font:inherit;font-size:.8rem;font-weight:600;min-height:34px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--panel-ink);cursor:pointer}
+  .themepick button{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600;min-height:44px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--panel-ink);cursor:pointer}
   .themepick button:hover{background:#fff9e91f}
   .themepick button[aria-pressed="true"]{background:var(--panel-ink);color:var(--panel)}
   header.top .title{font-size:.95rem;color:var(--panel-ink);opacity:.9}
@@ -96,7 +104,7 @@ table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem
     <a class="back" href="index.html">← Back to the map</a>
     <a class="back" href="what-we-tested.html">What we tested</a>
     <span class="title">Air Quality Map</span>
-    <span class="themepick" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span>
+    <span class="themepick theme-toggle" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span>
   </div>
 </header>
 
@@ -305,17 +313,24 @@ function label(m) {
 </script>
 <script>
 (function(){
-  var KEY='aqi-theme';
-  function pref(){try{return localStorage.getItem(KEY)||'auto';}catch(e){return 'auto';}}
+  function pref(){try{
+    var c=document.cookie.match(/(?:^|; )theme=(light|dark|auto)/);
+    var p=(c&&c[1])||localStorage.getItem('theme')||localStorage.getItem('aqi-theme')||'auto';
+    return (p==='light'||p==='dark'||p==='auto')?p:'auto';
+  }catch(e){return 'auto';}}
   function eff(p){p=p||pref();return p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;}
   function apply(){
     var p=pref(),e=eff(p),r=document.documentElement;
     r.setAttribute('data-theme',e);r.setAttribute('data-theme-pref',p);r.style.colorScheme=e;
-    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#12160f':'#f7f0df');
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#060F0E':'#f7f0df');
     document.querySelectorAll('#theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===p));});
   }
   document.querySelectorAll('#theme button').forEach(function(b){
-    b.addEventListener('click',function(){try{localStorage.setItem(KEY,b.dataset.theme);}catch(e){}apply();});
+    b.addEventListener('click',function(){
+      try{localStorage.setItem('theme',b.dataset.theme);localStorage.setItem('aqi-theme',b.dataset.theme);}catch(e){}
+      try{document.cookie='theme='+b.dataset.theme+'; domain=.yatintaluja.com; path=/; max-age=31536000; SameSite=Lax';}catch(e){}
+      apply();
+    });
   });
   var q=matchMedia('(prefers-color-scheme: dark)');
   if(q.addEventListener)q.addEventListener('change',function(){if(pref()==='auto')apply();});
