@@ -6,7 +6,7 @@ async function open(page, theme) {
   await page.goto('/');
   await expect(page.locator('#answers .qa')).toHaveCount(6);
   if (theme) {
-    await page.locator(`#theme button[data-theme="${theme}"]`).click();
+    await page.locator(`.theme-toggle button[data-theme-choice="${theme}"]`).click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
   }
 }
@@ -138,7 +138,7 @@ test('screen readers: the map, the pins and the calendar are named', async ({ pa
   await open(page);
 
   await expect(page.locator('#map')).toHaveAttribute('aria-label', /Air quality map/);
-  await expect(page.locator('#theme')).toHaveAttribute('aria-label', /Colour theme/);
+  await expect(page.locator('.theme-toggle')).toHaveAttribute('aria-label', /Colour theme/);
 
   const pins = page.locator('.pin');
   const n = await pins.count();

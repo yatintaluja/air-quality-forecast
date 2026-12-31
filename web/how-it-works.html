@@ -10,7 +10,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="How the forecast works · Air Quality Map">
 <meta property="og:description" content="What the numbers mean, how the same-day forecast is built, how accurate it is, and where it stops.">
-<meta name="theme-color" content="#f7f0df">
+<meta name="theme-color" content="#F6F1E7">
 <script>
 (function(){try{
   var c=document.cookie.match(/(?:^|; )theme=(light|dark|auto)/);
@@ -18,49 +18,69 @@
   if(p!=='light'&&p!=='dark'&&p!=='auto')p='auto';
   var dark=p==='dark'||(p==='auto'&&window.matchMedia('(prefers-color-scheme: dark)').matches);
   var r=document.documentElement;
-  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-pref',p);
+  r.setAttribute('data-theme',dark?'dark':'light');r.setAttribute('data-theme-choice',p);
   r.style.colorScheme=dark?'dark':'light';
-  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#060F0E':'#f7f0df');
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',dark?'#060F0E':'#F6F1E7');
 }catch(e){}})();
 </script>
 <style>
+  /* Operator Notebook theme v1.1.0 (design-tokens PR2 795344c,
+     THEME-SPEC-2026-12-31.md): canonical tokens, verbatim. */
   :root{
-    --paper:#f7f0df; --card:#fffaf0; --ink:#222a22; --muted:#4f5c4f;
-    --forest:#0f3d3a; --cream:#fff9e9; --rust:#a34d28; --line:#d8c9a8; --ochre:#f2c66d;
+    color-scheme:light;
+    --bg:#F6F1E7; --bg2:#F1E9D8; --panel:#FFFBF2; --panel2:#FFFBF2;
+    --ink:#211D18; --teal:#173F3B; --muted:#5C554B; --faint:#6B645A;
+    --line:rgba(33,29,24,.18); --line2:rgba(33,29,24,.10);
+    --amber:#B7791F; --marigold:#B7791F; --gold:#E3B341;
+    --clay:#A44A2A; --sage:#436E31; --sage-wash:#DCE8D8; --mint:#2F5D5A; --sky:#356D84;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+    --surface:var(--panel); --accent:var(--teal);
+  }
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#060F0E; --bg2:#0A1A17; --panel:#0C1F1B; --panel2:#10261F;
+    --ink:#F3EAD8; --teal:#35C4A8; --muted:#A9BBAE; --faint:#71857A;
+    --line:rgba(243,234,216,.14); --line2:rgba(243,234,216,.08);
+    --amber:#E8A33D; --marigold:#E8A33D; --gold:#E8A33D;
+    --clay:#E0683C; --sage:#8FBF7F; --sage-wash:#14301F; --mint:#35C4A8; --sky:#7FB4C7;
+  }
+  :root{
+    --paper:var(--bg); --card:var(--panel);
+    --forest:#0f3d3a; --cream:#fff9e9; --rust:var(--clay); --ochre:#f2c66d;
     --good:#1b7a4d; --moderate:#96690f; --usg:#c05a1e; --bad:#b42318; --verybad:#7a2e5a; --haz:#4a1f2b;
     --sans:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --shadow:3px 4px 0 #b29a6f28;
-    --panel:#0f3d3a; --panel-ink:#fff9e9; --panel-line:#f3ddaa38; --panel-shadow:#b29a6f45;
-    --accent:#0f3d3a; --accent-strong:#0f3d3a; --accent-ink:#fff9e9;
+    --hero:#0f3d3a; --hero-ink:#fff9e9; --hero-line:#f3ddaa38; --hero-shadow:#b29a6f45;
+    --accent-strong:#0f3d3a; --accent-ink:#fff9e9;
     --tint:#f6f0df; --rules:#8b795c12; --mapbg:#e7e3d6; --chip-edge:#0000002e;
-    /* Shared Operator Notebook token names (design-tokens v1.1.0, 2026-12-31) */
-    --bg:var(--paper); --surface:var(--card); --clay:var(--rust); --sage:#7d9b76;
   }
   :root[data-theme="dark"]{
-    --paper:#060F0E; --card:#0C1F1B; --ink:#F3EAD8; --muted:#A9BBAE; --line:#2A3D36;
-    --forest:#0A1A17; --cream:#fff9e9; --rust:#E0683C; --ochre:#E8A33D;
-    --panel:#10261F; --panel-ink:#F3EAD8; --panel-line:#ffffff2b; --panel-shadow:#00000055;
-    --accent:#8FBF7F; --accent-strong:#CDE6C0; --accent-ink:#0C1F1B;
+    
+    --forest:#0A1A17; --cream:#fff9e9; --ochre:#E8A33D;
+    --hero:#10261F; --hero-ink:#F3EAD8; --hero-line:#ffffff2b; --hero-shadow:#00000055;
+    --accent-strong:#CDE6C0; --accent-ink:#0C1F1B;
     --tint:#10261F; --rules:#ffffff09; --mapbg:#0A1A17; --chip-edge:#ffffff38;
-    --sage:#8FBF7F;
     --shadow:3px 4px 0 #00000059;
   }
 
   *{box-sizing:border-box}
-  body{margin:0;background:var(--paper) repeating-linear-gradient(0deg,transparent 0 31px,var(--rules) 31px 32px);color:var(--ink);font:1rem/1.65 var(--sans)}
+  body{margin:0;background:var(--paper) repeating-linear-gradient(0deg,transparent 0 31px,var(--rules) 31px 32px);color:var(--ink);font:1rem/1.65 var(--sans);transition:background-color .35s ease,color .35s ease;transition:background-color .35s ease,color .35s ease}
   a{color:var(--accent);font-weight:600;text-underline-offset:.2em}
   h1,h2,h3{letter-spacing:-.01em;font-weight:700;line-height:1.25}
-  header.top{background:var(--panel);color:var(--panel-ink);padding:1rem 0;margin-bottom:1.4rem;border-bottom:1px solid var(--panel)}
+  header.top{background:var(--hero);color:var(--hero-ink);padding:1rem 0;margin-bottom:1.4rem;border-bottom:1px solid var(--hero)}
   header.top .inner{width:min(68rem,calc(100% - 2rem));margin-inline:auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
   header.top .back{color:var(--ochre);text-decoration:none;font-size:.95rem}
-  :focus-visible{outline:3px solid var(--clay);outline-offset:3px}
+  :focus-visible{outline:2px solid var(--clay);outline-offset:3px}
   :root[data-theme="dark"] :focus-visible{outline-color:var(--ochre)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-  .themepick{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--panel-line);border-radius:1000px}
-  .themepick button{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;font-weight:600;min-height:44px;padding:.2rem .8rem;border:0;border-radius:1000px;background:transparent;color:var(--panel-ink);cursor:pointer}
-  .themepick button:hover{background:#fff9e91f}
-  .themepick button[aria-pressed="true"]{background:var(--panel-ink);color:var(--panel)}
-  header.top .title{font-size:.95rem;color:var(--panel-ink);opacity:.9}
+  .theme-toggle{display:inline-flex;gap:2px;padding:3px;border:1px solid var(--hero-line);border-radius:999px}
+  .theme-toggle button{font-family:var(--mono);font-size:12.5px;min-height:44px;padding:8px 13px;border:0;border-radius:999px;background:transparent;color:var(--hero-ink);cursor:pointer;transition:color .2s,background .2s}
+  .theme-toggle button:hover{background:#fff9e91f}
+  .theme-toggle button[aria-pressed="true"]{background:var(--teal);color:#FFFBF2;font-weight:700}
+  :root[data-theme="dark"] .theme-toggle button[aria-pressed="true"]{background:var(--amber);color:#1A1206}
+  header.top .title{font-size:.95rem;color:var(--hero-ink);opacity:.9}
   main{width:min(46rem,calc(100% - 2rem));margin-inline:auto;padding:0 0 3rem}
   h1{font-size:clamp(1.7rem,4.5vw,2.2rem);margin:0 0 .5rem}
   .lede{font-size:1.05rem;color:var(--muted);margin:0 0 1.4rem}
@@ -104,7 +124,7 @@ table{width:100%;border-collapse:collapse;font-size:.95rem;margin:.8rem 0 1.2rem
     <a class="back" href="index.html">← Back to the map</a>
     <a class="back" href="what-we-tested.html">What we tested</a>
     <span class="title">Air Quality Map</span>
-    <span class="themepick theme-toggle" id="theme" role="group" aria-label="Colour theme"><button type="button" data-theme="light" aria-pressed="false">Light</button><button type="button" data-theme="dark" aria-pressed="false">Dark</button><button type="button" data-theme="auto" aria-pressed="true">Auto</button></span>
+    <div class="theme-toggle" role="group" aria-label="Colour theme"><button type="button" data-theme-choice="light" aria-pressed="false">Light</button><button type="button" data-theme-choice="dark" aria-pressed="false">Dark</button><button type="button" data-theme-choice="auto" aria-pressed="true">Auto</button></div>
   </div>
 </header>
 
@@ -321,14 +341,14 @@ function label(m) {
   function eff(p){p=p||pref();return p==='auto'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):p;}
   function apply(){
     var p=pref(),e=eff(p),r=document.documentElement;
-    r.setAttribute('data-theme',e);r.setAttribute('data-theme-pref',p);r.style.colorScheme=e;
-    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#060F0E':'#f7f0df');
-    document.querySelectorAll('#theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===p));});
+    r.setAttribute('data-theme',e);r.setAttribute('data-theme-choice',p);r.style.colorScheme=e;
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',e==='dark'?'#060F0E':'#F6F1E7');
+    document.querySelectorAll('.theme-toggle button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.themeChoice===p));});
   }
-  document.querySelectorAll('#theme button').forEach(function(b){
+  document.querySelectorAll('.theme-toggle button').forEach(function(b){
     b.addEventListener('click',function(){
-      try{localStorage.setItem('theme',b.dataset.theme);localStorage.setItem('aqi-theme',b.dataset.theme);}catch(e){}
-      try{document.cookie='theme='+b.dataset.theme+'; domain=.yatintaluja.com; path=/; max-age=31536000; SameSite=Lax';}catch(e){}
+      try{localStorage.setItem('theme',b.dataset.themeChoice);localStorage.setItem('aqi-theme',b.dataset.themeChoice);}catch(e){}
+      try{document.cookie='theme='+b.dataset.themeChoice+'; '+(/(^|\.)yatintaluja\.com$/.test(location.hostname)?'domain=.yatintaluja.com; ':'')+'path=/; max-age=31536000; SameSite=Lax';}catch(e){}
       apply();
     });
   });
