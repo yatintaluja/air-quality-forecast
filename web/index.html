@@ -2299,12 +2299,23 @@ function renderHistory(place, name){
     if (yrs.length < 2 || yrs[0].days < 60){
       ans.innerHTML = 'Only ' + (yrs[0] ? yrs[0].days : 0) + ' days of record here so far, which is not enough to compare years.';
     } else {
-      const base = yrs.find(y => y.year !== cur.year && y.days >= 300);
-      let line = cur.year + ' to date: <b>' + cur.mean + '</b>. Mean daily US AQI from PM2.5, 1 January to ' + dayLabel(h.end) + '.';
-      if (base && base.mean !== cur.mean){
-        line += ' That is ' + (cur.mean > base.mean ? 'up' : 'down') + ' from ' + base.mean + ' in ' + base.year + '.';
+      // The baseline is the most recent year that is complete, not the earliest one: comparing this
+      // year against 2023 when 2026 finished at the same level would report a rise that is not there.
+      const fullYears = yrs.filter(y => y.year !== cur.year && y.days >= 300);
+      const base = fullYears.length ? fullYears[fullYears.length - 1] : null;
+      // A year a few days old cannot be compared with a whole one, so early in January the line
+      // states the days behind the number and says the comparison is not yet meaningful.
+      let line;
+      if (cur.days < 30){
+        line = cur.year + ' so far: <b>' + cur.mean + '</b> from ' + cur.days + (cur.days === 1 ? ' day' : ' days') + ' of daily means. Too early in the year to compare it with a full one'
+          + (base ? ', which in ' + base.year + ' averaged ' + base.mean + ' over ' + base.days + ' days' : '') + '.';
+      } else {
+        line = cur.year + ' to date: <b>' + cur.mean + '</b>. Mean daily US AQI from PM2.5, 1 January to ' + dayLabel(h.end) + '.';
+        if (base && base.mean !== cur.mean){
+          line += ' That is ' + (cur.mean > base.mean ? 'up' : 'down') + ' from ' + base.mean + ' in ' + base.year + '.';
+        }
+        line += seasonLine(h.days, cur.year, base ? base.year : null);
       }
-      line += seasonLine(h.days, cur.year, base ? base.year : null);
       ans.innerHTML = line;
     }
     const maxM = Math.max.apply(null, yrs.map(y => y.mean).concat([1]));
