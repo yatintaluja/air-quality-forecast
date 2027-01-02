@@ -44,20 +44,20 @@ test('search a city updates the card, the answers and the URL', async ({ page })
 test('theme switch holds across a reload and auto follows the system', async ({ page }) => {
   await open(page);
 
-  await page.locator('#theme button[data-theme="dark"]').click();
+  await page.locator('.theme-toggle button[data-theme-choice="dark"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect(await page.evaluate(() => localStorage.getItem('aqi-theme'))).toBe('dark');
-  expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content)).toBe('#12160f');
+  expect(await page.evaluate(() => document.querySelector('meta[name="theme-color"]').content)).toBe('#060F0E');
 
   await page.reload();
   // the head script must set the theme before the first paint
   expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark');
-  expect(await page.evaluate(() => document.documentElement.dataset.themePref)).toBe('dark');
+  expect(await page.evaluate(() => document.documentElement.dataset.themeChoice)).toBe('dark');
 
   await page.emulateMedia({ colorScheme: 'dark' });
-  await page.locator('#theme button[data-theme="auto"]').click();
+  await page.locator('.theme-toggle button[data-theme-choice="auto"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  expect(await page.evaluate(() => document.documentElement.dataset.themePref)).toBe('auto');
+  expect(await page.evaluate(() => document.documentElement.dataset.themeChoice)).toBe('auto');
 
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -261,7 +261,7 @@ test('a model reading that stopped updating says so, in a colour you can read', 
   await expect(stale).toContainText('not reporting since');
 
   // the marker is a warning colour, so it has to clear AA contrast in dark mode too
-  await page.locator('#theme button[data-theme="dark"]').click();
+  await page.locator('.theme-toggle button[data-theme-choice="dark"]').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   const ratio = await page.evaluate(() => {
     const el = document.querySelector('#sources-body .srcmeta.stale');
