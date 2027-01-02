@@ -116,7 +116,7 @@ test('calendar arrows move months and stop at the first month on record', async 
 
   const label = page.locator('#cal-label');
   const startLabel = await label.textContent();
-  expect(startLabel).toMatch(/2026/);
+  expect(startLabel).toMatch(/\b20\d\d\b/); // a four-digit year: the calendar opens on the current month, so this must not pin a particular one
 
   await page.locator('#cal-prev').click();
   await expect(label).not.toHaveText(startLabel);
