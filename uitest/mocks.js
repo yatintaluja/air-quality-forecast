@@ -116,7 +116,7 @@ function aqResponse(url) {
   const start = url.searchParams.get('start_date');
   const end = url.searchParams.get('end_date');
   const tz = url.searchParams.get('timezone') || 'auto';
-  if (start && end && start < addDays(state.today, -3)) {
+  if (start && end) {
     const s = historySeries(start, end, state.historyMode);
     // The page computes its past readings from the archive's hourly PM2.5 (it reads
     // hourly.pm2_5 and converts with the EPA table), so the archive fixture answers
